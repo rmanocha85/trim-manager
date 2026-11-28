@@ -17,3 +17,11 @@ test('unknown relationship retains a known contact first name and uses patient n
 test('both message types work for ordinary patients without palliative flags or active issues and do not mutate records',()=>{
   const before=structuredClone(patient);assert.match(rosterMessageText('nurse',patient),/^Re: Example, Mary\n\nCould you please/);assert.match(rosterMessageText('family',patient),/^Hi Alex,/);assert.deepEqual(patient,before);assert.throws(()=>rosterMessageText('invalid',patient),/Unknown message/);
 });
+
+test('nurse routing honours the palliative protocol while family text stays unchanged',()=>{
+ const flagged={...patient,palliativeFlag:true,unit:'fern',activeIssue:{status:'active',description:'Separate issue'}};
+ const before=structuredClone(flagged);
+ assert.match(rosterMessageText('nurse',flagged),/FERN unit, Floor 2\n\nPatient is currently palliative\./);
+ assert.equal(rosterMessageText('family',flagged),familyMessageText(patient));
+ assert.deepEqual(flagged,before);
+});

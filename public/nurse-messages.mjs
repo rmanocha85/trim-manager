@@ -17,7 +17,13 @@ export function individualNurseText(patient,units=[]){
   const issue=hasActiveIssue(patient)?patient.activeIssue.description.trim():'';
   const name=patientName(patient);
   const unit=unitName(units.find(u=>u.id===patient.unit)?.name||patient.unit);
-  return `Re: ${name}${unit?' on '+unit+' unit':''}\n\n${issue?issue+' - ':''}Could you please let me know how the patient is doing?\n\nThanks!\nDr Rahul Manocha`;
+  const palliative=patient.palliativeFlag===true;
+  const knownId=unitName(patient.unit);
+  const conflictingUnit=Boolean(NURSING_FLOORS[knownId]&&NURSING_FLOORS[unit]&&knownId!==unit);
+  // Use the confirmed nursing map, not legacy roster floor metadata.
+  const floor=palliative&&!conflictingUnit?NURSING_FLOORS[unit]:null;
+  const body=palliative?'Patient is currently palliative. Could you please give me an update on how they’re doing?':`${issue?issue+' - ':''}Could you please let me know how the patient is doing?`;
+  return `Re: ${name}${unit?' on '+unit+' unit':''}${floor?', Floor '+floor:''}\n\n${body}\n\nThanks!\nDr Rahul Manocha`;
 }
 export function nurseMessages(roster,scope='all'){
   const units=new Map((roster.units||[]).map(u=>[u.id,unitName(u.name)]));

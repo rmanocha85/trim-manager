@@ -1,5 +1,5 @@
 import {patientName,formatNameInput as formatRosterName} from './patient-names.mjs?v=20261127-names1';
-import {rosterMessageText,nurseMessageIcon,familyMessageIcon} from './roster-messages.mjs?v=20261127-names1';
+import {rosterMessageText,nurseMessageIcon,familyMessageIcon} from './roster-messages.mjs?v=20261128-palliative1';
 import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261127-names1';
 import {prepareRosterFieldSave} from './roster-field-save.mjs?v=20261127-names1';
 import {visibleHospitalStay,hospitalSymbol,returnSymbol,hospitalShortDate} from './roster-hospital.mjs?v=20261125-pending-review1';

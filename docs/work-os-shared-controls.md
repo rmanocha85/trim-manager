@@ -12,6 +12,10 @@ The goal is consistent placement, symbols, hover labels, keyboard behaviour, val
 
 Patient-name presentation across the apps uses `public/patient-names.mjs`: Last, First, converting uniformly uppercase/lowercase words to normal capitalization while preserving established mixed case, accents and punctuation. Use structured last/first fields when available; never guess name order from an ambiguous unstructured string. Name copy actions use the same display value. Formatting does not mutate existing source records, patient keys or billing history. New-input helpers reuse this formatter. Conversational family-message text retains the approved given-name-first wording.
 
+## TRIM individual nurse messages
+
+My Patients and Other Patients use the same direct clipboard path. Only `palliativeFlag === true` selects “Patient is currently palliative. Could you please give me an update on how they’re doing?” as the body, including when an active issue also exists. Keep the patient/unit header, Thanks! and Dr Rahul Manocha signature. For this palliative header, add the floor from the confirmed `NURSING_FLOORS` mapping; omit it for unknown or conflicting unit mappings and ignore legacy roster floor metadata. Do not infer the protocol from MOST or psychiatric flags. Non-palliative messages retain their existing active-issue wording and header. Family messages and batch nurse preparation retain their separate behavior. Copying opens no editor and changes no records or save state. Other apps do not acquire TRIM-specific message behavior.
+
 ## Phone controls
 
 - Adopt the current OAT phone interaction as the starting point. A missing number has a phone-plus button in the phone/contact cell. An existing number has the same phone-edit button and adjacent Copy button. Clicking phone-edit opens the editor; Call is an explicit action inside it. Use this interaction consistently instead of making the same handset dial in one app and edit in another.

@@ -58,6 +58,8 @@ Option 1 is the selected icon pair: medical-cross speech bubble for nurse messag
 
 Unit and Room use equal-width, equal-height fields with shared borders, spacing and focus styling in both patient editors. The compact location editor aligns Save/Cancel on desktop and wraps them below the paired fields on mobile. Its existing staged-save semantics remain unchanged.
 
+Palliative protocol exception: individual nurse copy uses the requested palliative update body and confirmed floor whenever `palliativeFlag === true`, including active-issue patients. The generic nurse wording above applies to non-palliative patients. See [shared message rules](work-os-shared-controls.md#trim-individual-nurse-messages) for location, flag and persistence behavior. Implemented and tested locally November 28; deployment status is maintained in [the handover](work-os-handover.md).
+
 ## Definition of done for future features
 
 Identify the owning record, applicable apps, existing shared component, save meaning, concurrency guard and empty/error states before implementation. Test the common component and each changed adapter. Verify no unrelated data or billing history changes, label local/cloud save status accurately, inspect synthetic desktop/mobile screenshots, and separately verify production deployment before calling a feature live. Remove completed tasks from the pending list.

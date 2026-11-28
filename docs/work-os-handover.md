@@ -18,9 +18,11 @@ Updated Saturday, November 28, 2026. Keep this a short current-state handover, n
 - OAT: schedule, active/history lists and clinic-owned saves. MAID: lifecycle tracking and separate patient/family/team contacts. MAID workflow date/contact write-readback rules were updated; their next live clinical run still needs verification.
 - Notes is a separate laptop workflow. Its retained chat reports incoming-batch progress and completion reopening without interrupting typing. Do not assume every laptop change is deployed to the hosted app. Known Notes 820px layout overflow is pending.
 
-## Next task
+## Latest development — implemented and tested locally
 
-Palliative-specific individual nurse text is **requested, not implemented**. See the first item in [pending work](planned-improvements.md). Start in `public/nurse-messages.mjs` and `public/roster-messages.mjs`; use the recorded palliative flag and verified unit/floor mapping. Preserve non-palliative and family behavior.
+Palliative-specific individual nurse copying is implemented in the existing message path for both My/Other Patients, with or without active issues. The recorded protocol flag selects the requested text and the confirmed nursing map supplies the floor where available. Non-palliative, family and batch messages remain unchanged. No clipboard/save handlers or clinical records changed. Durable rules are in [shared controls](work-os-shared-controls.md).
+
+Validation: 354 unit tests, syntax checks for 230 modules, and synthetic browser checks passed, including both roster views at 1600px/390px, active-issue duplicates, clipboard success/failure without popups, unchanged roster/billing files and existing conditional save/reload. **Not deployed**; the last verified application release remains `56061cb`. Remaining development is in [pending work](planned-improvements.md).
 
 ## Finish each task
 
