@@ -1,6 +1,6 @@
 # Work OS development workflow
 
-Configured November 29, 2026. Work OS is a dedicated local Git project under Projects. The Work OS and TRIM Notes Dev chat shortcuts remain under Active Dev Projects; their move into the project still requires the sidebar consent step below.
+Configured November 29, 2026. Work OS is a dedicated local Git project under Projects. The Work OS and TRIM Notes Dev chat shortcuts remain under Active Dev Projects; Rahul confirmed moving both chats into the project.
 
 ## For Rahul
 
@@ -29,7 +29,7 @@ The general discussion-saving skill is **$save-to-markdown**. For this codebase,
 - This release was integrated in `C:/Users/rmano/.codex/worktrees/work-os-pending-fixes/trim-app`, branch `codex/work-os-pending-fixes`. Future sequential tasks should use the permanent checkout or a suitable existing clean worktree.
 - `C:/Users/rmano/Documents/Codex/trim-app` is the protected legacy laptop source. Its uncommitted files were fingerprinted and left unchanged. A separate source snapshot, manifest and branch-history bundle are retained at `C:/Users/rmano/Documents/Codex/work-os-preserved-notes-20261129`.
 - Notes-specific features were reconciled into the current shared app, preserving newer roster, hosted access, contact/Ava and billing behavior. The installed website handler and desktop launch/stop shortcuts now use the permanent checkout. The legacy folder is not the running app source; do not resume independent edits there.
-- Keep **TRIM Notes Dev** open as reference. Moving it and the current Work OS chat into the new project requires a sidebar move by Rahul: Codex's move tool returned `confirmation_required` for the old chats' additional source folders. Do not add the broad My Drive and unrelated project folders automatically to bypass that check. New development chats should start directly inside Work OS.
+- Keep **TRIM Notes Dev** open as reference. Rahul completed the sidebar moves into Work OS after the app required consent for inherited source folders. New development chats should start directly inside Work OS.
 - Do not create a permanent branch per app. A focused change gets one owner, a short-lived branch when needed, tests, integration and a handover update.
 
 ## Durable context

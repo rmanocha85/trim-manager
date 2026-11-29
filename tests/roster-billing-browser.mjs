@@ -47,9 +47,9 @@ try {
   await page.waitForFunction(()=>{const el=document.querySelector('#workspace');return el.scrollHeight-el.scrollTop-el.clientHeight<2;});
   await workspace.evaluate(el=>el.scrollTop=0);await page.setViewportSize({width:1440,height:1000});
   assert.equal(await number.getByRole('link').getAttribute('href'),'tel:6045550142');
-  await record.locator('.patient-actions-toggle').click();await record.getByRole('button',{name:'Edit number',exact:true}).click();
+  await record.locator('.patient-actions-toggle').click();await record.getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Edit number',exact:true}).click();
   assert.equal(await page.locator('.family-contact-dialog[open]').getByRole('link').getAttribute('href'),'tel:6045550142');
-  await page.locator('.family-contact-dialog[open]').getByRole('button',{name:'Cancel'}).click();
+  await page.locator('.family-contact-dialog[open]').getByRole('button',{name:'Cancel'}).click();await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();
   // A dialog close/viewport resize may briefly detach or hide the table during its rerender.
   // Measure the settled, visible label instead of a transient zero-sized range.
   await page.waitForFunction(()=>{
@@ -60,10 +60,10 @@ try {
   });
   const form=page.locator('.family-contact-dialog[open]');
   async function enter(row,action,name,relationship,phone){
-    await row.locator('.patient-actions-toggle').click();await row.getByRole('button',{name:action==='Edit'?'Edit number':'Add number',exact:true}).click();
+    await row.locator('.patient-actions-toggle').click();await row.getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:action==='Edit'?'Edit number':'Add number',exact:true}).click();
     await form.getByLabel('Contact name').fill(name);await form.getByLabel('Relationship').fill(relationship);
     await form.getByLabel('Phone number').fill(phone);await form.getByRole('button',{name:'Save contact'}).click();
-    await form.waitFor({state:'hidden'});
+    await form.waitFor({state:'hidden'});await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();
   }
   await enter(record,'Add contact','Casey Example','Daughter','604-555-0103');
   assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).patients[0].familyContacts.length,2);
@@ -73,10 +73,10 @@ try {
   await page.waitForFunction(()=>document.querySelector('#local-changes').dataset.state!=='busy');
   assert.match(await page.locator('#local-changes').innerText(),/Saved to folder/,await page.locator('#session-status').textContent());
   await page.reload();await page.locator('.patient').first().waitFor();await tab.click();
-  assert.match(await row('second').locator('.family-contacts [data-roster-tip]').getAttribute('data-roster-tip'),/Partner/);
-  await row('second').locator('.patient-actions-toggle').click();await row('second').getByRole('button',{name:'Edit number',exact:true}).click();
+  assert.match(await row('second').locator('.family-contacts .roster-phone').getAttribute('data-roster-tip'),/Partner/);
+  await row('second').locator('.patient-actions-toggle').click();await row('second').getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Edit number',exact:true}).click();
   assert.equal(await form.getByRole('link').getAttribute('href'),'tel:6045550188');
-  await form.getByRole('button',{name:'Cancel'}).click();
+  await form.getByRole('button',{name:'Cancel'}).click();await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();
   assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).patients[0].familyContacts.length,2);
   for (const label of ['Open billing','Billing history']) {
     const action = record.getByRole('button',{name:label,exact:true});

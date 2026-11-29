@@ -20,16 +20,16 @@ try{
   const contact=page.getByRole('dialog',{name:'Family contact',exact:true}),ava=page.getByRole('dialog',{name:'Ava EMR number',exact:true});
   // Make an unrelated pending roster edit before saving a contact.
   await row('one').locator('.patient-actions-toggle').click();await row('one').getByRole('button',{name:'Psychiatric consult',exact:true}).click();
-  await row('one').locator('.patient-actions-toggle').click();await row('one').getByRole('button',{name:'Add number',exact:true}).click();
+  await row('one').locator('.patient-actions-toggle').click();await row('one').getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Add number',exact:true}).click();
   await contact.getByLabel('Contact name').fill('Example, Casey');await contact.getByLabel('Relationship').fill('Son');await contact.getByLabel('Phone number',{exact:true}).fill('604-555-0100');
-  await contact.getByRole('button',{name:'Save contact'}).click();await contact.waitFor({state:'hidden'});
+  await contact.getByRole('button',{name:'Save contact'}).click();await contact.waitFor({state:'hidden'});await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();
   assert.equal((await read()).patients[0].pFlag,undefined);assert.equal((await read()).patients[0].familyContacts[0].name,'Example, Casey');
   assert.equal(await row('one').locator('.flag-psych').count(),1,'Pending flag remains in local draft');
-  await row('two').locator('.patient-actions-toggle').click();await row('two').getByRole('button',{name:'Edit number',exact:true}).click();
+  await row('two').locator('.patient-actions-toggle').click();await row('two').getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Edit number',exact:true}).click();
   assert.equal(await contact.getByLabel('Extension (optional)').inputValue(),'42');assert.equal(await contact.getByRole('link').getAttribute('href'),'tel:6045550101');
-  await contact.getByLabel('Phone number',{exact:true}).fill('604-555-0199');await contact.getByRole('button',{name:'Save contact'}).click();await contact.waitFor({state:'hidden'});
+  await contact.getByLabel('Phone number',{exact:true}).fill('604-555-0199');await contact.getByRole('button',{name:'Save contact'}).click();await contact.waitFor({state:'hidden'});await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();
   assert.equal((await read()).otherPatients[0].familyContacts[0].source,'Preserve me');
-  assert.equal(await row('two').locator('.family-contacts a').getAttribute('href'),'tel:6045550199');assert.equal(await row('two').locator('.family-contacts button').count(),0);
+  assert.equal(await row('two').locator('.family-contacts a').getAttribute('href'),'tel:6045550199');assert.equal(await row('two').locator('.family-contacts button').count(),1);
   assert.equal(await row('one').locator('.roster-name .ava-edit').count(),0);
   await row('one').locator('.patient-actions-toggle').click();await row('one').getByRole('button',{name:'Add Ava EMR number for Example, Alex'}).click();
   await ava.getByLabel('Ava EMR number',{exact:true}).fill('1234567');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.getByRole('alert').filter({hasText:'already assigned'}).waitFor();
@@ -41,9 +41,9 @@ try{
   assert.equal(await ava.getByLabel('Ava EMR number',{exact:true}).inputValue(),'7654321');
   await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654322');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.waitFor({state:'hidden'});
   assert.equal((await read()).patients[0].ava,'7654322');assert.equal(await readFile(billingPath,'utf8'),ledger);assert.equal(await page.locator('#editor [data-code="00127"].on').count(),1,'Pending billing remains in the editor');
-  await page.locator('#editor .workos-actions-toggle').click();await page.locator('#editor [data-contact-index="0"]').filter({hasText:'Edit number'}).click();
+  await page.locator('#editor .workos-actions-toggle').click();await page.locator('#editor').getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Edit number',exact:true}).click();
   for(const width of [1440,390]){await page.setViewportSize({width,height:940});const box=await contact.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width);await page.screenshot({path:'work/shared-controls-contact-'+width+'.png'});}
-  await contact.getByRole('button',{name:'Cancel'}).click();await page.setViewportSize({width:1440,height:1000});
+  await contact.getByRole('button',{name:'Cancel'}).click();await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();await page.setViewportSize({width:1440,height:1000});
   // Failed save retains input and shows no false success.
   await billingAva();await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654323');
   await page.route('**/api/roster/document',route=>route.request().method()==='PUT'?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic save unavailable'})}):route.continue());

@@ -97,7 +97,7 @@ try{
   const trimRow=page.locator('#patients-workspace [data-roster-patient="trim-one"]');
   assert.equal(await trimRow.locator('.family-contacts a').count(),0,'Multiple unranked contacts are not silently chosen');
   await trimRow.locator('.patient-actions-toggle').click();
-  const contact=trimRow.locator('.workos-contact-option');
+  await trimRow.getByRole('button',{name:'Phone numbers',exact:true}).click();const contact=page.getByRole('dialog',{name:'Phone numbers',exact:true}).locator('.workos-contact-option');
   assert.equal(await contact.nth(0).locator('.family-contact-role').innerText(),'PG/T');
   assert.equal(await contact.nth(1).locator('.family-contact-role').innerText(),'PG/T');
   assert.equal(await contact.nth(2).locator('.family-contact-role').count(),0);
@@ -105,7 +105,7 @@ try{
   await contact.nth(0).getByRole('button',{name:'Edit number',exact:true}).click();
   const familyEditor=page.getByRole('dialog',{name:'Family contact',exact:true});
   assert.equal(await familyEditor.getByRole('link').getAttribute('href'),'tel:6045550102');
-  await familyEditor.getByRole('button',{name:'Cancel'}).click();
+  await familyEditor.getByRole('button',{name:'Cancel'}).click();await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();
   await page.screenshot({path:'work/trim-pgt-synthetic.png'});
   assert.equal(await readFile(rosterPath,'utf8'),JSON.stringify(roster));assert.equal(await readFile(billingPath,'utf8'),ledger);assert.equal(await readFile(purplePath,'utf8'),JSON.stringify(purple));
   assert.deepEqual(errors,[]);

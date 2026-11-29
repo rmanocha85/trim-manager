@@ -28,7 +28,7 @@ Billing History uses the same viewport-sized Work OS scroll container as roster 
 | Area | Current shared contract / deliberate exception |
 | --- | --- |
 | Navigation | Labelled app bar; horizontally contained at narrow widths. App selection and clinical drafts persist. |
-| Identity and row actions | Names open charts; Ava editing only in dots. Primary family number dials directly; all additional numbers and editing in dots. Destructive removal remains separated. |
+| Identity and row actions | Names open charts; Ava editing only in dots. Family row uses dial + copy icons with written hover/focus labels. Compact dots menu has one phone icon opening a separate contacts panel for all numbers, dial/copy/edit/primary and repeated additions. Destructive removal remains separated. |
 | Search | Shared normalized name/PHN/Ava matching where available, accessible magnifying-glass fields and preserved typing/caret. OAT retains alias matching; unavailable records remain distinct from no matches. |
 | Menus and hints | Shared viewport positioning, scroll containment, keyboard navigation and hover/focus hints. Existing status/removal actions keep their meaning. |
 | Editors | Common phone/contact/Ava spacing, identity, inline errors, explicit Save/Cancel and write guards. Existing intake, clinical planning, billing and staged general-edit forms retain their own semantics; this is not a global form rewrite. |
