@@ -5,7 +5,7 @@ Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workf
 ## Project and source
 
 - Repository: `rmanocha85/trim-manager`, origin `https://github.com/rmanocha85/trim-manager.git`.
-- Permanent checkout and dedicated **Work OS** project: `C:/Users/rmano/Documents/Codex/work-os`; project ID `8a21e16f-7751-42b1-a496-30f9368833fe`, in Active Dev Projects.
+- Permanent checkout and dedicated **Work OS** project: `C:/Users/rmano/Documents/Codex/work-os`; project ID `8a21e16f-7751-42b1-a496-30f9368833fe`, under Projects. The Work OS and TRIM Notes Dev chat shortcuts remain under Active Dev Projects; project membership still awaits the sidebar consent step.
 - Integration checkout: `C:/Users/rmano/.codex/worktrees/work-os-pending-fixes/trim-app`, branch `codex/work-os-pending-fixes`, based on `d491b71`; prior fixes `4c17370` and `5e51d85` are included.
 - **Protect** the old `C:/Users/rmano/Documents/Codex/trim-app`. Its 232 source-file fingerprints remain unchanged. A durable snapshot, manifest and Git bundle are in sibling `work-os-preserved-notes-20261129`. Notes work was reconciled, not copied wholesale over the current app.
 - Keep **TRIM Notes Dev** open. OAT FH APP and MAID App remain archived references. Old-chat moves require Rahul's sidebar action because Codex returned a source-folder consent requirement; new chats belong in Work OS.

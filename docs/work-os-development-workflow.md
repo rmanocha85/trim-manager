@@ -1,6 +1,6 @@
 # Work OS development workflow
 
-Configured November 29, 2026. Work OS is a dedicated local Git project in Active Dev Projects.
+Configured November 29, 2026. Work OS is a dedicated local Git project under Projects. The Work OS and TRIM Notes Dev chat shortcuts remain under Active Dev Projects; their move into the project still requires the sidebar consent step below.
 
 ## For Rahul
 
