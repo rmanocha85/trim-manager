@@ -413,3 +413,11 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .roster-table .col-actions{width:148px}.roster-actions-cell{white-space:nowrap}.roster-billing-history{white-space:nowrap!important}.reconciliation-priority .uhdr,.reconciliation-priority .unm{color:#684100}.reconciliation-priority .ucnt{background:#f0dcad;color:#684100}.reconciliation-priority .uchev{color:#684100}
 
 #visit-list-dialog{width:min(600px,calc(100vw - 32px));box-sizing:border-box;border:1px solid #b4c5b3;border-radius:12px;padding:20px}#visit-list-dialog textarea{display:block;width:100%;box-sizing:border-box;margin:16px 0;padding:12px;resize:vertical;font:14px/1.5 system-ui}#visit-list-dialog label{display:flex;gap:12px;align-items:center}#visit-list-dialog .actions{display:flex;gap:10px}#visit-list-dialog::backdrop{background:#183c2744}
+
+/* Ava uses the shared guarded editor inside the patient edit flow. */
+.roster-ava-section{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-top:1px solid var(--border);padding-top:14px;min-width:0}
+.roster-ava-section>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.roster-ava-value{font-variant-numeric:tabular-nums;color:var(--muted)}
+.roster-ava-section .ava-edit{width:auto;min-height:44px;padding:8px 12px;gap:8px;white-space:normal;text-align:left}
+.roster-ava-section p{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+@media(max-width:650px){.roster-edit:has(.roster-ava-section){width:calc(100vw - 72px);max-width:100%;box-sizing:border-box}.roster-ava-section .ava-edit{max-width:100%}}

@@ -27,8 +27,8 @@ My Patients and Other Patients use the same direct clipboard path. Only `palliat
 
 ## Ava EMR number controls
 
-- Use the same Add/Edit Ava EMR number action and editor across applicable apps, exclusively in the patient's three-dot actions menu. Do not place an Ava edit button beside the patient name. A missing number shows Add Ava EMR number in the same menu; an existing number shows Edit Ava EMR number. This applies to TRIM My/Other Patients, Billing, matched Notes identities, MAID, facilities, and OAT FH/Purple schedules, active lists and history.
-- The patient name opens the chart when an Ava number is present. The menu action changes the identifier; chart navigation must not unexpectedly edit it. New-patient intake can collect the number in its form; editing existing identifiers uses the menu and the scoped editor.
+- TRIM My/Other Patients have one Edit patient action in the three-dot menu. Its Ava EMR number section shows the current number or Not recorded and opens the shared Add/Edit Ava EMR number editor. There is no separate Ava menu action. Other Patients retains its existing unit/room fields alongside this section. Billing, matched Notes identities, MAID, facilities and OAT FH/Purple have no duplicate general patient editor and retain their direct Ava menu action. Do not place Ava editing beside the patient name.
+- The patient name opens the chart when an Ava number is present. The menu action changes the identifier; chart navigation must not unexpectedly edit it. New-patient intake can collect the number in its form; editing existing identifiers uses the menu flow and the scoped editor.
 - The editor displays the selected patient's identity, validates the existing 6–10 digit format, checks duplicate assignment, and verifies the previous identifier before saving. Preserve identifier history where supported.
 - Label the field Ava EMR number. It is not the PHN. Do not create a second editable Ava field in Billing when the TRIM roster already owns it.
 
@@ -36,7 +36,7 @@ My Patients and Other Patients use the same direct clipboard path. Only `palliat
 
 Recommended default for these compact editors: follow the existing OAT meaning of Save phone / Save Ava number — commit that specific field and verify the saved result. Show success only after readback; show failures in the same editor and retain entered text for retry. Distinguish a verified Drive save from a laptop-folder save whose cloud sync is unverified.
 
-The TRIM adapter must not save unrelated pending roster edits or billing as a side effect. It must check the saved field's expected value, apply only the requested change, update its saved baseline, and preserve unrelated local pending work. A conflict on the same field stops for review. If targeted saving cannot safely coexist with an unfinished form, explain that the form must be finished or cancelled first.
+The TRIM adapter must not save unrelated pending roster edits or billing as a side effect. It must check the saved field's expected value, apply only the requested change, update its saved baseline, and preserve unrelated local pending work. A conflict on the same field stops for review. The Ava section within Edit patient may save only its number while preserving the open general form, including on cancel, failure and conflict. Its help text explicitly distinguishes immediate Save Ava number from the staged general Save. Unfinished name/PHN corrections must be finished and saved first. Keyboard focus returns to the section after closing the editor. Other unfinished forms still block targeted saves.
 
 The scoped TRIM adapter is implemented in `public/roster-field-save.mjs` and connected through `patients-ui.mjs`. The global Save to Drive control remains responsible for other staged session changes. Existing unsaved edits to the same field must be saved or discarded before using the compact editor. Do not silently change the global save contract while adding field controls.
 
@@ -44,7 +44,7 @@ The scoped TRIM adapter is implemented in `public/roster-field-save.mjs` and con
 
 | App | Phone source | Ava source | Integration |
 | --- | --- | --- | --- |
-| TRIM Roster, My/Other Patients | `familyContacts` on selected record | Roster record | Primary direct dial; all numbers/contact editing and Ava editing in dots; scoped roster save |
+| TRIM Roster, My/Other Patients | `familyContacts` on selected record | Roster record | Primary direct dial; all numbers/contact editing in dots; Ava section inside Edit patient; scoped roster save |
 | TRIM Billing | Matched current TRIM roster | Matched current TRIM roster | Same owner and menu; preserve unsaved billing and historical identity |
 | Notes | Exactly matched current TRIM roster key | Same TRIM owner | Shared actions delegate to roster editor; preserve typed note input; no demographic master in Notes JSON |
 | OAT Fraser Health / Purple | Respective clinic patient phone | Respective clinic Ava/history | Existing patient-phone workflow and shared Ava editor; clinic-owned guarded writes |
