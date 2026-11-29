@@ -178,3 +178,6 @@ body:has(#connection-dialog[open]) #gate .gate-card{visibility:hidden}
 
 #workspace>header .app-sections{min-width:0;max-width:100%;overflow-x:auto;box-sizing:border-box}
 #workspace>header .app-sections button{flex:none;min-height:44px}
+
+#document-intake-queue[data-batch]:not(.intake-attention){background:#e5f1e8;color:#245737;font-weight:700}
+@keyframes intake-spin{to{transform:rotate(1turn)}}

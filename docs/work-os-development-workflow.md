@@ -1,6 +1,6 @@
 # Work OS development workflow
 
-Recommendation reviewed November 29, 2026. Project/sidebar restructuring has not been performed.
+Configured November 29, 2026. Work OS is a dedicated local Git project in Active Dev Projects.
 
 ## For Rahul
 
@@ -23,11 +23,14 @@ The general discussion-saving skill is **$save-to-markdown**. For this codebase,
 - Finish each batch with tests, a coherent commit, concise handover, and explicit implemented/tested/deployed status. Integrate through a reviewed diff/PR and deploy when requested. Archive a worktree only after its work is safely integrated or deliberately retained elsewhere.
 - Keep Git code in a stable local development directory outside the broad synced Drive root. Keep clinical data in its existing authorized locations. Do not move either automatically.
 
-## Current migration concern
+## Maintained project and preserved source
 
-The visible project currently covers the broad My Drive folder rather than this Git repository. The laptop checkout at `C:/Users/rmano/Documents/Codex/trim-app` has substantial uncommitted Notes work and a branch diverged from current `origin/main`. Protect it before any integration. Do not reset it or replace its files with the new checkout.
-
-Current development is isolated at `C:/Users/rmano/.codex/worktrees/work-os-pending-fixes/trim-app`, branch `codex/work-os-pending-fixes`, based on `d491b71` with the earlier palliative change recovered. Setting up the dedicated project and reconciling Notes are distinct next actions; neither happened as part of the UI fixes.
+- **Work OS** project: `8a21e16f-7751-42b1-a496-30f9368833fe`, rooted at `C:/Users/rmano/Documents/Codex/work-os`. This is the permanent checkout; `main` follows the tested release.
+- This release was integrated in `C:/Users/rmano/.codex/worktrees/work-os-pending-fixes/trim-app`, branch `codex/work-os-pending-fixes`. Future sequential tasks should use the permanent checkout or a suitable existing clean worktree.
+- `C:/Users/rmano/Documents/Codex/trim-app` is the protected legacy laptop source. Its uncommitted files were fingerprinted and left unchanged. A separate source snapshot, manifest and branch-history bundle are retained at `C:/Users/rmano/Documents/Codex/work-os-preserved-notes-20261129`.
+- Notes-specific features were reconciled into the current shared app, preserving newer roster, hosted access, contact/Ava and billing behavior. Do not resume independent edits in the legacy folder.
+- Keep **TRIM Notes Dev** open as reference. Moving it and the current Work OS chat into the new project requires a sidebar move by Rahul: Codex's move tool returned `confirmation_required` for the old chats' additional source folders. Do not add the broad My Drive and unrelated project folders automatically to bypass that check. New development chats should start directly inside Work OS.
+- Do not create a permanent branch per app. A focused change gets one owner, a short-lived branch when needed, tests, integration and a handover update.
 
 ## Durable context
 

@@ -22,7 +22,7 @@ import {rosterPrintPages} from './roster-print.mjs';
 import {visitList} from './visit-list.mjs?v=20261127-names1';
 import {RosterRepository} from './roster-repository.mjs?v=20261127-names1';
 import {mergeRoster} from './roster-merge.mjs?v=20261127-names1';
-import {saveRecovery,loadRecovery} from './recovery.mjs';
+import {saveRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
 
 export async function patientsUI({host,onBirthDate=async()=>{},onChange=()=>{},onRoster=()=>{},onSaved=async()=>{},onUpload=()=>{},onHistory=()=>{},onBilling=()=>{}}){
 

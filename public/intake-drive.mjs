@@ -1,5 +1,5 @@
 import {DriveNotesRepository} from './notes-storage.mjs?v=20261031-compact1';
-import {saveRecovery,loadRecovery} from './recovery.mjs';
+import {saveRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
 import {checkManifest} from './intake-core.mjs?v=20261111-best-effort1';
 import {checkIncomingRequest,requestView,incomingMime,appUploadName} from './incoming-request.mjs?v=20261111-best-effort1';
 import {safeFileName,MAX_UPLOAD_BYTES} from './intake-core.mjs?v=20261111-best-effort1';

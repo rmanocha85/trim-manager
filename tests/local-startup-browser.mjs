@@ -26,15 +26,15 @@ try{
  const page=await newPage();await page.goto(url);await opened(page);
  assert.equal(externalRequests,0);assert.equal(writes,0);assert.equal(await readFile(billingPath,'utf8'),original);
  await page.locator('.patient').click();await page.locator('[data-code="00114"]').click();await page.locator('[data-reason-preset="0"]').click();
- await page.locator('[data-section="notes"]').click();await page.locator('[data-tab="rounds"]').click();await page.locator('#notes-input').fill('Synthetic local note retained after reopening.');
+ await page.locator('[data-section="notes"]').click();await page.locator('[data-tab="rounds"]').click();await page.locator('[data-detail]').first().click();await page.locator('#notes-input').fill('Synthetic local note retained after reopening.');
  await page.locator('#rounds .notes-save-state').filter({hasText:'Saved on this device'}).waitFor();
  await page.reload();await opened(page);assert.match(await page.locator('#local-changes').innerText(),/pending/);
  await page.locator('.patient').click();assert.equal(await page.locator('[data-code="00114"]').evaluate(b=>b.classList.contains('on')),false);
- await page.locator('[data-section="notes"]').click();await page.locator('[data-tab="rounds"]').click();assert.equal(await page.locator('#notes-input').inputValue(),'Synthetic local note retained after reopening.');
+ await page.locator('[data-section="notes"]').click();await page.locator('[data-tab="rounds"]').click();await page.locator('[data-detail]').first().click();assert.equal(await page.locator('#notes-input').inputValue(),'Synthetic local note retained after reopening.');
  assert.equal(await readFile(billingPath,'utf8'),original);await assert.rejects(access(path.join(notesPath,'patient-context.json')));assert.equal(writes,0);
  await page.locator('#workspace-more').click();await page.locator('#lock').click();await page.locator('#connect').filter({hasText:'Open local workspace'}).waitFor();assert.equal(await page.locator('#workspace').isVisible(),false);
  const lockedReads=rosterReads;await page.reload();await page.locator('#connect').filter({hasText:'Open local workspace'}).waitFor();assert.equal(rosterReads,lockedReads);
- await page.locator('#connect').click();await opened(page);await page.locator('[data-section="notes"]').click();await page.locator('[data-tab="rounds"]').click();await page.locator('#notes-input').waitFor();
+ await page.locator('#connect').click();await opened(page);await page.locator('[data-section="notes"]').click();await page.locator('[data-tab="rounds"]').click();await page.locator('[data-detail]').first().click();await page.locator('#notes-input').waitFor();
  const second=await newPage();await second.goto(url);await second.locator('#local-startup-status').filter({hasText:'already open for editing'}).waitFor();assert.equal(await second.locator('#workspace').isVisible(),false);assert.equal(writes,0);
  await page.locator('#workspace-more').click();await page.locator('#lock').click();await page.locator('#connect').filter({hasText:'Open local workspace'}).waitFor();await second.locator('#connect').click();await opened(second);
  // Older versions may have left a pending encrypted draft for this dataset.

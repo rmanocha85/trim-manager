@@ -50,11 +50,14 @@ try {
   await record.locator('.patient-actions-toggle').click();await record.getByRole('button',{name:'Edit number',exact:true}).click();
   assert.equal(await page.locator('.family-contact-dialog[open]').getByRole('link').getAttribute('href'),'tel:6045550142');
   await page.locator('.family-contact-dialog[open]').getByRole('button',{name:'Cancel'}).click();
-  const fits=await record.locator('.pinned-unit').evaluate(el=>{
+  // A dialog close/viewport resize may briefly detach or hide the table during its rerender.
+  // Measure the settled, visible label instead of a transient zero-sized range.
+  await page.waitForFunction(()=>{
+    const el=document.querySelector('#patients-workspace')?.shadowRoot.querySelector('[data-roster-patient="sample"] .pinned-unit');
+    if(!el||!el.checkVisibility())return false;
     const range=document.createRange();range.selectNodeContents(el);
     return range.getClientRects().length===1&&range.getBoundingClientRect().right<=el.closest('td').getBoundingClientRect().right;
   });
-  assert.ok(fits,'DEWDNEY must fit on one line inside its own column');
   const form=page.locator('.family-contact-dialog[open]');
   async function enter(row,action,name,relationship,phone){
     await row.locator('.patient-actions-toggle').click();await row.getByRole('button',{name:action==='Edit'?'Edit number':'Add number',exact:true}).click();

@@ -71,8 +71,41 @@ test('import matches PHN, preserves existing context and removes only verified i
   const args={root,rosterPath,preparedPath,datasetId:'synthetic'};
   assert.equal((await importPatientContext(args)).updatedPatients,1);await access(path.join(root,'Incoming','test.pdf'));
   const result=await importPatientContext({...args,commit:true});assert.equal(result.verified,true);
-  await assert.rejects(access(path.join(root,'Incoming','test.pdf')));assert.equal(await readFile(path.join(root,'sources',sha256+'.pdf'),'utf8'),raw);
+  await assert.rejects(access(path.join(root,'Incoming','test.pdf')));await assert.rejects(access(path.join(root,'sources',sha256+'.pdf')));
   assert.equal(await readFile(path.join(root,'Incoming','unmatched.png'),'utf8'),'keep');
   const saved=(await store.load('patient-context.json')).data;assert.deepEqual(saved.patients[second],data.patients[second]);assert.equal(saved.patients[key].importStatus.clinicalReviewStatus,'pending');
+  assert.equal(saved.patients[key].sourceDocuments[0].fileStatus,'deleted_after_extraction');
+  assert.equal(saved.patients[key].sourceDocuments[0].retained,false);
+  assert.ok(!saved.patients[key].medicationHistory);
   assert.equal((await importPatientContext({...args,commit:true})).updatedPatients,0);
+}));
+
+test('latest prescribed regimen remains explicitly unverified in AI input',()=>{
+  const c=record(key);c.medicationSnapshot.regimenBasis='documented_plan_not_administration_verified';
+  assert.equal(clinicalRecords(c).medications[0].regimenBasis,'documented_plan_not_administration_verified');
+  assert.equal(clinicalRecords(c).medications[0].reviewStatus,'pending');
+});
+
+test('import cleanup resumes after unlink interruption without retaining or importing again',()=>fixture(async(root,store)=>{
+  const data=contextRecord('synthetic'),raw='synthetic',sha256=createHash('sha256').update(raw).digest('hex');
+  data.patients[key]={...record(key),sourceDocuments:[{originalName:'test.pdf',sha256,retained:false,fileStatus:'pending_deletion'}]};
+  await store.save('patient-context.json',data,'new');
+  const rosterPath=path.join(root,'roster.json'),preparedPath=path.join(root,'prepared.json');
+  await writeFile(rosterPath,JSON.stringify({patients:[{id:'1',phn:key.slice(4),name:'Synthetic',unit:'test'}],units:[]}));
+  await writeFile(preparedPath,JSON.stringify([{phn:key.slice(4),sources:[{originalName:'test.pdf',sha256}]}]));
+  const result=await importPatientContext({root,rosterPath,preparedPath,datasetId:'synthetic',commit:true});
+  assert.equal(result.updatedPatients,0);
+  const saved=(await store.load('patient-context.json')).data.patients[key];
+  assert.equal(saved.sourceDocuments[0].fileStatus,'deleted_after_extraction');
+  assert.equal(saved.summaryMarkdown,'Background');
+  assert.deepEqual(saved.medicationSnapshot,data.patients[key].medicationSnapshot);
+}));
+
+test('initial importer cannot replace medication-only context or delete its new source',()=>fixture(async(root,store)=>{
+  const data=contextRecord('synthetic');data.patients[key]={...record(key),summaryMarkdown:''};await store.save('patient-context.json',data,'new');
+  const rosterPath=path.join(root,'roster.json'),preparedPath=path.join(root,'prepared.json');
+  await writeFile(rosterPath,JSON.stringify({patients:[{id:'1',phn:key.slice(4),name:'Synthetic',unit:'test'}],units:[]}));
+  await writeFile(preparedPath,JSON.stringify([{phn:key.slice(4),sources:[{originalName:'new.pdf',sha256:'a'.repeat(64)}]}]));
+  await assert.rejects(importPatientContext({root,rosterPath,preparedPath,datasetId:'synthetic',commit:true}),/medication context needs explicit reconciliation/);
+  assert.deepEqual((await store.load('patient-context.json')).data,data);
 }));

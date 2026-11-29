@@ -1,3 +1,4 @@
+import {NotesJobs} from './notes-jobs.mjs';
 import {ServiceLifecycle} from './service-lifecycle.mjs';
 import {DocumentIntake} from './intake-local.mjs';
 import {refreshProfileDisplay} from './profile-display-local.mjs';
@@ -44,8 +45,9 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
   const rosterStore=new RosterStore(rosterPath,path.dirname(lockPath),snapshotPaths||(rosterPath===defaults.roster?[path.join(home,'My Drive','02. TRIM','TRIM AI','Backups','Roster'),path.join(home,'My Drive','TRIM Snapshots')]:[path.join(path.dirname(rosterPath),'roster-snapshots')]));
   const session=randomBytes(32).toString('hex');
   const notes=new LocalNotesStore(notesPath,path.join(process.env.LOCALAPPDATA||os.tmpdir(),'TRIMNotes','locks'));
+  const noteJobs=new NotesJobs(live?path.join(process.env.LOCALAPPDATA||os.tmpdir(),'TRIMNotes','jobs',digest(notesPath)):path.join(path.dirname(notesPath),'note-jobs'),chatgpt);
   const types={'.ico':'image/x-icon','.ttf':'font/ttf','.js':'text/javascript','.gz':'application/gzip','.txt':'text/plain','.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
-  const allowed=new Set(['workos-ui.mjs','contact-fields.mjs','patient-field-controls.mjs','roster-field-save.mjs','index.html','app.mjs','core.mjs','adapters.mjs','recovery.mjs','reports.mjs','styles.css','balanced.css','favicon.svg','workspace.mjs','time-entry.mjs','dates.mjs','ocr.mjs','workspace.css','vendor/ocr/tesseract.esm.min.js','vendor/ocr/worker.min.js','vendor/ocr/eng.traineddata.gz',...['','-simd','-relaxedsimd','-lstm','-simd-lstm','-relaxedsimd-lstm'].map(s=>`vendor/ocr/tesseract-core${s}.wasm.js`)]);
+  const allowed=new Set(['notes-workflow.mjs','workos-ui.mjs','contact-fields.mjs','patient-field-controls.mjs','roster-field-save.mjs','index.html','app.mjs','core.mjs','adapters.mjs','recovery.mjs','reports.mjs','styles.css','balanced.css','favicon.svg','workspace.mjs','time-entry.mjs','dates.mjs','ocr.mjs','workspace.css','vendor/ocr/tesseract.esm.min.js','vendor/ocr/worker.min.js','vendor/ocr/eng.traineddata.gz',...['','-simd','-relaxedsimd','-lstm','-simd-lstm','-relaxedsimd-lstm'].map(s=>`vendor/ocr/tesseract-core${s}.wasm.js`)]);
   const intake=new DocumentIntake({root:notesPath,notes,roster:async()=>(await rosterStore.load()).roster,ledger:async()=>(await store.load()).ledger,ai:chatgpt});
   allowed.add('context-refresh.mjs');allowed.add('service-lifecycle.mjs');
   for(const name of ['billing-corrections.mjs','billing-export.mjs','billing-pdf.mjs','billing-export-ui.mjs','billing-export.css','vendor/pdf/jspdf.umd.min.mjs','vendor/pdf/pdf.mjs','vendor/pdf/pdf.worker.mjs','vendor/pdf/NotoSans-Regular.ttf','vendor/pdf/NotoSans-Bold.ttf'])allowed.add(name);
@@ -75,7 +77,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
   let profileTask;const profiles=()=>profileTask||(profileTask=refreshProfileDisplay(notes,notesPath).finally(()=>{profileTask=null;}));
   const background=()=>{void intake.tick().then(profiles).catch(e=>{intake.service.error=e.message;});};
   const lifecycle=new ServiceLifecycle({...lifecycleOptions,onDemand});let activeRequests=0,closing=false;
-  const busy=()=>activeRequests>0||intake.running||Boolean(chatgpt.aborters?.size);
+  const busy=()=>activeRequests>0||noteJobs.running||intake.running||Boolean(chatgpt.aborters?.size);
   const idleCheck=()=>{if(!closing&&server.listening&&lifecycle.shouldStop(busy())){closing=true;server.close();}};
   const server=http.createServer(async(req,res)=>{
     activeRequests++;
@@ -86,7 +88,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
     try {
       if(!origins.some(o=>o.slice(7)===req.headers.host))return json(403,{error:'Invalid host.'});
       const url=new URL(req.url,origins[0]);
-      if(url.pathname==='/health'&&req.method==='GET')return json(200,{app:'trim-app',version:'20261105-intake1',intakePolicy:'best-effort-v1',service:lifecycle.status(),intakeRunning:intake.running,aiRunning:chatgpt.aborters?.size||0});
+      if(url.pathname==='/health'&&req.method==='GET')return json(200,{app:'trim-app',version:'20261129-workos1',intakePolicy:'best-effort-v1',service:lifecycle.status(),intakeRunning:intake.running,notesRunning:noteJobs.running,aiRunning:chatgpt.aborters?.size||0});
       if(url.pathname==='/auth/callback'&&req.method==='GET'){
         let message='ChatGPT connected. Return to TRIM Billing and Notes.',ok=true;
         try{await chatgpt.callback(url.searchParams);}catch(e){ok=false;message=e.message;}
@@ -115,7 +117,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
         }
         if(url.pathname==='/api/service/heartbeat'&&req.method==='POST'){const value=await readJSON();lifecycle.heartbeat(value.id,value.release===true);return json(200,lifecycle.status());}
         if(url.pathname==='/api/service/stop'&&req.method==='POST'){
-          if(activeRequests>1||intake.running||chatgpt.aborters?.size)return json(409,{error:'TRIM is still processing or saving. Let it finish, then stop it.'});
+          if(activeRequests>1||noteJobs.running||intake.running||chatgpt.aborters?.size)return json(409,{error:'TRIM is still processing or saving. Let it finish, then stop it.'});
           lifecycle.stopRequested=true;res.once('finish',()=>setImmediate(idleCheck));return json(200,{stopping:true});
         }
         if(oatStores.has(url.pathname)){
@@ -150,6 +152,9 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
         if(url.pathname==='/api/intake/incoming'&&req.method==='POST')return json(200,await intake.requestIncoming(await readJSON()));
         if(url.pathname==='/api/intake/retry'&&req.method==='POST')return json(200,await intake.retry((await readJSON()).id));
         if(url.pathname==='/api/intake/accept'&&req.method==='POST'){const saved=await intake.accept((await readJSON()).id);await profiles();return json(200,saved);}
+        if(url.pathname==='/api/notes/reset-pending'&&req.method==='POST'){const value=await readJSON();const saved=await notes.resetPending(value,req.headers['if-match']);await noteJobs.discardKeys(value.datasetId,value.date,value.keys);return json(200,saved);}
+        if(url.pathname==='/api/notes/jobs'&&req.method==='GET')return json(200,{jobs:await noteJobs.list(url.searchParams.get('dataset'),url.searchParams.get('date'))});
+        if(url.pathname==='/api/notes/jobs'&&req.method==='POST')return json(200,await noteJobs.submit(await readJSON()));
         if(url.pathname==='/api/ai/status'&&req.method==='GET')return json(200,await chatgpt.status());
         if(url.pathname==='/api/ai/connect'&&req.method==='POST')return json(200,await chatgpt.begin(origins[0]));
         if(url.pathname==='/api/ai/disconnect'&&req.method==='POST')return json(200,await chatgpt.logout());

@@ -34,8 +34,8 @@ test('labs preserve inequalities, zero, dates and qualifiers through the actual 
   const c=organizePatient(legacy),data=contextRecord('test');data.patients[key]=c;
   const input=generationInput({patient,confirmed:true,reportMode:'nursing',input:'Follow-up'},data,'2026-01-02');
   assert.deepEqual(input.clinicalRecords.labs,[
-    {date:null,results:['Synthetic test: <0.5 mg/L','Repeat sample','Date basis: Collection date unavailable']},
-    {date:'2025-02',results:['Synthetic result','Date precision: month']},
+    {date:null,dateBasis:'Collection date unavailable',results:['Synthetic test: <0.5 mg/L','Repeat sample','Date basis: Collection date unavailable']},
+    {date:'2025-02',datePrecision:'month',results:['Synthetic result','Date precision: month']},
     {date:'2025-02-03',results:['Synthetic count: 0 /L']}
   ]);
   assert.equal(clinicalLabs([{date:null,results:'Positive'}])[0].results[0],'Positive');

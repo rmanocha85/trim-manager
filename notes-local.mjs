@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir,rename,open,unlink,copyFile} from 'node:fs/prom
 import {createHash,randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {checkPath,CONTENT_PATH} from './public/notes-storage.mjs';
+import {dayRecord,isReviewed} from './public/notes-core.mjs';
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const conflict=message=>Object.assign(new Error(message),{status:409});
@@ -59,6 +60,19 @@ export class LocalNotesStore{
     return {data,etag:hash(JSON.stringify(data))};
   }
   async load(name){checkPath(name);return this.locked(()=>name===CONTENT_PATH?this.context():this.read(this.filename(name)));}
+  async resetPending({datasetId,date,keys,resetId},etag){
+    if(!Array.isArray(keys)||!keys.length||keys.some(k=>!/^phn:\d{10}$/.test(k))||!resetId)throw new Error('Select exact pending notes to reset.');
+    return this.locked(async()=>{
+      const name=`visits/${date}.json`,current=await this.read(this.filename(name));
+      if(current.etag!==etag)throw conflict('Visit records changed. Reload pending sets before resetting.');
+      const context=await this.context();if(context.data?.datasetId!==datasetId)throw conflict('Wrong notes workspace.');
+      const day=current.data||dayRecord(datasetId,date);if(day.datasetId!==datasetId)throw conflict('Wrong visit workspace.');
+      if(keys.some(k=>isReviewed(day.entries[k]||{})||day.entries[k]?.reviews?.length))throw conflict('This selection contains reviewed history. Nothing was deleted.');
+      for(const k of keys)delete day.entries[k];
+      day.pendingResets||=[];day.pendingResets.push({id:resetId,keys:[...new Set(keys)],at:new Date().toISOString()});
+      await this.atomic(this.filename(name),day);return this.read(this.filename(name));
+    });
+  }
   async saveContext(data,etag){
     const current=await this.context(),indexed=(await this.read(this.filename('index.json'))).data;
     if(equal(current.data,data)&&indexed)return current;

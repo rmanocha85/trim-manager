@@ -64,16 +64,16 @@ try{
   }
   queue={jobs:[job('waiting')],requests:[request('queued')],service:{}};await tick();await attention(false);assert.match(await indicator.innerText(),/processing/);
   await indicator.click();await page.locator('[data-process-incoming]').click();
-  const banner=page.locator('[data-intake-message]');await page.waitForFunction(()=>document.querySelector('[data-intake-message]').dataset.source==='request'&&!document.querySelector('[data-process-incoming]').disabled);
-  assert.match(await banner.innerText(),mode==='laptop'?/Queued on this laptop/:/Waiting for laptop/);
-  assert.match(await page.locator('[data-incoming-status=queued] strong').innerText(),mode==='laptop'?/Queued on this laptop/:/Waiting for laptop/);
-  const refresh=async expected=>{await page.evaluate(async()=>{await [...intakeTimers.values()].find(t=>t.ms===5000).fn();});await page.waitForFunction(text=>document.querySelector('[data-intake-message]').textContent.includes(text),expected);};
+  const banner=page.locator('[data-intake-message]'),current=page.locator('[data-current-request]');
+  await current.locator('[data-incoming-status=queued]').waitFor();assert.equal(await page.locator('[data-process-incoming]').isDisabled(),true);
+  assert.match(await current.locator('strong').innerText(),mode==='laptop'?/Queued on this laptop/:/Waiting for laptop/);
+  const refresh=async expected=>{await page.evaluate(async()=>{await [...intakeTimers.values()].find(t=>t.ms===5000).fn();});await page.waitForFunction(text=>[document.querySelector('[data-intake-message]'),document.querySelector('[data-current-request]')].some(el=>el?.textContent.includes(text)),expected);};
   const submittedId=queue.requests[0].id;
-  queue.requests=[request('processing',{id:submittedId,message:'Checking the requested files.'})];await refresh('Processing:');assert.equal(await banner.innerText(),'Processing: Checking the requested files.');
+  queue.requests=[request('processing',{id:submittedId,message:'Checking the requested files.'})];await refresh('Checking the requested files.');assert.match(await current.innerText(),/Processing/);
   offline=true;await refresh('connection unavailable');assert.match(await banner.innerText(),/connection unavailable/);offline=false;
-  queue.requests=[request('completed',{id:submittedId,message:'1 of 1 documents completed.'})];await refresh('Completed:');assert.equal(await banner.innerText(),'Completed: 1 of 1 documents completed.');assert.equal(await banner.evaluate(el=>el.classList.contains('error')),false);
+  queue.requests=[request('completed',{id:submittedId,message:'1 of 1 documents completed.'})];await refresh('Completed');assert.match(await current.innerText(),/1 of 1 documents completed/);assert.equal(await banner.evaluate(el=>el.classList.contains('error')),false);assert.equal(await page.locator('[data-process-incoming]').isDisabled(),false);
   assert.equal(calls.filter(([method,url])=>method==='POST'&&url==='/api/intake/incoming').length,mode==='web'?1:2);
-  queue.requests=[request('attention',{id:submittedId,message:'Patient not in roster.'})];await refresh('Needs attention:');await red(banner);assert.equal(await banner.innerText(),'Needs attention: Patient not in roster.');
+  queue.requests=[request('attention',{id:submittedId,message:'Patient not in roster.'})];await refresh('Needs attention');await red(current.locator('article'));assert.match(await current.innerText(),/Patient not in roster/);
   await page.locator('[data-intake-close]').click();
   queue.requests=[request('queued')];
   if(mode==='laptop'){

@@ -4,9 +4,22 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {blankLedger} from '../public/core.mjs';
-import {contextRecord,dayRecord,startVisit,markReviewed,isReviewed,editVisit,makeHandoff,validateHandoff,generationInput,parseGenerated,roundCandidates,validateRecord,QUICK_STATEMENTS,visitStatements} from '../public/notes-core.mjs';
+import {contextRecord,dayRecord,startVisit,markReviewed,isReviewed,editVisit,makeHandoff,validateHandoff,generationInput,parseGenerated,roundCandidates,validateRecord,QUICK_STATEMENTS,visitStatements,clinicalRecords} from '../public/notes-core.mjs';
 import {LocalNotesStore} from '../notes-local.mjs';
 import {DriveNotesRepository,checkPath} from '../public/notes-storage.mjs';
+
+test('legacy measurements render alongside result lists without changing saved clinical data',()=>{
+ const context={labs:[{test:'Synthetic test',value:0,unit:'units',date:null,note:'Source date unknown.',dateBasis:'source_note'},
+  {date:'2026-11-01',results:['Synthetic result'],datePrecision:'month'},
+  {date:'2026-11-02',results:'Older text result'},
+  {date:'2026-11-03',unrecognizedSourceField:'Retain this source detail'}]};
+ const before=structuredClone(context),records=clinicalRecords(context);
+ assert.deepEqual(records.labs[0].results,['Synthetic test: 0 units','Source date unknown.','Date basis: source_note']);
+ assert.equal(records.labs[0].date,null);assert.equal(records.labs[0].dateBasis,'source_note');
+ assert.deepEqual(records.labs[1].results,['Synthetic result','Date precision: month']);assert.equal(records.labs[1].datePrecision,'month');
+ assert.deepEqual(records.labs[2].results,['Older text result']);assert.deepEqual(records.labs[3].results,[]);
+ assert.deepEqual(context,before);
+});
 
 test('Drive Notes finds one accessible existing folder when its ancestors are hidden, without creating folders',async()=>{
  const calls=[];const repo=new DriveNotesRepository({fileId:'billing',request:async(url,options)=>{calls.push({url,options});if(url.includes('permissions'))return {mimeType:'application/vnd.google-apps.folder',permissions:[{role:'owner'}]};if(url.includes('?q='))return {files:[{id:'existing-notes'}]};throw Object.assign(new Error('Hidden ancestor'),{status:404});}});
@@ -21,7 +34,7 @@ test('quick statements default off, remain specific to a visit and send only sel
   assert.equal(entry.reportMode,'combined');assert.deepEqual(visitStatements(entry),[]);
   editVisit(entry,'input','Nursing update.');editVisit(entry,'quickStatements',['bpsdStable','vitalsStable','glucometersStable']);
   editVisit(entry,'quickStatements',['bpsdStable','glucometersStable']);
-  const input=generationInput(entry,context,date);
+  entry.confirmed=true;const input=generationInput(entry,context,date);
   assert.equal(input.today.input,'Nursing update.\n'+QUICK_STATEMENTS.bpsdStable+'\n'+QUICK_STATEMENTS.glucometersStable);
   assert.equal(input.today.noPlanChanges,false);assert.ok(!input.today.input.includes(QUICK_STATEMENTS.vitalsStable));assert.ok(!input.today.input.includes(QUICK_STATEMENTS.labsCurrent));
   const second=startVisit(day,{...p,id:'two',key:'phn:0000000002',phn:'0000000002'},units);
@@ -31,10 +44,10 @@ test('quick statements default off, remain specific to a visit and send only sel
 });
 test('changed quick statements invalidate review and removed selections leave the next AI input',()=>{
   const {context,day,entry}=fixture();entry.confirmed=true;entry.assessment='Physician reviewed note.';
-  editVisit(entry,'quickStatements',['labsCurrent']);markReviewed(entry,context,date);const version=entry.version;
+  editVisit(entry,'quickStatements',['labsCurrent']);entry.confirmed=true;entry.needsRegeneration=false;markReviewed(entry,context,date);const version=entry.version;
   editVisit(entry,'quickStatements',['labsCurrent','labsCurrent']);assert.equal(entry.version,version);assert.equal(isReviewed(entry),true);
   editVisit(entry,'quickStatements',[]);assert.equal(isReviewed(entry),false);assert.throws(()=>makeHandoff(day),/No reviewed/);
-  assert.equal(generationInput(entry,context,date).today.input,'');assert.equal(entry.reviews[0].assessment,'Physician reviewed note.');
+  assert.equal(entry.confirmed,false);entry.confirmed=true;assert.equal(generationInput(entry,context,date).today.input,'');assert.equal(entry.reviews[0].assessment,'Physician reviewed note.');
   assert.throws(()=>editVisit(entry,'quickStatements',['unknown']),/Invalid visit statement/);
 });
 test('older visit records load without adding clinical statements or changing report source',()=>{

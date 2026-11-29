@@ -8,9 +8,26 @@ export function preferredDriveAccount(){
 }
 export class LocalAdapter {
   mode='local';label='Laptop Drive folder';
-  async ensureConnected(){if(!this.csrf)await this.connect();}
-  async connect(){const r=await fetch('/api/connect',{method:'POST',headers:{'X-Trim-Local':'1'}});const j=await r.json();if(!r.ok)throw new Error(j.error);this.csrf=j.csrf;}
-  async request(url,options={}){const r=await fetch(url,{...options,headers:{...options.headers,'X-Trim-Session':this.csrf}});const j=await r.json();if(!r.ok){if(r.status===401)this.csrf=null;const e=new Error(j.error);e.status=r.status;throw e;}return j;}
+  async ensureConnected(){if(this.connecting)await this.connecting;else if(!this.csrf)await this.connect();}
+  connect(){
+    if(this.connecting)return this.connecting;
+    const pending=(async()=>{const r=await fetch('/api/connect',{method:'POST',headers:{'X-Trim-Local':'1'}});const j=await r.json();if(!r.ok)throw new Error(j.error);if(!j.csrf)throw new Error('Local service did not return a session.');this.csrf=j.csrf;})();
+    this.connecting=pending;return pending.finally(()=>{if(this.connecting===pending)this.connecting=null;});
+  }
+  async request(url,options={}){
+    for(let attempt=0;attempt<2;attempt++){
+      await this.ensureConnected();const csrf=this.csrf;
+      const r=await fetch(url,{...options,headers:{...options.headers,'X-Trim-Session':csrf}});const j=await r.json();
+      if(r.ok)return j;
+      if(r.status===401){
+        if(this.csrf===csrf)this.csrf=null;
+        // The local server rejects authentication before dispatching any action.
+        // Retry once with its new session; never replay an ambiguous network failure.
+        if(attempt===0)continue;
+      }
+      const e=new Error(j.error||'Local service unavailable.');e.status=r.status;throw e;
+    }
+  }
   roster(){return this.request('/api/roster');}
   load(){return this.request('/api/billing');}
   async verify(etag){const current=await this.load();if(current.etag!==etag){const e=new Error('Billing changed elsewhere. Reload and reconcile your saved draft.');e.status=409;throw e;}}

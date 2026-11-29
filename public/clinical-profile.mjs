@@ -159,7 +159,7 @@ export function clinicalLabs(labs=[]) {
     if(lab.note) results.push(String(lab.note));
     if(lab.dateBasis) results.push('Date basis: '+lab.dateBasis);
     if(lab.datePrecision) results.push('Date precision: '+lab.datePrecision);
-    return {date:lab.date||null,results};
+    return {date:lab.date||null,...(lab.dateBasis?{dateBasis:lab.dateBasis}:{}),...(lab.datePrecision?{datePrecision:lab.datePrecision}:{}),results};
   });
 }
 

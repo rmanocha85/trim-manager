@@ -11,11 +11,11 @@ import {formatDate,formatTimestamp,enhanceDateInputs} from './dates.mjs?v=202611
 import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261119-export1';
 import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261119-export1';
 import {timeField,bindTimeFields} from './time-entry.mjs?v=20261107-workflow1';
-import {LocalAdapter,DriveAdapter,preferredDriveAccount} from './adapters.mjs?v=20261119-most-connection1';
+import {LocalAdapter,DriveAdapter,preferredDriveAccount} from './adapters.mjs?v=20261129-workos1';
 import {hostedBilling,HostedBillingAccess} from './hosted-billing-access.mjs';
 import {avaChartUrl} from './patient-links.mjs';
 import {planNewPatients} from './core.mjs?v=20261119-export1';
-import {deleteRecovery,loadRecovery} from './recovery.mjs?v=20261115-manual1';
+import {deleteRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
 import {backupUI} from './backup-ui.mjs?v=20261114-renew1';
 import {renderReport} from './reports.mjs?v=20261127-names1';
 import {sessionChanges,routineCandidates,addRoutineBatch,undoRoutineBatch,coveragePatient,extractDemographics,matchesPatientSearch,newestBillingFirst,patientHistoryGroups} from './workspace.mjs?v=20261129-fixes1';
@@ -32,6 +32,10 @@ export function billingUI({notes,patients,onStatus=()=>{},onNavigate=()=>{},onCo
 const $=id=>document.getElementById(id);
 const laptopStartup=['127.0.0.1','localhost'].includes(location.hostname)&&['/','/index.html'].includes(location.pathname)&&!['manual','cloud'].includes(new URLSearchParams(location.search).get('connection'));
 const laptopLockKey='trim-billing:laptop-locked';
+const laptopCloudKey='trim-billing:laptop-verified-cloud';
+let repairCloudRequested=false;
+const conflictConnect=document.createElement('button');conflictConnect.id='conflict-connect';conflictConnect.textContent='Connect through Google';conflictConnect.onclick=()=>{repairCloudRequested=true;openConnectionDialog();};$('conflict-actions').append(conflictConnect);
+let tabLockDone=Promise.resolve();
 const hostedFileKey='trim:last-connected-billing-file';
 const driveFeedback=document.createElement('span');driveFeedback.id='drive-feedback';driveFeedback.hidden=true;driveFeedback.setAttribute('role','status');document.querySelector('.save-summary').append(driveFeedback);
 let driveFeedbackTimer;
@@ -99,6 +103,7 @@ function updateWriteLock(){
   $('baseline-patient').disabled=unavailable||busy||!$('baseline-patient').value;
   $('billing-lock').hidden=!unavailable;$('billing-lock').textContent=blocked?'Changes saved on another computer. Load latest changes to combine your pending work, or review it below.':!navigator.onLine?'Offline — billing is locked. Existing work is retained; reconnect to continue.':'Billing locked — use Load latest changes to reconnect.';
   $('conflict-actions').hidden=!blocked;
+  conflictConnect.hidden=adapter?.mode!=='local';conflictConnect.disabled=busy||!navigator.onLine;
   for(const id of ['conflict-save','conflict-discard','changes-discard','reload-data'])$(id).disabled=busy||!navigator.onLine;
   if($('merge-dialog').open){$('merge-save').disabled=busy||!navigator.onLine||!mergeConflicts.every(c=>mergeChoices[c.id]?.token===c.token);$('merge-list').querySelectorAll('input').forEach(el=>el.disabled=busy);}
 }
@@ -113,7 +118,7 @@ function renderCalendar(){
 }
 function selectDate(value){if(value===date())return;if(saving||checking||notes.hasChanges())return notice('Save this day’s notes and wait for the current operation before changing dates.');if(!validDate(value)||value>today())return notice('Choose today or an earlier service date.');$('service-date').value=value;calendarMonth=value.slice(0,7);editingId=null;routineExcluded.clear();renderCalendar();renderStats();renderRoster();renderEditor();renderRoutineBatch();void notes.selectDate(value);}
 function download(name,value){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
-async function takeTabLock(id){if(!navigator.locks)throw new Error('This browser cannot protect against competing tabs. Use an up-to-date Chrome browser.');return new Promise((resolve,reject)=>navigator.locks.request(`trim-billing:${id}`,{ifAvailable:true},async lock=>{if(!lock)return reject(new Error('This billing file is already open for editing in another tab. Close or lock that tab first.'));resolve();await new Promise(r=>releaseLock=r);}));}
+async function takeTabLock(id){if(!navigator.locks)throw new Error('This browser cannot protect against competing tabs. Use an up-to-date Chrome browser.');return new Promise((resolve,reject)=>{tabLockDone=navigator.locks.request(`trim-billing:${id}`,{ifAvailable:true},async lock=>{if(!lock)return reject(new Error('This billing file is already open for editing in another tab. Close or lock that tab first.'));resolve();await new Promise(r=>releaseLock=r);}).catch(reject);});}
 async function recoverLegacyDraft(){
   const saved=await loadRecovery(ledger.datasetId);
   legacyDraft=Boolean(saved);
@@ -142,7 +147,8 @@ function openConnectionDialog(){
   $('connection-error').textContent='';$('connection-options').open=false;$('connection-dialog').showModal();$('cloud-connect').focus();
 }
 async function connect(mode,create=false,selectAccount=false,resumeFile=''){
-  if(dirty||notes.hasChanges()||patients.hasChanges())return notice('Save or discard your local session before changing connections.');
+  const preservingBilling=adapter?.mode==='local'&&mode==='cloud'&&!create;
+  if((dirty&&!preservingBilling)||notes.hasChanges()||patients.hasChanges())return notice('Save your current Notes and Roster changes before changing connections.');
   if(connecting)return;connecting=true;for(const id of ['cloud-connect','cloud-switch-account','local-connect','create-cloud'])$(id).disabled=true;$('connection-dialog').setAttribute('aria-busy','true');
   let replacedConnection=false;
   $('create-cloud').hidden=true;$('setup-note').hidden=true;
@@ -159,11 +165,12 @@ async function connect(mode,create=false,selectAccount=false,resumeFile=''){
       const cloudRoster=await new RosterRepository(candidate).load();
       if(!sameBillingContent(savedBase,s.ledger)||!sameRosterContent(patients.roster(),cloudRoster.roster))throw new Error('The laptop Drive folder and Google Drive do not match yet. Your laptop session is unchanged. Wait for Drive sync, reload the laptop app, then reconnect through Google.');
     }
+    const openBilling=preservingBilling&&dirty?ledger:null;
     replacedConnection=true;
-    if(releaseLock){releaseLock();releaseLock=null;}
+    if(releaseLock){releaseLock();releaseLock=null;await tabLockDone;}
     await takeTabLock(s.ledger.datasetId);
     adapter=candidate;roster=r;ledger=s.ledger;savedBase=clone(s.ledger);checkedDrive();etag=s.etag;dirty=false;blocked=false;syncFailed=false;connectionVerified=true;selected=null;editingId=null;
-    await recoverLegacyDraft();await resetBillingDate();
+    if(openBilling){ledger=openBilling;dirty=true;}else await recoverLegacyDraft();await resetBillingDate();
     if(!blocked)applyNewPatientPlans();
     document.title=laptopRuntime()?'Work OS Notes':'Work OS';
     $('storage-note').textContent=mode==='local'?'Laptop connection · saves to this laptop’s Drive folder. Cloud sync is not verified. Roster edits use Save to Drive.':'Google Drive connected · Roster edits use Save to Drive.';
@@ -173,6 +180,8 @@ async function connect(mode,create=false,selectAccount=false,resumeFile=''){
     await patients.refresh();
     await notes.connected();
     candidate.rememberAccount?.();
+    if(laptopRuntime()&&repairCloudRequested&&mode==='cloud'){localStorage.setItem(laptopCloudKey,'yes');repairCloudRequested=false;}
+    if(mode==='local')localStorage.removeItem(laptopCloudKey);
     if(candidate.hostedAccess?.saved && candidate.fileId)localStorage.setItem(hostedFileKey,candidate.fileId);
     $('gate').hidden=true;$('workspace').hidden=false;$('connection-dialog').close();
     onConnected();
@@ -195,7 +204,7 @@ async function flush(){
     if(seq===currentSeq){ledger=saved.ledger;dirty=false;}else{ledger.revision=saved.ledger.revision;ledger.updatedAt=saved.ledger.updatedAt;ledger.localWriter=saved.ledger.localWriter;}
     syncFailed=false;connectionVerified=true;await clearLegacyDraft();status(dirty?'More changes waiting to save':adapter.mode==='local'?'Saved to Drive folder · sync unverified':'Saved to Google Drive',dirty);
     await backups.capture(saved.ledger);
-  }catch(e){connectionError(e);syncFailed=true;connectionVerified=false;if(e.status===409){blocked=true;notice('Drive changed during saving. Your work is retained. Click Save my changes to Drive to try again.');}else{notice(e.message+' Keep this tab open to retain your draft. Use Save to Drive / retry after reconnecting.');}status(e.status===409?'Conflict — save stopped':'Unsaved in this tab',true);}
+  }catch(e){connectionError(e);syncFailed=true;connectionVerified=false;if(e.status===409){blocked=true;notice(e.message);}else{notice(e.message+' Keep this tab open to retain your draft. Use Save to Drive / retry after reconnecting.');}status(e.status===409?'Conflict — save stopped':'Unsaved in this tab',true);throw e;}
   finally{saving=false;updateWriteLock();if(!dirty&&!writeUnavailable()){renderCalendar();if(tab==='history')renderHistory();if(saveFocus?.el.isConnected&&!saveFocus.el.disabled&&document.activeElement===document.body){saveFocus.el.focus();if(saveFocus.start!==null)saveFocus.el.setSelectionRange(saveFocus.start,saveFocus.end);}}saveFocus=null;}
 }
 function renderAll(){
@@ -680,6 +689,9 @@ async function openLaptopWorkspace(){
   button.textContent='Open local workspace';
   if(sessionStorage.getItem(laptopLockKey)==='yes'){
     heading.textContent='TRIM locked';message.textContent='Your work is retained on this laptop.';button.hidden=false;button.disabled=false;return;
+  }
+  if(localStorage.getItem(laptopCloudKey)==='yes'){
+    heading.textContent='Connect TRIM';message.textContent='This laptop saves roster and billing directly through Google. Your Notes and pending work stay on this device.';button.textContent='Continue with Google';button.hidden=false;button.disabled=false;button.onclick=openConnectionDialog;return;
   }
   heading.textContent='Opening TRIM…';message.textContent='Connecting to your laptop’s Drive folder…';button.hidden=true;
   try{

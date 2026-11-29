@@ -64,3 +64,11 @@ Regression checks use synthetic records: primary ambiguity, add/edit/primary sel
 ## Rule for future features
 
 Before adding an app-specific control, check whether Work OS already has an equivalent. Reuse or extend the shared component first. Every feature change identifies applicable apps, record ownership, save behaviour and validation coverage. Keep one canonical contract here and one pending list; do not maintain competing app-specific specifications for the same action.
+
+## Notes integration contract
+
+Notes has unit rounds, a separate detail view, and outputs awaiting physician approval. The primary family phone and three-dot contact/Ava actions use the same roster owner in all three views. Field edits preserve pending clinical input. Rounds search uses the shared normalized name/PHN/Ava matching.
+
+Unit lists are captured for the day; later additions are explicit. Not seen excludes a patient from generation and approval. Background jobs persist on this device, keep their model/input snapshot, and cannot replace a newer physician edit. Approval accepts the visible outputs and their proposed summaries; Save to Drive writes the dated handoff. Neither action creates billing automatically. Pending reset keeps approved history and uses tombstones to prevent old browser recovery from restoring cleared drafts.
+
+Process Incoming reports its requested batch in the footer and opens the result once only when the clinician is not typing or using another dialog. Local session renewal retries only a server-rejected authentication request, never an ambiguous network failure. Local billing-writer protection remains enforced; a verified matching Google connection can retain a pending billing plan without changing its charges.
