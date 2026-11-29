@@ -31,10 +31,53 @@ try{
   assert.equal((await read()).otherPatients[0].familyContacts[0].source,'Preserve me');
   assert.equal(await row('two').locator('.family-contacts a').getAttribute('href'),'tel:6045550199');assert.equal(await row('two').locator('.family-contacts button').count(),1);
   assert.equal(await row('one').locator('.roster-name .ava-edit').count(),0);
-  await row('one').locator('.patient-actions-toggle').click();await row('one').getByRole('button',{name:'Add Ava EMR number for Example, Alex'}).click();
+  await row('one').locator('.patient-actions-toggle').click();assert.equal(await row('one').locator('.patient-actions-menu .ava-edit').count(),0);
+  await row('one').getByRole('button',{name:'Edit patient',exact:true}).click();
+  const section=root.locator('[data-patient-edit-ava="one"]');
+  assert.equal(await section.locator('.roster-ava-value').innerText(),'Not recorded');
+  await root.locator('#er-one').fill('Draft room');await root.locator('#ec-one').fill('401 250');await root.locator('.p-toggle:has(#epal-one)').click();
+  // Cancelling the shared editor keeps the general patient form and saves nothing.
+  await section.getByRole('button',{name:'Add Ava EMR number for Example, Alex'}).click();
+  await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654321');await ava.getByRole('button',{name:'Cancel',exact:true}).click();await ava.waitFor({state:'hidden'});
+  assert.equal(await root.locator('#er-one').inputValue(),'Draft room');assert.equal((await read()).patients[0].ava,undefined);
+  assert.equal(await section.locator('.ava-edit').evaluate(el=>el.getRootNode().activeElement===el),true,'Focus returns to the section');
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:1000});await section.scrollIntoViewIfNeeded();
+    const box=await section.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width,`Ava section fits at ${width}`);
+    await page.screenshot({path:'work/patient-edit-ava-'+width+'.png'});
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await section.locator('.ava-edit').focus();await section.locator('.ava-edit').press('Enter');
+  await ava.getByRole('button',{name:'Save Ava number'}).click();assert.equal(await ava.isVisible(),true);assert.equal((await read()).patients[0].ava,undefined);
+  await ava.getByLabel('Ava EMR number',{exact:true}).fill('123');await ava.getByRole('button',{name:'Save Ava number'}).click();assert.equal(await ava.isVisible(),true);
   await ava.getByLabel('Ava EMR number',{exact:true}).fill('1234567');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.getByRole('alert').filter({hasText:'already assigned'}).waitFor();
-  await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654321');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.waitFor({state:'hidden'});
+  await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654321');
+  await page.route('**/api/roster/document',route=>route.request().method()==='PUT'?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic save unavailable'})}):route.continue());
+  await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.getByRole('alert').filter({hasText:'Synthetic save unavailable'}).waitFor();
+  assert.equal(await ava.getByLabel('Ava EMR number',{exact:true}).inputValue(),'7654321');assert.equal(await root.locator('#er-one').inputValue(),'Draft room');
+  await page.unroute('**/api/roster/document');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.waitFor({state:'hidden'});
   assert.equal((await read()).patients[0].ava,'7654321');assert.equal((await read()).patients[0].pFlag,undefined);
+  assert.equal((await read()).patients[0].room,'1');assert.equal((await read()).patients[0].codes,'401');assert.equal((await read()).patients[0].palliativeFlag,undefined);
+  assert.equal(await root.locator('#er-one').inputValue(),'Draft room');assert.equal(await root.locator('#ec-one').inputValue(),'401 250');assert.equal(await root.locator('#epal-one').isChecked(),true);
+  assert.equal(await section.locator('.roster-ava-value').innerText(),'7654321');
+  assert.equal(await section.locator('.ava-edit').evaluate(el=>el.getRootNode().activeElement===el),true,'Successful add returns focus to the renamed Edit action');
+  // A pending name correction must not silently reassign the saved identity's chart.
+  await root.locator('#en-one').fill('Changed, Alex');await section.locator('.ava-edit').click();await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654329');
+  await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.getByRole('alert').filter({hasText:'name or PHN change'}).waitFor();await page.keyboard.press('Escape');await ava.waitFor({state:'hidden'});
+  assert.equal(await root.locator('#en-one').inputValue(),'Changed, Alex');await root.locator('[data-click="cancelEdit()"]:visible').click();
+  assert.equal((await read()).patients[0].ava,'7654321');assert.equal((await read()).patients[0].name,first.name);
+  // Other Patients uses the same combined entry while retaining its location-only fields.
+  await row('two').locator('.patient-actions-toggle').click();assert.equal(await row('two').locator('.patient-actions-menu .ava-edit').count(),0);
+  await row('two').getByRole('button',{name:'Edit patient',exact:true}).click();await root.locator('#er-two').fill('Draft other room');
+  const otherSection=root.locator('[data-patient-edit-ava="two"]');await otherSection.locator('.ava-edit').click();
+  const concurrent=await read();concurrent.otherPatients[0].familyContacts[0].phone='604-555-0188';await writeFile(rosterPath,JSON.stringify(concurrent));
+  await ava.getByLabel('Ava EMR number',{exact:true}).fill('1234568');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.waitFor({state:'hidden'});
+  assert.equal((await read()).otherPatients[0].ava,'1234568');assert.equal((await read()).otherPatients[0].room,'2');assert.equal((await read()).otherPatients[0].familyContacts[0].phone,'604-555-0188');
+  assert.equal(await root.locator('#er-two').inputValue(),'Draft other room');
+  await otherSection.locator('.ava-edit').click();const conflicting=await read();conflicting.otherPatients[0].ava='1234569';await writeFile(rosterPath,JSON.stringify(conflicting));
+  await ava.getByLabel('Ava EMR number',{exact:true}).fill('1234570');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.getByRole('alert').filter({hasText:'changed elsewhere'}).waitFor();
+  assert.equal(await ava.getByLabel('Ava EMR number',{exact:true}).inputValue(),'1234570');assert.equal(await root.locator('#er-two').inputValue(),'Draft other room');assert.equal((await read()).otherPatients[0].ava,'1234569');
+  await ava.getByRole('button',{name:'Cancel',exact:true}).click();await root.locator('[data-click="cancelEdit()"]:visible').click();
   await page.screenshot({path:'work/shared-controls-roster.png'});
   // Billing opens exactly the same editor while retaining its own unsaved ledger.
   await row('one').getByRole('button',{name:'Open billing',exact:true}).click();await page.locator('#editor [data-code="00127"]').click();await billingAva();

@@ -10,6 +10,11 @@ Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workf
 - **Protect** the old `C:/Users/rmano/Documents/Codex/trim-app`. Its 232 source-file fingerprints remain unchanged. A durable snapshot, manifest and Git bundle are in sibling `work-os-preserved-notes-20261129`. Notes work was reconciled, not copied wholesale over the current app.
 - Keep **TRIM Notes Dev** open. OAT FH APP and MAID App remain archived references. New development chats belong in Work OS.
 
+## Current change batch
+
+- November 29: combined TRIM My/Other Patients menu into one **Edit patient** action with an **Ava EMR number** section. The shared guarded editor saves only Ava and preserves unfinished general fields, including cancellation, failed writes and concurrent conflicts. Other apps without duplicate general-edit actions retain direct Ava menu access.
+- Implemented and reviewed on `codex/patient-edit-emr`, release `20261129-patient-edit1`; deployment pending. Validation: 376 unit tests, syntax checks, six focused browser scenarios and inspected synthetic desktop/mobile screenshots. Separate Notes checkout untouched.
+
 ## Verified release
 
 - Approved compact phone revision: green row dial + copy icons, written hover/focus labels, compact dots menu with one phone entry, and a separate all-number panel for dial/copy/edit/add/primary. Verified saves and cancellation return to the panel for repeated additions. Shared TRIM/Billing/Notes and MAID/facility controls retain distinct owners and guarded saves; OAT's patient-phone workflow remains unchanged.
@@ -19,4 +24,4 @@ Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workf
 - Validation: 376 unit tests, syntax for 245 modules, six focused browser scenarios (phone-controls, workos-fixes, shared-patient-controls, roster-billing, oat-actions, patient-layout), and inspected synthetic desktop/mobile screenshots. Covered hover/focus labels, clipboard/extensions, empty/cancel states, repeated additions, primary selection, save failure/retry, concurrent contacts, all field owners, and Billing/Notes draft preservation. Previous Notes release validation remains in commit history.
 - The permanent checkout has frozen-lockfile dependencies installed. The website protocol handler and TRIM/Stop TRIM desktop shortcuts now point there. Local service was not running during installation and remains on demand; no clinical worker or live record write was invoked for release verification. Launcher rollback files are with the protected source backup.
 
-The compact phone batch is complete and integrated into `main`. Only the separate clinical demographic review remains pending; development does not authorize patient-record changes. Use the permanent checkout with one owner per batch and read the shared plans for durable interaction decisions.
+The compact phone batch is complete and integrated into `main`. The combined patient-editor release is being verified; the separate clinical demographic review remains pending; development does not authorize patient-record changes. Use the permanent checkout with one owner per batch and read the shared plans for durable interaction decisions.

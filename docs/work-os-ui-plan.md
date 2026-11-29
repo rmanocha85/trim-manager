@@ -10,7 +10,7 @@ One Work OS shell, one interaction library, several purpose-specific apps. Reuse
 
 | App | Implemented locally | Preserved workflow |
 | --- | --- | --- |
-| TRIM Roster, My/Other Patients | Primary family dial; all numbers/contact editing and Ava editing in dots; normalized search and shared menus | General patient/location editing remains staged for global Save; nurse/family copying remains direct |
+| TRIM Roster, My/Other Patients | Primary family dial; contact panel in dots; one Edit patient action containing the Ava section; normalized search and shared menus | General patient/location editing remains staged for global Save; nurse/family copying remains direct |
 | TRIM Billing | Roster-owned primary dial and contact/Ava menu; shared search | Billing history and unfinished ledger edits remain independent |
 | OAT FH / Purple | Shared search/menu/hints and existing common field editors | Single patient-phone editor/copy/Call; appointment, status and care-confirmation workflows |
 | MAID | Guarded contact/Ava owner actions; role-specific primary dial and all-number menu | Lifecycle/planning forms and source/provenance fields |
@@ -28,10 +28,10 @@ Billing History uses the same viewport-sized Work OS scroll container as roster 
 | Area | Current shared contract / deliberate exception |
 | --- | --- |
 | Navigation | Labelled app bar; horizontally contained at narrow widths. App selection and clinical drafts persist. |
-| Identity and row actions | Names open charts; Ava editing only in dots. Family row uses dial + copy icons with written hover/focus labels. Compact dots menu has one phone icon opening a separate contacts panel for all numbers, dial/copy/edit/primary and repeated additions. Destructive removal remains separated. |
+| Identity and row actions | Names open charts; TRIM Ava editing sits inside Edit patient from dots. Other apps without a general patient editor retain direct Ava menu access. Family row uses dial + copy icons with written hover/focus labels. Compact dots menu has one phone icon opening a separate contacts panel for all numbers, dial/copy/edit/primary and repeated additions. Destructive removal remains separated. |
 | Search | Shared normalized name/PHN/Ava matching where available, accessible magnifying-glass fields and preserved typing/caret. OAT retains alias matching; unavailable records remain distinct from no matches. |
 | Menus and hints | Shared viewport positioning, scroll containment, keyboard navigation and hover/focus hints. Existing status/removal actions keep their meaning. |
-| Editors | Common phone/contact/Ava spacing, identity, inline errors, explicit Save/Cancel and write guards. Existing intake, clinical planning, billing and staged general-edit forms retain their own semantics; this is not a global form rewrite. |
+| Editors | Common phone/contact/Ava spacing, identity, inline errors, explicit Save/Cancel and write guards. The TRIM Edit patient form contains an Ava section that opens the shared guarded editor; saving the number preserves unfinished general fields. Existing intake, clinical planning, billing and staged general-edit forms retain their own semantics. |
 | Save feedback | Compact owner saves verify readback, preserve unrelated work and distinguish folder save/cloud sync unverified. Global Save continues to represent other staged work. |
 | Responsive layout | Phone menu and Notes checked at 390/820/1440px. Rounds becomes one column below 900px; toolbar status wraps; tables may scroll inside their region. |
 | Visual tokens | Shared field/menu/search colours, spacing, focus rings, radii and touch targets in roster-phone.css. Clinical screens keep appropriate density and structure. |

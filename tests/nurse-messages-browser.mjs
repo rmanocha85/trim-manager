@@ -58,7 +58,7 @@ try{
  await messageButton.click();assert.equal(await individual.isVisible(),false);await page.locator('.patient-message-feedback').filter({hasText:'Could not copy'}).waitFor();
  await page.evaluate(()=>{navigator.clipboard.writeText=window.originalClipboardWrite;});
  await row.locator('.patient-actions-toggle').click();const menu=row.locator('.patient-actions-menu');
- const labels=['Active issue','Palliative protocol','Psychiatric consult','Hospital dates','Documents','Add Ava EMR number for Example, Alex','Edit patient','Remove from roster'];
+ const labels=['Phone numbers','Active issue','Palliative protocol','Psychiatric consult','Hospital dates','Documents','Edit patient','Remove from roster'];
  assert.deepEqual(await menu.locator(':scope > button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),labels);
  for(const button of await menu.locator(':scope > button').all()){assert.match((await button.textContent()).trim(),/^[✓Ψ]*$/u);await button.hover();assert.equal(await root.locator('.roster-tip:popover-open').innerText(),await button.getAttribute('data-roster-tip'));}
  assert.ok((await menu.boundingBox()).width<=320);await page.screenshot({path:'work/symbol-menu-desktop.png',fullPage:true});
