@@ -1,6 +1,11 @@
+import {contactGroup} from './clinic-contacts.mjs?v=20261129-fixes1';
+import {bindRosterTips} from './roster-phone.mjs?v=20261129-fixes1';
+import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261129-fixes1';
+import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261129-fixes1';
+import {positionMenu,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientName} from './patient-names.mjs?v=20261127-names1';
 import {bindIdentity, nameHTML, phnHTML} from './patient-identity.mjs?v=20261127-names1';
-import {facilityNames,pleasantviewGroups,fileForSite,sitePatients,FacilityRosterSession} from './il-data.mjs?v=20261127-names1';
+import {facilityNames,pleasantviewGroups,fileForSite,sitePatients,FacilityRosterSession} from './il-data.mjs?v=20261129-fixes1';
 export {facilityNames};
 // Match the person-plus and person-minus symbols in the main roster.
 const icon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -28,7 +33,7 @@ export function facilityRoster(host, connection, link) {
       <p data-remove-site></p><p role="alert"></p>
       <div class="actions"><button type="button" data-remove-cancel>Cancel</button><button type="button" data-remove-confirm class="danger facility-icon" aria-label="Remove from roster" title="Remove from roster">${removeIcon}</button></div>
     </dialog>`;
-  bindIdentity(host);
+  bindIdentity(host);enhanceSearch(host);bindRosterTips(host);
   const find = selector => host.querySelector(selector);
   const notice = find('.facility-status'), search = find('input'), count = find('.clinic-count');
   const linkButton = find('[data-link]'), groupHost = find('[data-groups]');
@@ -36,10 +41,29 @@ export function facilityRoster(host, connection, link) {
   const session = new FacilityRosterSession(connection);
   let currentSite, request = 0, patients = [], snapshot, loadedAdapter, loadedAccount, saving = false, editable = false, removedPatient;
   const account = adapter => String(adapter?.accountEmail || '').toLowerCase();
+  let fieldMessage='';
+  const fieldChanged=()=>{if(!contactEditor.open&&!avaEditor.open){render();notice.textContent=fieldMessage;}};
+  async function saveField(patient,action){
+    if(!editable||saving||connection()!==loadedAdapter||account(connection())!==loadedAccount)throw new Error('Reload the roster before saving.');
+    saving=true;
+    try{
+      snapshot=await session.save(snapshot,currentSite,{...action,avaKey:patient.ava,group:patient.group,expectedName:patient.name,expectedPhn:patient.phn||''});
+      patients=sitePatients(snapshot.roster,currentSite);
+      fieldMessage=savedFieldMessage(action.type==='patient-ava'?'Ava EMR number':'Contact',loadedAdapter.mode==='local');
+    }catch(error){if(error.reloadRequired){ready(false);notice.textContent='Reload the roster before making more changes.';}throw error;}
+    finally{saving=false;}
+  }
+  const contactEditor=familyContactDialog(host,async(target,fields)=>{
+    const patient=patients.find(p=>p.ava+'|'+p.group===target.id);
+    if(!patient||patient.name!==target.expectedName||(patient.phn||'')!==target.expectedPhn)throw new Error('Patient changed. Reload the roster.');
+    await saveField(patient,{type:'patient-contact',index:target.index,expectedContacts:target.expected,fields});
+  },{field:'contacts',contactTypes:true,onChange:fieldChanged});
+  const avaEditor=patientFieldEditor(host,{kind:'ava',onChange:fieldChanged,duplicateAva:(p,value)=>patients.some(other=>other.ava!==p.ava&&other.ava===value),onSave:async(patient,fields)=>saveField(patient,{type:'patient-ava',expectedAva:patient.ava,expectedAvaHistory:JSON.stringify(patient.avaHistory||[]),ava:fields.ava})});
+
   function ready(enabled) {
     editable = enabled;
     addButton.disabled = !enabled;
-    host.querySelectorAll('[data-patient-menu]').forEach(button => button.disabled = !enabled);
+    host.querySelectorAll('[data-patient-menu],[data-contact-index],.ava-edit').forEach(button => button.disabled = !enabled);
   }
   addButton.onclick = () => {
     form.reset();
@@ -88,6 +112,8 @@ export function facilityRoster(host, connection, link) {
     identity.innerHTML = nameHTML(patient);
     name.append(identity);
     row.insertCell().innerHTML = phnHTML(patient);
+    row.insertCell().innerHTML = primaryPhoneHTML((patient.contacts||[]).filter(c=>contactGroup(c)==='patient'));
+    row.insertCell().innerHTML = primaryPhoneHTML((patient.contacts||[]).filter(c=>contactGroup(c)==='family'));
     const actions = row.insertCell(), menuId = 'facility-actions-' + currentSite + '-' + index;
     const button = document.createElement('button'), menu = document.createElement('div'), remove = document.createElement('button');
     button.type = 'button';
@@ -100,9 +126,7 @@ export function facilityRoster(host, connection, link) {
     menu.setAttribute('popover','auto');
     menu.className = 'facility-menu';
     button.onclick = () => {
-      const bounds = button.getBoundingClientRect();
-      menu.style.top = Math.min(bounds.bottom + 4, innerHeight - 64) + 'px';
-      menu.style.left = Math.max(8, Math.min(bounds.right - 62, innerWidth - 70)) + 'px';
+      requestAnimationFrame(()=>positionMenu(menu,button));
     };
     remove.type = 'button';
     remove.innerHTML = removeIcon;
@@ -117,6 +141,8 @@ export function facilityRoster(host, connection, link) {
       removeDialog.querySelector('[role=alert]').textContent = '';
       removeDialog.showModal();
     };
+    menu.innerHTML=contactsMenuHTML(patient,{field:'contacts',disabled:!editable})+avaEditHTML(patient,{showLabel:true,disabled:!editable})+'<hr>';
+    menu.addEventListener('click',event=>{const contact=event.target.closest('[data-contact-index]'),ava=event.target.closest('.ava-edit');if(!editable||saving)return;if(contact||ava){menu.hidePopover();fieldMessage='';if(contact)contactEditor.show({...patient,id:patient.ava+'|'+patient.group},Number(contact.dataset.contactIndex),contact.hasAttribute('data-make-primary'));else avaEditor.show(patient);}});
     menu.append(remove);
     actions.append(button,menu);
   }
@@ -126,7 +152,7 @@ export function facilityRoster(host, connection, link) {
     const groups = currentSite === 'pleasantview' ? [...pleasantviewGroups] : [[currentSite,'']];
     for (const [key,title] of groups) {
       const section = document.createElement('section'), members = patients.filter(p => p.group === key);
-      const visible = members.filter(p => [patientName(p),p.phn,p.ava].some(value => value?.toLowerCase().includes(query)));
+      const visible = members.filter(p => searchMatches(query,[patientName(p),p.phn,p.ava]));
       section.className = 'facility-group';
       if (title) {
         const heading = document.createElement('h2');
@@ -136,7 +162,7 @@ export function facilityRoster(host, connection, link) {
       if (visible.length) {
         const wrapper = document.createElement('div');
         wrapper.className = 'clinic-table-wrap';
-        wrapper.innerHTML = '<table class="clinic-table facility-table"><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">PHN</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table>';
+        wrapper.innerHTML = '<table class="clinic-table facility-table"><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">PHN</th><th scope="col">Patient phone</th><th scope="col">Family / other contacts</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table>';
         visible.forEach(patient => patientRow(wrapper.querySelector('tbody'),patient,patients.indexOf(patient)));
         section.append(wrapper);
       } else {
@@ -151,7 +177,7 @@ export function facilityRoster(host, connection, link) {
     notice.textContent = '';
   }
   async function load(site, options) {
-    if (saving || dialog.open || removeDialog.open) return;
+    if (saving || dialog.open || removeDialog.open || contactEditor.open || avaEditor.open) return;
     const version = ++request, adapter = connection(), preserve = site === currentSite && adapter === loadedAdapter && account(adapter) === loadedAccount && snapshot;
     ready(false);
     linkButton.hidden = true;
@@ -199,12 +225,12 @@ export function facilityRoster(host, connection, link) {
     finally { linkButton.disabled = false; }
   };
   async function refresh(options) {
-    if (saving || dialog.open || removeDialog.open) return;
+    if (saving || dialog.open || removeDialog.open || contactEditor.open || avaEditor.open) return;
     // Start both private-file reads after connection, without delaying the main roster.
     // The selected tab joins the same pending read instead of issuing a second download.
     return Promise.allSettled(['carrington','pleasantview'].map(site =>
       currentSite && fileForSite(currentSite) === fileForSite(site)
         ? load(currentSite,options) : session.load(site,options)));
   }
-  return {load,refresh,state:()=>({busy:saving,dirty:false})};
+  return {load,refresh,state:()=>({busy:saving||contactEditor.open||avaEditor.open,dirty:false})};
 }

@@ -1,20 +1,22 @@
+import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261129-fixes1';
+import {positionMenu,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {patientFieldEditor} from './patient-field-controls.mjs?v=20261127-names1';
-import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261127-menus2';
-import {oatPhoneControls,moreIcon,phoneAddIcon} from './oat-row-controls.mjs?v=20261127-names1';
+import {patientFieldEditor} from './patient-field-controls.mjs?v=20261129-fixes1';
+import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261129-fixes1';
+import {oatPhoneControls,moreIcon,phoneAddIcon} from './oat-row-controls.mjs?v=20261129-fixes1';
 import {bindIdentity} from './patient-identity.mjs?v=20261127-names1';
 import {assessmentPlanningText} from './maid-assessment.mjs?v=20261112-provision1';
 import {dateCalendar} from './maid-date-calendar.mjs';
 import {provisionDefaults,provisionPlanningText,provisionMapUrl} from './maid-provision.mjs';
 import {avaChartUrl} from './patient-links.mjs';
-import {contactGroups,contactRole,phoneLink,appContacts} from './clinic-contacts.mjs?v=20261108-closeout1';
+import {contactGroups,contactRole,phoneLink,appContacts} from './clinic-contacts.mjs?v=20261129-fixes1';
 import {maidAppPatients,isProvisionPending,patientLocation,closeoutOutstanding} from './maid-lifecycle.mjs';
 import {oatPatientMessages} from './oat-patient-message.mjs?v=20261127-names1';
-import {oatStatusAction,oatStatusVersion,oatStatusDate,oatPatientMatches} from './oat-patient-status.mjs?v=20261127-oat-identity1';
+import {oatStatusAction,oatStatusVersion,oatStatusDate,oatPatientMatches} from './oat-patient-status.mjs?v=20261129-fixes1';
 import {formatDate} from './dates.mjs?v=20261119-export1';
 
 // No patient data is persisted in browser storage; each action verifies its saved revision.
-export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',onAction,onPhone,onAva,onStatus,onPatientView,dialogHost=host,onReload,onLink,onChange=()=>{}}) {
+export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',onAction,onPhone,onAva,onContact,onStatus,onPatientView,dialogHost=host,onReload,onLink,onChange=()=>{}}) {
   const maid=kind==='maid',fh=kind==='oat-fh';
   let patients=[],view='active',query='',busy=false,ready=false,loaded=false,loadState='idle',loadMessage='';
   host.classList.add('clinic-workspace');
@@ -23,7 +25,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
     <p class="clinic-load-status" role="status" aria-live="polite" hidden></p>
     <div class="clinic-table-wrap" role="region" aria-label="${title} patient list" tabindex="0"><table class="clinic-table"><caption class="sr-only">${title} patients</caption><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">PHN</th><th scope="col">Patient phone</th>${maid?'<th scope="col">Primary / family contact</th>':''}${maid?'<th scope="col">Location</th>':''}${maid?'<th scope="col" class="clinic-planning-heading">Assessment</th><th scope="col">Provision</th><th scope="col">1645</th><th scope="col">Details / actions</th>':''}</tr></thead><tbody></tbody></table></div>
     <div class="clinic-empty"><h2>Waiting for your patient list</h2><p>${maid?'Your current patients will start in Active.':'Your patients will appear here in the supplied clinic order.'} Names will open Ava, with Copy PHN beside them.</p></div><p class="clinic-feedback" role="status" aria-live="polite"></p>`;
-  bindIdentity(host);
+  bindIdentity(host);enhanceSearch(host);
   if(!maid){
     const dateHeading=document.createElement('th'),heading=document.createElement('th');dateHeading.scope=heading.scope='col';dateHeading.className='oat-status-date-heading';
     heading.className='clinic-actions-heading';heading.innerHTML='<span class="sr-only">Actions</span>';host.querySelector('thead tr').append(dateHeading,heading);host.classList.add('oat-patient-panel');
@@ -129,7 +131,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
     return card;
   }
   const phoneMenu=document.createElement('div');
-  if(onPhone||onAva||onStatus){phoneMenu.popover='auto';phoneMenu.className='clinic-phone-menu';dialogHost.append(phoneMenu);}
+  if(onPhone||onAva||onContact||onStatus){phoneMenu.popover='auto';phoneMenu.className='clinic-phone-menu';dialogHost.append(phoneMenu);}
   async function saveField(action,callback){
     if(!ready||busy)throw new Error('Wait until this patient list is ready.');
     busy=true;onChange();
@@ -137,15 +139,21 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
     finally{busy=false;onChange();}
   }
   let fieldMessage='';
-  const fieldChanged=()=>{if(!phoneEditor.open&&!avaEditor.open){render();feedback.textContent=fieldMessage;}onChange();};
+  const fieldChanged=()=>{if(!phoneEditor.open&&!avaEditor.open&&!contactEditor.open){render();feedback.textContent=fieldMessage;}onChange();};
   const phoneEditor=patientFieldEditor(dialogHost,{kind:'phone',className:'clinic-remove-dialog',onChange:fieldChanged,onSave:async(patient,fields)=>{
     const saved=await saveField({type:'patient-phone',patientId:patient.id,expectedPhone:patient.phone||'',phone:fields.phone},onPhone);
-    fieldMessage=saved.local?'Phone saved to laptop folder · cloud sync unverified.':'Phone saved.';
+    fieldMessage=savedFieldMessage('Phone',saved.local);
   }});
   const avaEditor=patientFieldEditor(dialogHost,{kind:'ava',className:'clinic-planning-dialog clinic-ava-dialog',onChange:fieldChanged,duplicateAva:(patient,value)=>patients.some(p=>p.id!==patient.id&&String(p.ava||'')===value),onSave:async(patient,fields)=>{
-    const saved=await saveField({type:'patient-ava',clinic:kind,patientId:patient.id,expectedPhn:patient.phn||'',expectedAva:String(patient.ava||''),expectedAvaHistory:JSON.stringify(patient.avaHistory||[]),ava:fields.ava},onAva);
-    fieldMessage=saved.local?'Ava EMR number saved to laptop folder · cloud sync unverified.':'Ava EMR number saved.';
+    const saved=await saveField({type:'patient-ava',clinic:kind,patientId:patient.id,expectedPhn:patient.phn||'',expectedName:patient.name,expectedAva:String(patient.ava||''),expectedAvaHistory:JSON.stringify(patient.avaHistory||[]),ava:fields.ava},onAva);
+    fieldMessage=savedFieldMessage('Ava EMR number',saved.local);
   }});
+  const contactEditor=onContact?familyContactDialog(dialogHost,async(target,fields)=>{
+    const patient=patients.find(p=>p.id===target.id);
+    if(!patient||patient.name!==target.expectedName||(patient.phn||'')!==target.expectedPhn)throw new Error('Patient identity changed. Reload before saving.');
+    const saved=await saveField({type:'patient-contact',patientId:patient.id,expectedPhn:patient.phn||'',expectedName:patient.name,expectedContacts:target.expected,index:target.index,fields},onContact);
+    fieldMessage=savedFieldMessage('Contact',saved.local);
+  },{field:'contacts',contactTypes:true,onChange:fieldChanged}):{open:false};
   const phoneDialog=phoneEditor.dialog,avaDialog=avaEditor.dialog;
   function openPhone(patient){if(onPhone&&ready&&!busy&&!avaEditor.open){fieldMessage='';phoneEditor.show(patient);}}
   function openAva(patient){if(onAva&&ready&&!busy&&!phoneEditor.open){fieldMessage='';avaEditor.show(patient);}}
@@ -183,6 +191,11 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
     if(busy||!ready)return;
     (status?host:dialogHost).append(phoneMenu);
     phoneMenu.replaceChildren();
+    if(onContact){
+      const contacts=document.createElement('div');contacts.innerHTML=contactsMenuHTML(patient,{field:'contacts',disabled:!ready||busy});
+      contacts.onclick=e=>{const b=e.target.closest('[data-contact-index]');if(b){phoneMenu.hidePopover();contactEditor.show(patient,Number(b.dataset.contactIndex),b.hasAttribute('data-make-primary'));}};
+      phoneMenu.append(contacts);
+    }
     const item=(text,action,icon)=>{const b=document.createElement('button');b.type='button';if(icon){const symbol=document.createElement('span');symbol.className='clinic-menu-icon';symbol.innerHTML=icon;b.append(symbol);}b.append(document.createTextNode(text));b.onclick=()=>{phoneMenu.hidePopover();action();};phoneMenu.append(b);};
     if(onPhone)item(patient.phone?'Edit phone…':'Add phone…',()=>openPhone(patient),patient.phone?handset:phoneAddIcon);
     if(onAva)item((patient.ava?'Edit':'Add')+' Ava EMR number',()=>openAva(patient),'<img src="'+new URL('./ava-logo.ico',import.meta.url).href+'" alt="" class="clinic-ava-logo">');
@@ -193,9 +206,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
         item('Use imported status: '+patient.statusReview.panelStatus,()=>void changeStatus(patient,patient.statusReview.panelStatus,{review:'panel'}));
       }
     }
-    phoneMenu.showPopover();const box=button.getBoundingClientRect();
-    phoneMenu.style.left=Math.max(4,Math.min(box.left,innerWidth-phoneMenu.offsetWidth-4))+'px';
-    phoneMenu.style.top=(box.bottom+phoneMenu.offsetHeight+4<innerHeight?box.bottom+3:Math.max(4,box.top-phoneMenu.offsetHeight-3))+'px';
+    phoneMenu.showPopover();positionMenu(phoneMenu,button);
     phoneMenu.querySelector('button').focus();
   }
   function compactContact(contact,fallback) {
@@ -207,23 +218,20 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
   }
   function renderContacts(row,p){
     const groups=contactGroups(p.contacts),own=cell(row,'');own.className='clinic-patient-phone';
-    if(groups.patient.length)for(const c of groups.patient)own.append(compactContact(c,patientName(p)));else own.textContent='Not recorded';
-    const others=cell(row,'');others.className='clinic-contacts';
-    for(const c of groups.family)others.append(compactContact(c));
-    for(const c of groups.care)others.append(compactContact(c));
-    if(!groups.family.length&&!groups.care.length){const missing=document.createElement('span');missing.textContent='Not recorded';others.append(missing);}
-    if(groups.other.length){const heading=document.createElement('small');heading.className='clinic-contact-heading';heading.textContent='Other contacts';others.append(heading);for(const c of groups.other)others.append(compactContact(c));}
+    own.innerHTML=primaryPhoneHTML(groups.patient);
+    const others=cell(row,'');others.className='clinic-contacts';others.innerHTML=primaryPhoneHTML(groups.family);
   }
+
   function render(){
     hideTip();
     if(phoneMenu.matches(':popover-open'))phoneMenu.hidePopover();
-    body.replaceChildren();feedback.textContent=busy?'Saving '+title+'…':'';statusNotice();host.querySelector('.clinic-reload')?.toggleAttribute('disabled',busy||loadState==='loading'||planningDialog.open||provisionDialog.open||phoneDialog.open||avaDialog.open);
+    body.replaceChildren();feedback.textContent=busy?'Saving '+title+'…':'';statusNotice();host.querySelector('.clinic-reload')?.toggleAttribute('disabled',busy||loadState==='loading'||planningDialog.open||provisionDialog.open||phoneDialog.open||avaDialog.open||contactEditor.open);
     const loadStatus=host.querySelector('.clinic-load-status');loadStatus.hidden=!['loading','error'].includes(loadState);
     loadStatus.textContent=loadState==='error'?loadMessage+(loaded?(maid?' Showing the last loaded list; changes are disabled until reload succeeds.':' Showing the last loaded list.'): ''):loaded?`Refreshing ${title} patients…`:`Loading ${title} patients…`;
     const showPlanning=maid;
     const appPatients=maid?maidAppPatients(patients):patients.filter(p=>p.status===view);
     const inView=appPatients.map((patient,index)=>({patient,index})).filter(({patient})=>!maid||view==='all'||(isProvisionPending(patient)?'active':patient.status)===view);
-    const visible=inView.filter(({patient:p})=>maid?[patientName(p),p.phn,p.ava,patientLocation(p),p.plannedProvision?.location,p.plannedProvision?.address,...appContacts(p.contacts).map(c=>c.name)].join(' ').toLocaleLowerCase().includes(query):oatPatientMatches(p,query));
+    const visible=inView.filter(({patient:p})=>maid?searchMatches(query,[patientName(p),p.phn,p.ava,patientLocation(p),p.plannedProvision?.location,p.plannedProvision?.address,...appContacts(p.contacts).map(c=>c.name)]):oatPatientMatches(p,query));
     count.textContent=!loaded?(loadState==='loading'?'Loading patients…':loadState==='error'?'Patient list unavailable':'Patient list not loaded'):`${visible.length} of ${inView.length} patients`;
     empty.hidden=visible.length>0;
     if(!maid){
@@ -268,7 +276,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
           restore.onclick=()=>void changeStatus(p,'active');actionButtons.append(restore);
         }
         if(fh){const message=messages.button(p);message.disabled=!ready||busy;actionButtons.append(message);}
-        if(onPhone||onAva||onStatus){
+        if(onPhone||onAva||onContact||onStatus){
           const more=document.createElement('button');
           more.type='button';more.className='clinic-phone-edit';more.innerHTML=moreIcon;
           more.setAttribute('aria-label','Actions for '+patientName(p));
@@ -295,7 +303,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
           }else if(level==='urgent'){const badge=document.createElement('small');badge.className='clinic-urgency-badge';badge.textContent='Urgent';plan.append(badge);}
         }
         renderProvision(row,p);cell(row,p.form1645===true?'Yes':p.form1645===false?'No':'Not verified');
-        const detail=cell(row,'');const disclosure=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Details';disclosure.append(summary);
+        const detail=cell(row,'');if(onAva||onContact){const more=document.createElement('button');more.type='button';more.className='clinic-phone-edit';more.innerHTML=moreIcon;more.setAttribute('aria-label','Actions for '+patientName(p));more.disabled=!ready||busy;more.onclick=()=>openPatientMenu(p,more);detail.append(more);}const disclosure=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Details';disclosure.append(summary);
         const list=document.createElement('dl');
         for(const [label,value] of [['1632 signed',p.forms?.['1632']?.signedDate],['1633 signed',p.forms?.['1633']?.signedDate],['1633 doctor / NP',p.forms?.['1633']?.practitioner],['1634 completed',p.forms?.['1634']?.completedDate],['1645 signed',p.forms?.['1645']?.signedDate]]){
           const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value||'Not recorded';list.append(dt,dd);
@@ -319,7 +327,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
   host.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{view=button.dataset.view;host.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();});
   render();
   return {
-    state(){return {busy:busy||phoneDialog.open||avaDialog.open||planningDialog.open||provisionDialog.open||Boolean(messages?.open),ready,loading:loadState==='loading',dirty:false};},
+    state(){return {busy:busy||phoneDialog.open||avaDialog.open||contactEditor.open||planningDialog.open||provisionDialog.open||Boolean(messages?.open),ready,loading:loadState==='loading',dirty:false};},
     selectPatientView(value){if(!maid&&['active','history'].includes(value)){view=value;render();}},
     editAva(patientId){const patient=patients.find(p=>p.id===patientId);if(patient)openAva(patient);},
     editPhone(patientId){const patient=patients.find(p=>p.id===patientId);if(patient)openPhone(patient);},

@@ -1,3 +1,4 @@
+import {searchMatches} from './workos-ui.mjs?v=20261129-fixes1';
 import {oatPhns,oatNames} from './oat-identifiers.mjs?v=20261127-oat-identity1';
 const statuses=new Set(['active','history']);
 const manualSource='Physician edit in Work OS';
@@ -55,9 +56,4 @@ export function reconcileOatPatientStatus(patient,status,source,asOf){
 export function oatStatusDate(patient){
   return [...(patient.statusHistory||[])].reverse().find(entry=>entry.to===patient.status&&entry.from!==entry.to)?.date||'';
 }
-export function oatPatientMatches(patient,query){
-  const words=query.toLocaleLowerCase().trim().split(/[\s,]+/).filter(Boolean);
-  const names=oatNames(patient).map(name=>name.toLocaleLowerCase());
-  const digits=query.replace(/\D/g,'');
-  return names.some(name=>words.every(word=>name.includes(word)))||(/^[-\d\s]+$/.test(query)&&digits.length>0&&[...oatPhns(patient),patient.ava].some(value=>String(value||'').replace(/\D/g,'').includes(digits)));
-}
+export function oatPatientMatches(patient,query){return oatNames(patient).some(name=>searchMatches(query,[name]))||(/^[\d\s()+.-]+$/.test(query)&&searchMatches(query,[...oatPhns(patient),patient.ava]));}

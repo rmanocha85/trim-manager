@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';import {mkdtemp,writeFile,readFile,mkdir,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {chromium} from 'playwright';
 import {createServer} from './server-fixture.mjs';import {blankLedger} from '../public/core.mjs';
 const dir=await mkdtemp(path.join(os.tmpdir(),'oat-schedule-')),rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing.json'),oatPath=path.join(dir,'oat.json');
-const patients=[{id:'one',name:'Jordan Lee (sample)',ava:'1234567',phn:'0000000001',status:'active'},{id:'two',name:'Sam Patel (sample)',ava:'1234568',phn:'0000000002',status:'active'},{id:'three',name:'Morgan Chen (sample)',ava:'1234569',phn:'0000000003',status:'active'}];
+const patients=[{id:'one',name:'Jordan Lee (sample)',ava:'1234567',phn:'0000000001',status:'active'},{id:'two',name:'Sam Patel (Sample)',ava:'1234568',phn:'0000000002',status:'active'},{id:'three',name:'Morgan Chen (sample)',ava:'1234569',phn:'0000000003',status:'active'}];
 const records={schemaVersion:1,clinic:'oat-fh',patients,clinicDays:[{date:'2026-11-13',appointments:[{id:'a',time:'09:00',patientId:'one',note:'Follow-up'},{id:'b',time:'09:20',patientId:'two',note:'In person'},{id:'c',time:'09:40',patientId:'three',note:'Telephone'},{id:'d',time:'10:00',label:'Break'},{id:'e',time:'10:20',sourceName:'Alex Taylor (sample)',note:'New patient'}]}]};
 const original=JSON.stringify(records);await Promise.all([writeFile(rosterPath,JSON.stringify({patients:[],otherPatients:[],removedPatients:[],units:[],billingDates:[]})),writeFile(billingPath,JSON.stringify(blankLedger('schedule-test'))),writeFile(oatPath,original),mkdir('work',{recursive:true})]);
 const server=createServer({rosterPath,billingPath,oatPath,lockPath:path.join(dir,'lock')});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage({viewport:{width:1240,height:940}}),errors=[];page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
+await page.clock.setFixedTime(new Date("2026-11-13T20:00:00Z"));
 try{
  const purplePath=path.join(dir,'oat-purple-roster.json');
  const purplePatient={...patients[0],name:'Purple Patient (sample)'};

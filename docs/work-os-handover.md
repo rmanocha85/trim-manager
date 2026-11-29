@@ -1,29 +1,26 @@
 # Work OS — development handover
 
-Updated Saturday, November 28, 2026. Keep this a short current-state handover, not a transcript. Update after each development task; replace stale status. Keep detailed release evidence in commits and only unfinished work in the pending list. No patient data here.
+Updated Sunday, November 29, 2026. Current state only; no patient data. Use `$work-os` and read AGENTS.md, [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md).
 
-## Start here
+## Checkout and release
 
-- One Work OS development chat covers TRIM Roster, Billing, Notes, MAID, OAT Fraser Health/Purple and facility rosters. Keep the separate **TRIM Notes Dev** chat open for its ongoing work; coordinate before touching its files. **OAT FH APP** and **MAID App** are archived legacy references.
-- Repository: `rmanocha85/trim-manager`. Production: https://rmanocha85.github.io/trim-manager/public/ . Current verified application release: `56061cb` (November 27).
-- Current maintained checkout: `C:/Users/rmano/.codex/worktrees/trim-individual-message-template/trim-app`. The laptop checkout at `C:/Users/rmano/Documents/Codex/trim-app` can contain separate Notes work: inspect status; do not reset, overwrite or blindly synchronize it. Reuse a suitable checkout and verify origin/main before development.
-- Read [shared controls](work-os-shared-controls.md) for behavior/ownership, [UI plan](work-os-ui-plan.md) for cross-app coverage, and [pending work](planned-improvements.md) for the backlog. Read AGENTS.md too. These are the maintained specifications; old mockups/chat preferences can be superseded.
+- Repository: `rmanocha85/trim-manager`; origin `https://github.com/rmanocha85/trim-manager.git`.
+- Active checkout: `C:/Users/rmano/.codex/worktrees/work-os-pending-fixes/trim-app`, branch `codex/work-os-pending-fixes`, based on `d491b71`. Palliative change recovered as `4c17370` from `5f1a2f9`.
+- The former maintained worktree is unavailable on this computer. **Protect** `C:/Users/rmano/Documents/Codex/trim-app`: it has separate uncommitted Notes work on a diverged branch. It was not overwritten. Keep **TRIM Notes Dev** open; OAT FH APP and MAID App are archived references.
+- This batch is implemented locally and **not deployed**. Last previously verified application release remains `56061cb`; production has not been re-verified during this task. Production: https://rmanocha85.github.io/trim-manager/public/ .
 
-## Features in place
+## Current local changes
 
-- TRIM: hospital/return symbols and dates; return indicators expire two weeks after return. Active-issue descriptions toggle together and sit under each patient's name. Symbol-only patient menu has hover labels. Unit/Room fields align.
-- Nurse and family icons copy messages directly for all current TRIM patients. No message popup; edit after pasting. Family messages name the patient; do not infer sex or family relationship from names.
-- Shared phone/contact editors in TRIM/Billing and both OAT apps; Ava add/edit only in patient three-dot menus. Names open charts. Field saves preserve unrelated pending work and billing history. MAID/facility editor coverage remains pending where owner adapters are missing.
-- Names display/copy as Last, First across apps, with capitalization, punctuation and accents preserved by `patient-names.mjs`. New-patient reminders stay prioritized until BOTH medication reconciliation and history upload are done, including beyond the 14-day badge. Verified history imports count. Billing History has its own scroll container.
-- OAT: schedule, active/history lists and clinic-owned saves. MAID: lifecycle tracking and separate patient/family/team contacts. MAID workflow date/contact write-readback rules were updated; their next live clinical run still needs verification.
-- Notes is a separate laptop workflow. Its retained chat reports incoming-batch progress and completion reopening without interrupting typing. Do not assume every laptop change is deployed to the hosted app. Known Notes 820px layout overflow is pending.
+- Primary/sole family phone dials directly from the roster row. Three dots contains all numbers with direct dial links, Add number, Edit number and Choose primary. No arbitrary selection when primary is ambiguous. Shared TRIM/Billing/Notes controls; MAID/facilities keep patient, family and care contacts distinct. OAT retains its established single patient-phone workflow.
+- MAID and all four facilities have guarded contact/Ava owner actions with stale-value/identity checks, conditional saves, readback and metadata preservation. Notes identity editing delegates to the matched TRIM roster owner while preserving unfinished clinical text.
+- Shared normalized search, menu positioning/keyboard behavior, hover/focus labels, field-save feedback and visual tokens. Notes fits 820px and mobile; Rounds stacks below 900px.
+- Palliative individual nurse copy uses only the recorded protocol flag, including active-issue patients in My/Other Patients. Header includes confirmed floor where known and retains Dr Rahul Manocha signature. Non-palliative, family and batch message behavior remains separate and unchanged.
+- Existing name formatting, hospital/return indicators, direct message copying, durable onboarding reminders and Billing History scroll remain in place. No live patient records were changed or calls/messages made.
 
-## Latest development — implemented and tested locally
+## Validation and continuation
 
-Palliative-specific individual nurse copying is implemented in the existing message path for both My/Other Patients, with or without active issues. The recorded protocol flag selects the requested text and the confirmed nursing map supplies the floor where available. Non-palliative, family and batch messages remain unchanged. No clipboard/save handlers or clinical records changed. Durable rules are in [shared controls](work-os-shared-controls.md).
+360 unit tests and syntax checks for 234 modules passed; frozen-lockfile installation passed. Synthetic feature/browser checks cover all owners, primary and secondary dial links, metadata/billing preservation, pending Notes input, save conflicts/failures, clipboard behavior and 390/820/1440px layouts. Full browser sweep: 53/57 passed. Four failures (intake-cloud, hospital, patient-layout, unified) also reproduce on pristine d491b71; they assert outdated name/navigation/selectors. All changed-feature checks passed, including the final contact-role safeguard recheck. Keep those four failures visible until repaired; detailed evidence is in the implementation commit.
 
-Validation: 354 unit tests, syntax checks for 230 modules, and synthetic browser checks passed, including both roster views at 1600px/390px, active-issue duplicates, clipboard success/failure without popups, unchanged roster/billing files and existing conditional save/reload. **Not deployed**; the last verified application release remains `56061cb`. Remaining development is in [pending work](planned-improvements.md).
+Read [the development workflow](work-os-development-workflow.md) for the recommended dedicated Work OS project, one integration branch, focused chats and short-lived worktrees. Project/sidebar restructuring was reviewed but not performed. Reconcile protected Notes work before integrating it; deployment is a separate requested action. Keep clinical demographic review separate from development.
 
-## Finish each task
-
-Update this page's current features/status, remove completed pending items, and put lasting shared decisions in the appropriate plan. Distinguish planned, implemented, tested and deployed. Use synthetic records only; verify production separately when publishing. Last application release passed 351 unit tests and hosted synthetic name, onboarding and History-scroll checks; this is prior evidence, not a substitute for testing new changes.
+After each task, replace stale handover status, remove completed backlog items and put durable decisions in shared plans. Store detailed validation in commit/PR records. Verify hosted assets before saying a change is live.

@@ -94,16 +94,18 @@ try{
   assert.equal(await purpleHost.locator('[data-oat-patients] thead th').count(),6);
 
   await page.locator('[data-section="patients"]').click();
-  const contact=page.locator('#patients-workspace .family-contact');await contact.first().waitFor();
+  const trimRow=page.locator('#patients-workspace [data-roster-patient="trim-one"]');
+  assert.equal(await trimRow.locator('.family-contacts a').count(),0,'Multiple unranked contacts are not silently chosen');
+  await trimRow.locator('.patient-actions-toggle').click();
+  const contact=trimRow.locator('.workos-contact-option');
   assert.equal(await contact.nth(0).locator('.family-contact-role').innerText(),'PG/T');
   assert.equal(await contact.nth(1).locator('.family-contact-role').innerText(),'PG/T');
   assert.equal(await contact.nth(2).locator('.family-contact-role').count(),0);
-  assert.ok(await contact.nth(0).locator('.family-contact-role').isVisible());
-  await contact.nth(0).getByRole('button',{name:/Edit contact/}).click();
+  assert.equal(await contact.nth(0).getByRole('link').getAttribute('href'),'tel:6045550102');
+  await contact.nth(0).getByRole('button',{name:'Edit number',exact:true}).click();
   const familyEditor=page.getByRole('dialog',{name:'Family contact',exact:true});
   assert.equal(await familyEditor.getByRole('link').getAttribute('href'),'tel:6045550102');
   await familyEditor.getByRole('button',{name:'Cancel'}).click();
-  await contact.nth(0).getByRole('button',{name:/Copy number/}).click();assert.equal(await page.evaluate(async()=>(await navigator.clipboard.readText()).replaceAll('\r\n','\n')),'604-555-0102');
   await page.screenshot({path:'work/trim-pgt-synthetic.png'});
   assert.equal(await readFile(rosterPath,'utf8'),JSON.stringify(roster));assert.equal(await readFile(billingPath,'utf8'),ledger);assert.equal(await readFile(purplePath,'utf8'),JSON.stringify(purple));
   assert.deepEqual(errors,[]);

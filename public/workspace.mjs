@@ -1,3 +1,4 @@
+import {searchMatches} from './workos-ui.mjs?v=20261129-fixes1';
 // Pure workspace helpers. No patient data or network access.
 import {clone,dueState,validDiagnosis,validDate,today,upsertInteractiveEntry,validateLedger,entryIssues} from './core.mjs?v=20261119-export1';
 
@@ -92,12 +93,8 @@ export function sessionChanges(base,current){
   return rows.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
 }
 export function normalizePHN(value){return String(value||'').replace(/[\s-]/g,'');}
-export function matchesPatientSearch(patient,query){
-  const normalize=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const words=normalize(query).split(/[\s,]+/).filter(Boolean);
-  const text=normalize(`${patient.name} ${patient.room||''} ${patient.phn||''}`);
-  return words.every(word=>text.includes(word));
-}
+export function matchesPatientSearch(patient,query){return searchMatches(query,[patient.name,patient.room,patient.phn,patient.ava]);}
+
 export function coveragePatient(fields,existing,id){
   const name=String(fields.name||'').trim(),phn=normalizePHN(fields.phn);
   if(!name||name.length>120)throw new Error('Enter the patient name.');

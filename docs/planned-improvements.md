@@ -1,10 +1,7 @@
 # Planned improvements
 
-Keep this file limited to pending changes. Remove completed, published, cancelled or superseded items when reviewing the list or finishing a release. Keep release history and validation notes out of this file.
+Pending work only; completed software and durable decisions belong in the shared plans and handover.
 
-## Work OS unification — November 27, 2026
-
-- [ ] Complete the private patient sex review, then save only explicitly confirmed values using verified patient identifiers. Keep family messages using patient names until reviewed demographic and relationship data are available.
-- [ ] Implement guarded MAID and facility contact/Ava owner actions and wire supported Notes identity edits to the TRIM owner, preserving roles, provenance and unfinished clinical work.
-- [ ] Standardize search, menus, hover/focus labels, feedback, visual tokens and remaining small editors using [the cross-app UI plan](work-os-ui-plan.md).
-- [ ] Correct the Notes layout overflow at 820px tablet width; retain note editing, review and handoff behavior while making the existing layout fit.
+- [ ] Complete the private patient sex review, then save only explicitly confirmed values using verified identifiers. Keep family messages naming the patient until reviewed demographic/relationship data are available. This is a separate clinical task, not permission to change patient records during development.
+- [ ] Reconcile the protected laptop Notes checkout with current Work OS through a reviewed integration; preserve its uncommitted work and keep TRIM Notes Dev open.
+- [ ] Repair the remaining legacy browser checks that fail on baseline d491b71 (hospital, patient-layout, unified, intake-cloud); do not treat those failures as passing release checks. Current focused feature coverage is recorded in the handover.

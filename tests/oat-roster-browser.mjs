@@ -1,3 +1,4 @@
+import {patientName} from '../public/patient-names.mjs';
 // Synthetic records only. No EMR navigation or production data.
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
@@ -23,7 +24,7 @@ try{
   await oat.getByRole('heading',{name:'Loading OAT Fraser Health patients…'}).waitFor();
   await page.locator('[data-section="billing"]').click();await page.locator('[data-section="oat-fh"]').click();assert.equal(reads,1);
   gate=null;release();await oat.locator('.clinic-count').filter({hasText:'60 of 60 patients'}).waitFor();
-  assert.deepEqual(await oat.locator('tbody a').allTextContents(),records.patients.map(p=>p.name));
+  assert.deepEqual(await oat.locator('tbody a').allTextContents(),records.patients.map(p=>patientName(p)));
   assert.deepEqual(await oat.locator('tbody a').evaluateAll(links=>links.map(a=>a.href)),records.patients.map(p=>'https://www.avaemr.ca/patients/'+p.ava));
   assert.equal(await oat.locator('tbody a').first().getAttribute('rel'),'noopener noreferrer');
   assert.equal(await oat.locator('tbody a').first().getAttribute('target'),'_blank');

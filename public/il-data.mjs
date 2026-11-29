@@ -1,4 +1,5 @@
 import {patientName} from './patient-names.mjs?v=20261127-names1';
+import {applyContactField} from './contact-fields.mjs?v=20261129-fixes1';
 export const facilityNames = new Map([
   ['carrington', 'Carrington'],
   ['cedarbrook', 'Cedarbrooke'],
@@ -58,6 +59,16 @@ export function addFacilityPatient(data, site, input) {
 }
 export function applyFacilityAction(data, site, action) {
   if (action.type === 'add') return addFacilityPatient(data,site,action.patient);
+  if (['patient-contact','patient-ava'].includes(action.type)) {
+    const patient=sitePatients(data,site).find(p=>p.ava===action.avaKey&&p.group===action.group);
+    if(!patient)throw new Error('Patient moved or changed. Reload before saving.');
+    const next=structuredClone(data),target=groupContainer(next,site,patient.group);
+    const record=target.patients.find(p=>String(p.ava??p.emrNumber)===patient.ava);
+    applyContactField(record,action);
+    const rows=sitePatients(next,site);
+    if(new Set(rows.map(p=>p.ava)).size!==rows.length)throw new Error('This Ava number is already assigned on this roster.');
+    return next;
+  }
   if (action.type !== 'remove') throw new Error('Unknown roster action.');
   const patient = sitePatients(data,site).find(p => p.ava === action.ava && p.group === action.group);
   if (!patient) throw new Error('This patient is no longer on the roster. Reload the list.');
@@ -88,11 +99,7 @@ export async function saveFacilityAction(adapter, snapshot, site, action) {
   await adapter.request('https://www.googleapis.com/upload/drive/v2/files/' + fileForSite(site) + '?uploadType=media',
     {method:'PUT',headers,body:JSON.stringify(roster)});
   const saved = await readFacilityRosters(adapter,site);
-  const actual = sitePatients(saved.roster,site).find(p => p.ava === (action.ava || action.patient.ava.trim()));
-  if (action.type === 'remove' ? !!actual : !actual || ['name','phn','dob'].some(key =>
-      actual[key] !== sitePatients(roster,site).find(p => p.ava === actual.ava)[key])) {
-    throw new Error('The change could not be verified. Reload before retrying.');
-  }
+  if(JSON.stringify(saved.roster)!==JSON.stringify(roster))throw new Error('The change could not be verified. Reload before retrying.');
   return saved;
 }
 export function saveFacilityPatient(adapter,snapshot,site,patient) {

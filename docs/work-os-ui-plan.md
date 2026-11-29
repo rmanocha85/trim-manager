@@ -1,25 +1,21 @@
 # Work OS UI unification
 
-Reviewed November 27, 2026 against the current checkout. This is the maintained cross-app design plan. The pending list links here rather than duplicating specifications. See [shared patient controls](work-os-shared-controls.md) for field ownership and save semantics.
+Reviewed November 29, 2026. This is the maintained cross-app design and exception map. Implementation is local until the release status in [the handover](work-os-handover.md) says otherwise. See [shared controls](work-os-shared-controls.md) for field ownership and save semantics.
 
 ## Direction
 
 One Work OS shell, one interaction library, several purpose-specific apps. Reuse the existing green, warm-neutral palette and compact patient rows. Unification means consistent action meanings, placement, accessibility, and feedback; it does not mean making clinical schedules, billing, and notes use the same screen or merging their records.
 
-Published and verified November 27, 2026: shared phone/contact and Ava editors in TRIM Roster, TRIM Billing, OAT FH and OAT Purple, plus direct nurse/family message copying and matching Unit/Room fields in TRIM. All 14 changed public assets matched release 03c3051. Synthetic browser tests using deployed assets passed for TRIM messages, Unit/Room editing and both OAT Ava workflows; local validation passed 347 unit tests and syntax checks for 225 modules. Other changes below remain planned.
+## App coverage and deliberate exceptions
 
-## App coverage and ownership
-
-| App | Current integration | Next appropriate change |
+| App | Implemented locally | Preserved workflow |
 | --- | --- | --- |
-| TRIM Roster, My/Other Patients | Shared phone/contact add/edit in contact cell; Ava add/edit in three-dot menu only; scoped verified save | Bring legacy general-edit validation and terminology into the shared contract without changing its staged-save semantics invisibly |
-| TRIM Billing | Same roster-owned editors in the selected patient header; no separate contact master | Consistent symbol treatment for Documents and History; retain labelled billing codes and financial decisions |
-| OAT FH / OAT Purple | Same phone and Ava field components across schedule, active list and history; same editors and conditional saves | Share remaining row/menu/search presentation; preserve status review and appointment workflows |
-| MAID | Shared chart links, phone/copy presentation and contact grouping; current owner supports lifecycle/planning actions, not contact/Ava mutation | Add guarded contact/Ava actions to its repository first, preserving roles, primary flags, source metadata and identifier history; then expose shared editors |
-| Notes | Shared identity display and chart access; Notes uses current roster identity | Link appropriate identity actions to the roster owner; preserve unfinished note text and note lifecycle; do not create demographic fields in note JSON |
-| Facilities: Carrington, Cedarbrooke, The Cedars, Pleasantview | Shared identity display and chart access; facility-owned add/remove workflows | Define phone/contact fields and conditional update operations before exposing editors; retain facility/group placement and existing identifiers |
-
-MAID and facility editing must not be exposed as nonfunctional buttons. Until their scoped persistence exists, use the distinct call handset for callable numbers, and phone-plus/phone-pencil only for supported editing actions.
+| TRIM Roster, My/Other Patients | Primary family dial; all numbers/contact editing and Ava editing in dots; normalized search and shared menus | General patient/location editing remains staged for global Save; nurse/family copying remains direct |
+| TRIM Billing | Roster-owned primary dial and contact/Ava menu; shared search | Billing history and unfinished ledger edits remain independent |
+| OAT FH / Purple | Shared search/menu/hints and existing common field editors | Single patient-phone editor/copy/Call; appointment, status and care-confirmation workflows |
+| MAID | Guarded contact/Ava owner actions; role-specific primary dial and all-number menu | Lifecycle/planning forms and source/provenance fields |
+| Notes | Matched current roster owner actions; normalized search; responsive Rounds/Output layout | Unfinished clinical text and reviewed-note lifecycle; identity is not owned by Notes |
+| All four facility rosters | Guarded contact/Ava editing, primary/menu contacts, search/hints | Facility/group placement, legacy Pleasantview identifier field and conditional saves |
 
 ## Shared interaction rules
 
@@ -29,26 +25,16 @@ TRIM new-patient reminders remain in **New patient tasks outstanding** until bot
 
 Billing History uses the same viewport-sized Work OS scroll container as roster views, so long history remains reachable when the surrounding host page does not scroll. Keep bottom content clear of the fixed utility bar.
 
-| Area | Rule | Work remaining |
-| --- | --- | --- |
-| Navigation | App names remain labelled. Show the active app consistently. Keep app-level navigation separate from local views such as Active, History and Schedule. | App bar selected in mockup review. Retain this direction when improving responsive spacing. |
-| Patient identity | Surname, Given name; name opens chart when available. Copy name/PHN remains separate. Add/Edit Ava EMR number lives only in the patient's three-dot menu, including when missing. | Reuse shared header composition in Notes and remaining roster views after owner adapters exist. |
-| Search | One magnifying-glass field with an accessible name. Match the same normalized name/PHN/Ava inputs where available. Distinguish an empty result from unavailable data. | Remove redundant “Find a patient” labels, preserve selection/caret while typing, and converge search helpers across apps. |
-| Row actions | Phone in phone cell; Ava only in three-dot menu; message before billing/history actions. Overflow actions have predictable ordering. Destructive removal is separated and clearly named. | Extract one menu primitive that supports TRIM's symbol rail and OAT's status-specific actions; retain safe destructive confirmation. |
-| Tooltips and accessibility | Symbol-only row actions show hover/focus labels, work with keyboard, and have 44px effective touch targets. Essential decisions use text. | Converge native titles, top-layer roster hints and clinic tooltip styles into one primitive, with focus return on close and touch accessibility. |
-| Editors | Same field spacing, title, patient identity, error location, Cancel and Save placement. Save only on explicit submit. Errors retain entered text. Escape/cancel is blocked during a write. | Phone/Ava shared now; migrate other small editors incrementally. Larger clinical forms keep appropriate structure. |
-| Save feedback | Immediate field Save commits only that change and verifies it. Other staged work remains visible through Changes pending. Distinguish saved locally, cloud sync unverified, saved to Drive, and failed. | Reuse one feedback component everywhere. Review each legacy staged form explicitly before changing its save semantics. |
-| Issue descriptions | Global eye toggle; description directly under the matching name, inside the same patient grouping. No permanent description clutter. | Carry the same grouping/toggle pattern to any other app that introduces active-issue descriptions; do not invent issue records in unrelated apps. |
-| Messages | TRIM nurse and family buttons copy directly in one click with no editor. Users edit after pasting into Messages. State who the message concerns. | OAT retains its separate care-confirmation editor; batch nurse preparation retains its existing editing flow. Do not change these separate workflows implicitly. |
-| Responsive layout | Compact on desktop; generous targets on touch. Tables may scroll within a labelled region. Dialogs fit narrow screens. Avoid clipped menus and controls. | Test each shared primitive at 390px and wide desktop; redesign navigation independently from field editors. |
-| Visual tokens | Shared colours, spacing, icon sizing, focus rings, dialog dimensions and typography. Amber is pending/review, red is error/removal, green is normal action/selection. | Extract neutral design tokens without reusing the same variable for a surface and text. Migrate incrementally; avoid a global CSS sweep. |
-
-## Delivery sequence
-
-1. **Shared patient controls (released):** phone/Ava integration for TRIM and both OAT apps, including Billing's roster-owned access. Keep legacy global Save to Drive for unrelated staged work.
-2. **Complete owner coverage:** implement guarded MAID/facility contact and Ava actions and Notes links, each with explicit scope and metadata preservation. Do not automatically cross-copy contact data.
-3. **Shared presentation primitives:** migrate tooltips, search, menus, feedback and small dialogs one at a time. Update all applicable apps in the same release; document exceptions in the coverage table.
-4. **Shell and density:** retain the selected App bar layout. Improve responsive spacing with current app selection and drafts preserved.
+| Area | Current shared contract / deliberate exception |
+| --- | --- |
+| Navigation | Labelled app bar; horizontally contained at narrow widths. App selection and clinical drafts persist. |
+| Identity and row actions | Names open charts; Ava editing only in dots. Primary family number dials directly; all additional numbers and editing in dots. Destructive removal remains separated. |
+| Search | Shared normalized name/PHN/Ava matching where available, accessible magnifying-glass fields and preserved typing/caret. OAT retains alias matching; unavailable records remain distinct from no matches. |
+| Menus and hints | Shared viewport positioning, scroll containment, keyboard navigation and hover/focus hints. Existing status/removal actions keep their meaning. |
+| Editors | Common phone/contact/Ava spacing, identity, inline errors, explicit Save/Cancel and write guards. Existing intake, clinical planning, billing and staged general-edit forms retain their own semantics; this is not a global form rewrite. |
+| Save feedback | Compact owner saves verify readback, preserve unrelated work and distinguish folder save/cloud sync unverified. Global Save continues to represent other staged work. |
+| Responsive layout | Phone menu and Notes checked at 390/820/1440px. Rounds becomes one column below 900px; toolbar status wraps; tables may scroll inside their region. |
+| Visual tokens | Shared field/menu/search colours, spacing, focus rings, radii and touch targets in roster-phone.css. Clinical screens keep appropriate density and structure. |
 
 ## TRIM direct messages and location fields
 

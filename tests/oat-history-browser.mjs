@@ -8,13 +8,14 @@ import {blankLedger} from '../public/core.mjs';
 import {pacificDate} from '../public/oat-schedule.mjs';
 import {applyOatAction} from '../public/oat-roster-repository.mjs';
 import {oatStatusAction} from '../public/oat-patient-status.mjs';
+const testDate="2026-11-26";
 const dir=await mkdtemp(path.join(os.tmpdir(),'oat-history-'));
 const rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing.json'),oatPath=path.join(dir,'oat-fh-roster.json'),purplePath=path.join(dir,'oat-purple-roster.json');
 const patients=[
   {id:'one',name:'Example, Alex',phn:'0000000001',alternatePhns:[{phn:'0000000009',jurisdiction:'BC'}],ava:'1234567',status:'active',phone:'604-555-0101'},
   {id:'old',name:'Sample, Robin',phn:'0000000002',ava:'1234568',status:'history',statusHistory:[{from:'active',to:'history',date:'2026-11-17',source:'synthetic.csv'}]}
 ];
-const clinicDays=[{date:pacificDate(),appointments:[{id:'a',time:'09:00',patientId:'one',sourcePhn:'0000000009'},{id:'b',time:'09:20',patientId:'old'},{id:'break',time:'09:40',label:'Break'}]}];
+const clinicDays=[{date:testDate,appointments:[{id:'a',time:'09:00',patientId:'one',sourcePhn:'0000000009'},{id:'b',time:'09:20',patientId:'old'},{id:'break',time:'09:40',label:'Break'}]}];
 const oat={schemaVersion:1,clinic:'oat-fh',patients,clinicDays},purple={...oat,clinic:'oat-purple'};
 const trim=JSON.stringify({patients:[],otherPatients:[],removedPatients:[],units:[],billingDates:[]}),ledger=JSON.stringify(blankLedger('oat-history-test'));
 await Promise.all([writeFile(rosterPath,trim),writeFile(billingPath,ledger),writeFile(oatPath,JSON.stringify(oat)),writeFile(purplePath,JSON.stringify(purple)),mkdir('work',{recursive:true})]);
@@ -31,6 +32,7 @@ if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{
 const origin=`http://127.0.0.1:${server.address().port}`;
 const read=async file=>JSON.parse(await readFile(file,'utf8'));
 try{
+  await page.clock.setFixedTime(new Date('2026-11-26T20:00:00Z'));
   for(const [clinic,file,other] of [['oat-fh',oatPath,purplePath],['oat-purple',purplePath,oatPath]]){
     const untouchedOther=await readFile(other,'utf8');
     await page.goto(origin+'/?section='+clinic);
@@ -59,7 +61,7 @@ try{
 
     // Current-day phone controls work directly, including the completed section.
     await host.getByRole('button',{name:'Schedule',exact:true}).click();
-    await host.getByRole('button',{name:'Choose clinic date',exact:true}).click();await host.locator('.oat-calendar [data-date="'+pacificDate()+'"]').click();
+    await host.getByRole('button',{name:'Choose clinic date',exact:true}).click();await host.locator('.oat-calendar [data-date="'+testDate+'"]').click();
     const schedule=host.locator('.oat-schedule-table'),phoneForm=host.locator('.clinic-remove-dialog');
     await schedule.getByRole('button',{name:'Copy PHN for Example, Alex',exact:true}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'0000000009','Schedule keeps the supplied provincial identifier');
     await host.getByRole('searchbox',{name:'Search clinic day',exact:true}).fill('0000-000-009');assert.equal(await schedule.locator('tbody tr').count(),1);assert.equal(await schedule.getByRole('link',{name:'Example, Alex',exact:true}).getAttribute('href'),'https://www.avaemr.ca/patients/1234567');await host.getByRole('searchbox',{name:'Search clinic day',exact:true}).fill('');
@@ -74,7 +76,7 @@ try{
     await schedule.locator('.roster-phone[data-roster-tip*="604-555-0113"]').waitFor();
     await schedule.getByRole('checkbox',{name:'Finished appointment for Sample, Robin'}).check();await host.getByText('Saved to laptop folder · cloud sync unverified.',{exact:true}).waitFor();
     await host.locator('.oat-completed summary').click();await host.locator('.oat-completed').getByRole('button',{name:'Edit phone number for Sample, Robin',exact:true}).click();assert.equal(await phoneForm.getByRole('link',{name:/Call Sample, Robin/}).getAttribute('href'),'tel:6045550113');await phoneForm.getByRole('button',{name:'Cancel',exact:true}).click();
-    await page.reload();await host.getByRole('button',{name:'Choose clinic date'}).click();await host.locator('.oat-calendar [data-date="'+pacificDate()+'"]').click();await host.locator('.oat-completed summary').click();await host.locator('.oat-completed .roster-phone[data-roster-tip*="604-555-0113"]').waitFor();
+    await page.reload();await host.getByRole('button',{name:'Choose clinic date'}).click();await host.locator('.oat-calendar [data-date="'+testDate+'"]').click();await host.locator('.oat-completed summary').click();await host.locator('.oat-completed .roster-phone[data-roster-tip*="604-555-0113"]').waitFor();
     await active.click();
     await panel.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();await panel.getByRole('button',{name:'Move to history',exact:true}).click();await notice.getByText(/moved to history/).waitFor();
     // Undo must keep a phone edit made in the meantime, even by another browser.

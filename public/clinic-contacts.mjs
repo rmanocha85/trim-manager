@@ -6,6 +6,7 @@ export function contactGroup(contact) {
   const labels=[role,relationship,type].join(' ');
   if(/\bwitness\b/i.test(labels))return 'other';
   if(/\b(inpatient|care team|health care|healthcare|provider|nurs(?:e|ing)|physician|doctor|social worker|unit|ward|facility|hospice|hospital|prescriber|assessor)\b/i.test(labels)||type==='care')return 'care';
+  if(['family','other'].includes(type))return type;
   if(contact.primary===true||/\b(family|preferred contact|primary contact|next of kin|spouse|partner|wife|husband|son|daughter|child|parent|mother|father|sister|brother|friend|caregiver|niece|nephew|cousin|grandchild|grandson|granddaughter)\b/i.test(labels))return 'family';
   return 'other';
 }

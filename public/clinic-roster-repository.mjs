@@ -1,6 +1,7 @@
 import {closeoutSteps,checkpointDone,isProvisionClosed} from './maid-lifecycle.mjs';
 import {assessmentTimeZone,validateAssessmentPlanning} from './maid-assessment.mjs?v=20261112-provision1';
 import {validateProvisionSchedule,updateProvisionSchedule} from './maid-provision.mjs';
+import {applyContactField} from './contact-fields.mjs?v=20261129-fixes1';
 const V2='https://www.googleapis.com/drive/v2/files';
 const conflict=()=>Object.assign(new Error('MAID changed elsewhere. Reload the MAID list and review before trying again.'),{status:409});
 export function validateClinicRoster(data){
@@ -26,7 +27,9 @@ export function applyMaidAction(data,action,now=new Date().toISOString()){
     if(!action.patient)throw new Error('A verified patient is required.');validateProvisionSchedule(action.patient.plannedProvision,{strict:true});next.patients.push(structuredClone(action.patient));
   }else{
     if(!p)throw conflict();
-    if(action.type==='remove')next.patients=next.patients.filter(x=>x.id!==p.id);
+    if(['patient-contact','patient-ava'].includes(action.type)){
+      applyContactField(p,action,{now});p.updatedAt=now;
+    }else if(action.type==='remove')next.patients=next.patients.filter(x=>x.id!==p.id);
     else if(action.type==='status'){
       if(isProvisionClosed(p))throw new Error('Completed provisions are no longer in the app.');
       if(!['active','history'].includes(action.status))throw new Error('Invalid MAID status.');

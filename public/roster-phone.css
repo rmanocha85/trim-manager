@@ -144,3 +144,27 @@
 
 .roster-edit.location-edit{width:min(100%,1100px)}
 @media(max-width:650px){.roster-edit.location-edit{width:calc(100vw - 72px);max-width:100%}}
+
+/* Shared Work OS tokens and compact controls. */
+:root,:host{--workos-accent:#305a40;--workos-surface:#fff;--workos-border:#bdcbbd;--workos-text:#263b2d;--workos-muted:#526354;--workos-pending:#946526;--workos-error:#9b2727;--workos-radius:8px;--workos-focus:2px solid var(--workos-accent)}
+.workos-field-dialog,.workos-actions-menu,.clinic-phone-menu,.facility-menu,.patient-actions-menu{color:var(--workos-text);background:var(--workos-surface);border-color:var(--workos-border)}
+.workos-contact-call.roster-icon{display:inline-flex;gap:7px;width:auto;height:auto;min-height:44px;max-width:100%;padding:6px;text-decoration:none;white-space:normal;font:13px/1.4 system-ui;overflow-wrap:anywhere}
+.workos-contact-call svg{width:20px;height:20px;flex:none}
+.workos-contact-menu{display:block;min-width:0;text-align:left;font:14px/1.4 system-ui}
+.workos-contact-menu strong{display:block;padding:6px}
+.workos-contact-option{display:flex;flex-direction:column;padding:8px 4px;border-bottom:1px solid var(--workos-border);gap:4px;overflow-wrap:anywhere}
+.workos-contact-option>div{display:flex;flex-wrap:wrap;gap:6px}
+.workos-contact-menu button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 9px;margin:2px;border:1px solid var(--workos-border);border-radius:var(--workos-radius);background:var(--workos-surface);color:var(--workos-accent);font:13px/1.4 system-ui;cursor:pointer}
+.patient-actions-menu:has(.workos-contact-menu){width:min(320px,calc(100vw - 16px));min-width:0;max-height:calc(100dvh - 16px);overflow:auto}
+.patient-actions-menu:has(.workos-contact-menu)>.menu-symbol{display:inline-flex;min-height:44px;vertical-align:middle}
+.patient-actions-menu:has(.workos-contact-menu)>hr{width:100%}
+.workos-actions-menu,.facility-menu,.clinic-phone-menu{box-sizing:border-box;width:min(320px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+.workos-field-dialog select{box-sizing:border-box;width:100%;padding:10px;font:inherit;border:1px solid var(--workos-border);border-radius:var(--workos-radius)}
+.workos-field-dialog .workos-primary-choice{display:flex;align-items:center;gap:8px}
+.workos-field-dialog .workos-primary-choice input{width:auto;margin:0}
+.contact-missing{font-size:12px;color:var(--workos-muted)}
+.workos-search{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23526354' stroke-width='1.8'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 6 6'/%3E%3C/svg%3E");background-position:10px center;background-repeat:no-repeat;padding-left:36px!important;min-width:0}
+:is(.workos-field-dialog,.workos-contact-menu,.workos-actions-menu,.facility-menu,.clinic-phone-menu) :is(button,a,input,select):focus-visible{outline:var(--workos-focus);outline-offset:2px}
+:is(.workos-field-dialog,.workos-actions-menu,.facility-menu,.clinic-phone-menu) button{min-height:44px}
+
+dialog.workos-field-dialog label.workos-primary-choice{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:left}dialog.workos-field-dialog label.workos-primary-choice input{flex:0 0 auto;width:18px;margin:0}

@@ -59,9 +59,9 @@ try{
  await page.evaluate(()=>{navigator.clipboard.writeText=window.originalClipboardWrite;});
  await row.locator('.patient-actions-toggle').click();const menu=row.locator('.patient-actions-menu');
  const labels=['Active issue','Palliative protocol','Psychiatric consult','Hospital dates','Documents','Add Ava EMR number for Example, Alex','Edit patient','Remove from roster'];
- assert.deepEqual(await menu.locator('button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),labels);
- for(const button of await menu.locator('button').all()){assert.match((await button.textContent()).trim(),/^[✓Ψ]*$/u);await button.hover();assert.equal(await root.locator('.roster-tip:popover-open').innerText(),await button.getAttribute('data-roster-tip'));}
- assert.ok((await menu.boundingBox()).width<=66);await page.screenshot({path:'work/symbol-menu-desktop.png',fullPage:true});
+ assert.deepEqual(await menu.locator(':scope > button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),labels);
+ for(const button of await menu.locator(':scope > button').all()){assert.match((await button.textContent()).trim(),/^[✓Ψ]*$/u);await button.hover();assert.equal(await root.locator('.roster-tip:popover-open').innerText(),await button.getAttribute('data-roster-tip'));}
+ assert.ok((await menu.boundingBox()).width<=320);await page.screenshot({path:'work/symbol-menu-desktop.png',fullPage:true});
  await menu.getByRole('button',{name:'Edit patient',exact:true}).click();assert.equal(await root.locator('#en-Alex').count(),1);const fields=await root.locator('.roster-location-fields input,.roster-location-fields select').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));assert.equal(fields[0],fields[1]);await root.locator('[data-click="cancelEdit()"]:visible').click();
  await root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
  const copy=await row.locator('.identity-copy').boundingBox(),name=await row.locator('.identity-name').boundingBox();assert.ok(copy.x+copy.width<=name.x);

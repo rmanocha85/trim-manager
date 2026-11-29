@@ -3,3 +3,17 @@
 .notes-reports label,.notes-subtoolbar label{flex-direction:row;justify-content:flex-start;text-align:left}.notes-reports input{flex:0 0 auto;margin:0}.notes-history{font-family:inherit;font-size:14px;line-height:1.6}.notes-module textarea:focus{outline:2px solid #287c55;outline-offset:1px}
 .chatgpt-connection{display:inline-block;padding:7px 10px;border-radius:20px;background:#f4eee2;color:#6c6246;font-size:12px;white-space:nowrap}.chatgpt-connection.connected,.chatgpt-connected:disabled{background:#e1f1e5;color:#28643d;opacity:1;cursor:default;border-color:#a5cdb1}
 .notes-quick-choices{display:flex;flex-wrap:wrap;gap:8px}.notes-reports .notes-quick-choice{display:inline-flex;flex-direction:row;gap:9px;max-width:100%;margin:0;padding:10px 12px;border:1px solid #dce6df;border-radius:9px;background:#fff;color:#315e49;cursor:pointer;line-height:1.4}.notes-quick-choice:has(input:checked){background:#e1f1e5;border-color:#247955;color:#20513a}.notes-quick-choice:focus-within{outline:2px solid #287c55;outline-offset:2px}.notes-quick-choice input{accent-color:#2d6046;width:16px;height:16px}.notes-module .notes-report-source{margin:0 0 16px;padding:0;border:0}.notes-report-source summary{font-size:13px;font-weight:500}.notes-report-source .notes-reports{margin:0;padding:0}.notes-selected-statements{padding-left:22px;line-height:1.6}
+
+/* Tablet and narrow windows must not inherit the desktop heading minimum width. */
+.notes-module,.rounds-grid>*,.note-patient-heading>*,.notes-toolbar>*,.notes-source>*{min-width:0}
+.notes-module :is(h2,p,strong,small){overflow-wrap:anywhere}
+.note-patient-heading{flex-wrap:wrap}
+.notes-toolbar label{flex:1 1 190px;min-width:0}
+.notes-toolbar :is(input,select){box-sizing:border-box;width:100%;min-width:0}
+.notes-subtoolbar{flex-wrap:wrap}
+.rounds-list [data-notes-patient]{min-width:0}
+.notes-source{flex-wrap:wrap}
+.notes-module .workos-identity-actions{display:flex;flex-wrap:wrap}
+@media(max-width:900px){.rounds-grid{grid-template-columns:1fr}.rounds-list{position:static;max-height:260px}.note-card,.rounds-detail{padding:16px}.notes-context summary span{float:none;display:block}}
+
+@media(max-width:1050px){.notes-toolbar .notes-save-state{flex:1 1 100%;min-width:0}}

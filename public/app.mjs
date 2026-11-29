@@ -1,14 +1,14 @@
 import {patientName} from './patient-names.mjs?v=20261127-names1';
 import {refreshIdentities} from './patient-identity.mjs?v=20261127-names1';
 import {documentIntakeUI,PROFILE_FILE_ID} from './intake-ui.mjs?v=20261127-names1';
-import {billingUI} from './billing-ui.mjs?v=20261127-names1';
-import {patientsUI} from './patients-ui.mjs?v=20261128-palliative1';
+import {billingUI} from './billing-ui.mjs?v=20261129-fixes1';
+import {patientsUI} from './patients-ui.mjs?v=20261129-fixes1';
 import {Session,saveIndicator} from './session.mjs?v=20261115-manual1';
-import {clinicRosterUI} from './clinic-roster.mjs?v=20261127-names1';
-import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261127-names1';
-import {oatWorkspaceUI} from './oat-workspace.mjs?v=20261127-names1';
-import {MaidRepository} from './clinic-roster-repository.mjs?v=20261112-provision1';
-import {OatRepository,oatClinics} from './oat-roster-repository.mjs?v=20261127-oat-controls1';
+import {clinicRosterUI} from './clinic-roster.mjs?v=20261129-fixes1';
+import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261129-fixes1';
+import {oatWorkspaceUI} from './oat-workspace.mjs?v=20261129-fixes1';
+import {MaidRepository} from './clinic-roster-repository.mjs?v=20261129-fixes1';
+import {OatRepository,oatClinics} from './oat-roster-repository.mjs?v=20261129-fixes1';
 import {laptopRuntime,localNotesPlaceholder,CLOUD_URL,NOTES_LAUNCH_URL} from './runtime.mjs?v=20261126-il2';
 
 if(laptopRuntime()){document.title='Work OS Notes';document.querySelector('link[rel=icon]').href='./favicon-notes.svg?v=20261126-work-os-cross';}
@@ -189,7 +189,8 @@ async function linkClinicFile(fileId,refresh){
 }
 async function start(){
   facilityView = facilityRoster($('il-workspace'), () => billing?.state().adapter?.hostedAccess ? billing.state().adapter : intake?.recordsConnection?.() || billing?.state().adapter, linkClinicFile);
-  maidRoster=clinicRosterUI({host:$('maid-workspace'),kind:'maid',onChange:status,onReload:refreshMaid,onLink:()=>linkClinicFile(maidRepository.fileId,refreshMaid),onAction:async action=>{
+  const saveMaidField=async action=>{if(!maidSnapshot||!maidRepository)throw new Error('Reload MAID before editing.');const saved=await maidRepository.mutate(action,maidSnapshot);maidSnapshot=saved;return {...saved,local:maidRepository.adapter.mode==='local'};};
+  maidRoster=clinicRosterUI({onContact:saveMaidField,onAva:saveMaidField,host:$('maid-workspace'),kind:'maid',onChange:status,onReload:refreshMaid,onLink:()=>linkClinicFile(maidRepository.fileId,refreshMaid),onAction:async action=>{
     if(!maidSnapshot||!maidRepository)throw new Error('Reload MAID before editing.');
     const saved=await maidRepository.mutate(action,maidSnapshot);maidSnapshot=saved;
     return {patients:saved.roster.patients,local:maidRepository.adapter.mode==='local'};
@@ -197,7 +198,7 @@ async function start(){
   for(const clinic of Object.keys(oatClinics))oatViews.set(clinic,createOatView(clinic));
   patients=await patientsUI({onBirthDate:(...args)=>intake.updateBirthDate(...args),host:$('patients-workspace'),onChange:status,onFocus:p=>{if(notes?.openFocus)void notes.openFocus('phn:'+String(p.phn).replace(/\D/g,'')).catch(e=>billing.notify(e.message));else billing.notify('Open the laptop app to edit routine focus.');},onBilling:key=>billing.openPatientBilling(key),onHistory:key=>billing.showPatientHistory(key),onUpload:p=>{void intake.open(p).catch(e=>billing.notify(e.message));},onRoster:raw=>billing?.setRoster(raw),onSaved:async raw=>{if(notes?.ensureRoster)await notes.ensureRoster(raw);}});
   const laptop=laptopRuntime();
-  notes=laptop?(await import('./notes-ui.mjs?v=20261127-names1')).notesUI({state:()=>billing?.state()||{date:new Date().toISOString().slice(0,10),people:[]},reconcileBilling:(...args)=>billing.recordRoutine(...args),switchTab:tab=>billing.switchTab(tab),onStatus:status}):localNotesPlaceholder();
+  notes=laptop?(await import('./notes-ui.mjs?v=20261129-fixes1')).notesUI({identityOwner:patients,state:()=>billing?.state()||{date:new Date().toISOString().slice(0,10),people:[]},reconcileBilling:(...args)=>billing.recordRoutine(...args),switchTab:tab=>billing.switchTab(tab),onStatus:status}):localNotesPlaceholder();
   billing=billingUI({patients,notes,onStatus:status,onNavigate:navigate,onPatientConflict:()=>showSection('patients'),onConnected:()=>{void refreshClinics();void intake.profiles();void intake.refreshQueue();const wanted=new URLSearchParams(location.search).get('section');if(wanted==='notes')billing.switchTab('rounds');else showSection(['maid',...oatViews.keys(),...facilityNames.keys()].includes(wanted)?wanted:section);status();},saveSession});
   const rosterRoot=$('patients-workspace').shadowRoot;
   const profileBanner=document.createElement('div'),profileMessage=document.createElement('span'),profileAction=document.createElement('button');

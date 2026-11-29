@@ -32,8 +32,8 @@ try {
   const tab=page.locator('[data-section=patients]'),root=page.locator('#patients-workspace');
   const row=id=>root.locator('[data-roster-patient="'+id+'"]');
   await tab.click();
-  const record=row('sample'), number=record.locator('.family-contact');
-  await number.getByRole('button',{name:/Edit contact/}).hover();
+  const record=row('sample'), number=record.locator('.family-contacts');
+  await number.getByRole('link').hover();
   assert.match(await root.locator('.roster-tip:popover-open').innerText(),/Sam Example · Son/);
   const search=root.locator('#roster-search');
   await page.setViewportSize({width:1440,height:600});
@@ -46,36 +46,35 @@ try {
   await page.mouse.wheel(0,100000);
   await page.waitForFunction(()=>{const el=document.querySelector('#workspace');return el.scrollHeight-el.scrollTop-el.clientHeight<2;});
   await workspace.evaluate(el=>el.scrollTop=0);await page.setViewportSize({width:1440,height:1000});
-  await number.getByRole('button',{name:'Copy number'}).click();
-  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),contacts[0].phone);
-  await number.getByRole('button',{name:/Edit contact/}).click();
-  assert.equal(await page.locator('.family-contact-dialog').getByRole('link').getAttribute('href'),'tel:6045550142');
-  await page.locator('.family-contact-dialog').getByRole('button',{name:'Cancel'}).click();
+  assert.equal(await number.getByRole('link').getAttribute('href'),'tel:6045550142');
+  await record.locator('.patient-actions-toggle').click();await record.getByRole('button',{name:'Edit number',exact:true}).click();
+  assert.equal(await page.locator('.family-contact-dialog[open]').getByRole('link').getAttribute('href'),'tel:6045550142');
+  await page.locator('.family-contact-dialog[open]').getByRole('button',{name:'Cancel'}).click();
   const fits=await record.locator('.pinned-unit').evaluate(el=>{
     const range=document.createRange();range.selectNodeContents(el);
     return range.getClientRects().length===1&&range.getBoundingClientRect().right<=el.closest('td').getBoundingClientRect().right;
   });
   assert.ok(fits,'DEWDNEY must fit on one line inside its own column');
-  const form=page.locator('.family-contact-dialog');
+  const form=page.locator('.family-contact-dialog[open]');
   async function enter(row,action,name,relationship,phone){
-    await row.getByRole('button',{name:action==='Edit'?/^Edit contact for/:/^Add family contact for/}).click();
+    await row.locator('.patient-actions-toggle').click();await row.getByRole('button',{name:action==='Edit'?'Edit number':'Add number',exact:true}).click();
     await form.getByLabel('Contact name').fill(name);await form.getByLabel('Relationship').fill(relationship);
     await form.getByLabel('Phone number').fill(phone);await form.getByRole('button',{name:'Save contact'}).click();
     await form.waitFor({state:'hidden'});
   }
   await enter(record,'Add contact','Casey Example','Daughter','604-555-0103');
-  assert.equal(await record.locator('.family-contact').count(),2);
+  assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).patients[0].familyContacts.length,2);
   await enter(row('second'),'Add contact','Robin Example','Spouse','604-555-0168');
   await enter(row('second'),'Edit','Robin Example','Partner','604-555-0188');
   assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).otherPatients[0].familyContacts[0].phone,'604-555-0188');
   await page.waitForFunction(()=>document.querySelector('#local-changes').dataset.state!=='busy');
   assert.match(await page.locator('#local-changes').innerText(),/Saved to folder/,await page.locator('#session-status').textContent());
   await page.reload();await page.locator('.patient').first().waitFor();await tab.click();
-  assert.match(await row('second').locator('.family-contact [data-roster-tip]').getAttribute('data-roster-tip'),/Partner/);
-  await row('second').getByRole('button',{name:/^Edit contact for/}).click();
+  assert.match(await row('second').locator('.family-contacts [data-roster-tip]').getAttribute('data-roster-tip'),/Partner/);
+  await row('second').locator('.patient-actions-toggle').click();await row('second').getByRole('button',{name:'Edit number',exact:true}).click();
   assert.equal(await form.getByRole('link').getAttribute('href'),'tel:6045550188');
   await form.getByRole('button',{name:'Cancel'}).click();
-  assert.equal(await record.locator('.family-contact').count(),2);
+  assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).patients[0].familyContacts.length,2);
   for (const label of ['Open billing','Billing history']) {
     const action = record.getByRole('button',{name:label,exact:true});
     await action.focus();
@@ -105,7 +104,7 @@ try {
   await added.locator('.patient-actions-toggle').click();
   await added.getByRole('button',{name:'Edit patient',exact:true}).click();
   const editName=root.locator('.roster-edit').getByLabel('Name',{exact:true});
-  await editName.fill('dE vERA, aNNE-mARIE');
+  await editName.fill('DE VERA, ANNE-MARIE');
   await editName.press('Tab');assert.equal(await editName.inputValue(),'De Vera, Anne-Marie');
   await root.locator('.roster-edit').getByRole('button',{name:'Save',exact:true}).click();
   await page.locator('#sync:not([disabled])').click();

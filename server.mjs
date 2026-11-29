@@ -45,7 +45,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
   const session=randomBytes(32).toString('hex');
   const notes=new LocalNotesStore(notesPath,path.join(process.env.LOCALAPPDATA||os.tmpdir(),'TRIMNotes','locks'));
   const types={'.ico':'image/x-icon','.ttf':'font/ttf','.js':'text/javascript','.gz':'application/gzip','.txt':'text/plain','.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
-  const allowed=new Set(['patient-field-controls.mjs','roster-field-save.mjs','index.html','app.mjs','core.mjs','adapters.mjs','recovery.mjs','reports.mjs','styles.css','balanced.css','favicon.svg','workspace.mjs','time-entry.mjs','dates.mjs','ocr.mjs','workspace.css','vendor/ocr/tesseract.esm.min.js','vendor/ocr/worker.min.js','vendor/ocr/eng.traineddata.gz',...['','-simd','-relaxedsimd','-lstm','-simd-lstm','-relaxedsimd-lstm'].map(s=>`vendor/ocr/tesseract-core${s}.wasm.js`)]);
+  const allowed=new Set(['workos-ui.mjs','contact-fields.mjs','patient-field-controls.mjs','roster-field-save.mjs','index.html','app.mjs','core.mjs','adapters.mjs','recovery.mjs','reports.mjs','styles.css','balanced.css','favicon.svg','workspace.mjs','time-entry.mjs','dates.mjs','ocr.mjs','workspace.css','vendor/ocr/tesseract.esm.min.js','vendor/ocr/worker.min.js','vendor/ocr/eng.traineddata.gz',...['','-simd','-relaxedsimd','-lstm','-simd-lstm','-relaxedsimd-lstm'].map(s=>`vendor/ocr/tesseract-core${s}.wasm.js`)]);
   const intake=new DocumentIntake({root:notesPath,notes,roster:async()=>(await rosterStore.load()).roster,ledger:async()=>(await store.load()).ledger,ai:chatgpt});
   allowed.add('context-refresh.mjs');allowed.add('service-lifecycle.mjs');
   for(const name of ['billing-corrections.mjs','billing-export.mjs','billing-pdf.mjs','billing-export-ui.mjs','billing-export.css','vendor/pdf/jspdf.umd.min.mjs','vendor/pdf/pdf.mjs','vendor/pdf/pdf.worker.mjs','vendor/pdf/NotoSans-Regular.ttf','vendor/pdf/NotoSans-Bold.ttf'])allowed.add(name);
@@ -127,7 +127,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
         if(url.pathname==='/api/maid/roster'){
           if(req.method==='GET')return json(200,await maidStore.load());
           if(req.method==='POST'){
-            const action=await readJSON();if(!['status','remove','assessment-planning','provision-planning'].includes(action.type))return json(400,{error:'Unsupported MAID app action.'});
+            const action=await readJSON();if(!['status','remove','assessment-planning','provision-planning','patient-contact','patient-ava'].includes(action.type))return json(400,{error:'Unsupported MAID app action.'});
             return json(200,await maidStore.mutate(action,req.headers['if-match']));
           }
         }

@@ -175,3 +175,6 @@ body:has(#connection-dialog[open]) #gate .gate-card{visibility:hidden}
 #document-intake-queue[aria-label] svg{width:20px;height:20px}
 #document-intake-queue[aria-label]:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:14rem;padding:6px 9px;border-radius:5px;background:#243d2d;color:#fff;font-size:13px;line-height:1.35;pointer-events:none}
 @media(max-width:520px){#document-intake-queue[aria-label]:is(:hover,:focus-visible)::after{left:auto;right:0;transform:none}}
+
+#workspace>header .app-sections{min-width:0;max-width:100%;overflow-x:auto;box-sizing:border-box}
+#workspace>header .app-sections button{flex:none;min-height:44px}

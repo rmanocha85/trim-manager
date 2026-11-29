@@ -1,6 +1,6 @@
 # Work OS shared controls
 
-Status: phone/contact and Ava controls published for TRIM Roster/Billing and both OAT apps, November 27, 2026, in release 03c3051. Deployed public assets matched the release and synthetic hosted browser checks passed. Broader app coverage and presentation work is tracked in [the Work OS UI plan](work-os-ui-plan.md).
+Status: November 29, 2026 changes are implemented locally; release and validation status live in [the handover](work-os-handover.md). This document defines the current interaction contract, not production deployment evidence.
 
 ## One product, several apps
 
@@ -18,15 +18,16 @@ My Patients and Other Patients use the same direct clipboard path. Only `palliat
 
 ## Phone controls
 
-- Adopt the current OAT phone interaction as the starting point. A missing number has a phone-plus button in the phone/contact cell. An existing number has the same phone-edit button and adjacent Copy button. Clicking phone-edit opens the editor; Call is an explicit action inside it. Use this interaction consistently instead of making the same handset dial in one app and edit in another.
-- Keep buttons symbol-only with hover/focus labels and accessible names. Support keyboard activation and touch targets.
-- The editor identifies the patient and the number's owner. Patient phone and family/contact phone remain distinct. A family contact includes name, relationship, number and optional extension. Preserve multiple contacts and retain an Add contact action even when one already exists.
-- Do not invent a primary contact designation. Import a user-specified contact as instructed; automatic extraction honours the source's checked primary row and contact notes.
-- Reuse the current number parsing, extension handling, copy and call utilities. Do not create separate TRIM/OAT/MAID copies of these rules.
+- TRIM Roster/Billing/Notes show one direct dial link with the primary family number. A sole callable number is used when there is no recorded primary. With multiple numbers and no unique valid primary, show “Choose primary in ⋯”; never choose arbitrarily. Dialing does not open an editor or chooser.
+- The patient's three-dot menu lists every saved number with its own direct dial link, contact name/role and primary label. It also provides Add number, Edit number and Choose primary. Multiple additions remain available. Choose primary opens the common editor with Primary number selected; Save contact explicitly commits it.
+- Secondary numbers and contact editing stay out of the main row. MAID/facility patient and family numbers use distinct columns; care-team and other numbers remain available in the menu. Primary designation is separate for each contact type. Explicit contact types resolve otherwise ambiguous categories; existing self, witness and clinical-role safeguards remain authoritative. Retain source role and verification metadata.
+- Patient/family/team identities remain separate. No cross-roster copying by name. Guardian/trustee labels remain visible. Keep extensions visible for manual entry; the existing safe phone parser does not append them to the external dial number.
+- OAT's single **patient phone** is a deliberate exception: its existing phone-pencil/phone-plus editor, separate Copy control and explicit Call link remain unchanged. This batch changes the family/multiple-contact interaction, not OAT's established patient-phone workflow.
+- Reuse `roster-contacts.mjs`, `contact-fields.mjs`, `patient-field-controls.mjs` and the shared phone parser. Keyboard focus, accessible names and touch targets apply to call and edit actions.
 
 ## Ava EMR number controls
 
-- Use the same Add/Edit Ava EMR number action and editor across applicable apps, exclusively in the patient's three-dot actions menu. Do not place an Ava edit button beside the patient name. A missing number shows Add Ava EMR number in the same menu; an existing number shows Edit Ava EMR number. This applies to TRIM My/Other Patients, Billing, and OAT FH/Purple schedules, active lists and history.
+- Use the same Add/Edit Ava EMR number action and editor across applicable apps, exclusively in the patient's three-dot actions menu. Do not place an Ava edit button beside the patient name. A missing number shows Add Ava EMR number in the same menu; an existing number shows Edit Ava EMR number. This applies to TRIM My/Other Patients, Billing, matched Notes identities, MAID, facilities, and OAT FH/Purple schedules, active lists and history.
 - The patient name opens the chart when an Ava number is present. The menu action changes the identifier; chart navigation must not unexpectedly edit it. New-patient intake can collect the number in its form; editing existing identifiers uses the menu and the scoped editor.
 - The editor displays the selected patient's identity, validates the existing 6–10 digit format, checks duplicate assignment, and verifies the previous identifier before saving. Preserve identifier history where supported.
 - Label the field Ava EMR number. It is not the PHN. Do not create a second editable Ava field in Billing when the TRIM roster already owns it.
@@ -41,25 +42,24 @@ The scoped TRIM adapter is implemented in `public/roster-field-save.mjs` and con
 
 ## Record ownership and app coverage
 
-| App | Phone source | Ava source | Intended integration |
+| App | Phone source | Ava source | Integration |
 | --- | --- | --- | --- |
-| TRIM Roster, My/Other Patients | Contact list on the selected roster record | Roster record | Contact add/edit in the phone cell; Ava add/edit only in the three-dot menu |
-| TRIM Billing | Referenced TRIM roster record where matched | Referenced TRIM roster record | Same roster adapter and three-dot Ava menu; no separate contact master or historical billing identity rewrite |
-| OAT Fraser Health | OAT patient phone | OAT patient Ava field/history | Replace OAT-specific presentation with shared components, preserving current verified actions |
-| OAT Purple | Purple patient phone | Purple patient Ava field/history | Same controls and contract as OAT Fraser Health |
-| MAID | Patient/contact records with their documented roles | Matched MAID patient identifier | Share controls while preserving contact roles and its own record ownership |
-| Notes | Relevant roster identity | Relevant roster identity | Reuse display and chart-link controls; expose editing only where supported by its owner adapter |
+| TRIM Roster, My/Other Patients | `familyContacts` on selected record | Roster record | Primary direct dial; all numbers/contact editing and Ava editing in dots; scoped roster save |
+| TRIM Billing | Matched current TRIM roster | Matched current TRIM roster | Same owner and menu; preserve unsaved billing and historical identity |
+| Notes | Exactly matched current TRIM roster key | Same TRIM owner | Shared actions delegate to roster editor; preserve typed note input; no demographic master in Notes JSON |
+| OAT Fraser Health / Purple | Respective clinic patient phone | Respective clinic Ava/history | Existing patient-phone workflow and shared Ava editor; clinic-owned guarded writes |
+| MAID | Typed `contacts` | MAID Ava/history | Shared primary/menu controls; guarded MAID repository actions, identity/field/etag checks and readback |
+| Carrington, Cedarbrooke, The Cedars, Pleasantview | Facility record `contacts` | Existing `ava` or legacy `emrNumber` | Shared primary/menu controls; conditional facility save, group and identity guards; preserve unrelated sites/groups |
 
 Shared controls do not mean automatically copying numbers between every roster. Different clinical records can have different contacts and scope. Cross-app data linking requires an explicit identity/ownership policy; match by verified identifiers, never name alone.
 
-## Implementation sequence
+## Shared presentation and validation
 
-1. Extract the OAT phone controls and phone/Ava dialogs into neutral shared modules. Keep existing OAT behaviour passing while changing its implementation.
-2. Add the TRIM field adapter and apply the controls to both My Patients and Other Patients. Preserve all contacts and existing Ava data. Confirm the control is present at an empty phone or chart-number location.
-3. Connect Billing to the roster-owned identity/contact actions. Audit MAID and Notes for applicable controls and explicitly document any exceptions.
-4. Add a capability matrix in code: which apps support patient phones, family contacts, Ava editing and chart navigation. Unsupported actions are omitted intentionally rather than disappearing through copied layouts.
-5. Test the shared contract once, then test each adapter for persistence and conflicts. Check add/edit/cancel, copy/call, extension handling, patient-versus-family identity, duplicate Ava rejection, keyboard/mobile, pending-change preservation, save failure/retry and no changes to billing history.
-6. Publish the shared components and applicable app integrations together. Verify deployed assets and synthetic browser behaviour. Remove completed items from planned-improvements.md.
+`workos-ui.mjs` holds the owner capability map, normalized name/identifier search, accessible search enhancement, menu positioning/keyboard handling and compact field-save feedback. `roster-phone.mjs` supplies common hover/focus hints. `roster-phone.css` supplies field/menu/search tokens and touch targets. Menus fit the viewport, scroll when needed and support arrow/Home/End/Escape navigation.
+
+Contact/Ava saves check the identity shown when the editor opened and the expected previous field. A same-field conflict stays in the editor for review. Preserve role/source metadata, notes, other sites and billing. MAID/facility adapters verify the saved document and retain identifier history. Local success explicitly says cloud sync is unverified.
+
+Regression checks use synthetic records: primary ambiguity, add/edit/primary selection, roles/provenance, duplicate/stale identifiers, failed readback, all owner adapters, unchanged billing, pending Notes text, clipboard success/failure, and menus/Notes at 1440px, 820px and 390px. Deployment requires a separate hosted verification.
 
 ## Rule for future features
 
