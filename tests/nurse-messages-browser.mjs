@@ -12,7 +12,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true}),context=aw
 page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());page.setDefaultTimeout(15000);
 if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1'&&!u.pathname.startsWith('/api/')&&(u.pathname==='/'||/\.(mjs|css|html)$/.test(u.pathname))){const response=await fetch(process.env.TRIM_ASSET_BASE+(u.pathname==='/'?'index.html':u.pathname.slice(1))+u.search);assert.ok(response.ok);await route.fulfill({status:200,contentType:response.headers.get('content-type'),body:await response.text()});}else await route.fallback();});
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor({state:'attached'});await page.locator('[data-section=patients]').click();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor({state:'attached'});await page.locator('[data-section=patients]').click();
  const root=page.locator('#patients-workspace'),dialog=root.locator('#nurse-message-dialog'),row=root.locator('[data-roster-patient="Alex"]').first();
  assert.equal(await root.locator('.toolbar-icon').count(),4);
  for(const button of await root.locator('.toolbar-icon').all()){assert.equal((await button.textContent()).trim(),'');assert.ok(await button.getAttribute('aria-label'));assert.equal(await button.locator('svg').count(),1);}
@@ -58,7 +58,7 @@ try{
  await messageButton.click();assert.equal(await individual.isVisible(),false);await page.locator('.patient-message-feedback').filter({hasText:'Could not copy'}).waitFor();
  await page.evaluate(()=>{navigator.clipboard.writeText=window.originalClipboardWrite;});
  await row.locator('.patient-actions-toggle').click();const menu=row.locator('.patient-actions-menu');
- const labels=['Phone numbers','Active issue','Palliative protocol','Psychiatric consult','Hospital dates','Documents','Edit patient','Remove from roster'];
+ const labels=['Phone numbers','Active issue','Palliative protocol','Psychiatric consult','Hospital dates','Documents','Remove from roster','Edit patient'];
  assert.deepEqual(await menu.locator(':scope > button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),labels);
  for(const button of await menu.locator(':scope > button').all()){assert.match((await button.textContent()).trim(),/^[✓Ψ]*$/u);await button.hover();assert.equal(await root.locator('.roster-tip:popover-open').innerText(),await button.getAttribute('data-roster-tip'));}
  assert.ok((await menu.boundingBox()).width<=320);await page.screenshot({path:'work/symbol-menu-desktop.png',fullPage:true});

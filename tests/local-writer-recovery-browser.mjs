@@ -51,7 +51,7 @@ try{
  const chargesBefore=JSON.stringify(repairLedger.entries);
  await writeFile(rosterPath,JSON.stringify(repairRoster));await writeFile(billingPath,JSON.stringify(repairLedger));
  const repair=await context.newPage();repair.on('dialog',d=>d.accept());
- await repair.goto('http://127.0.0.1:'+local.address().port+'/');await repair.waitForFunction(()=>!document.querySelector('#sync').disabled);
+ await repair.goto('http://127.0.0.1:'+local.address().port+'/?section=billing');await repair.waitForFunction(()=>!document.querySelector('#sync').disabled);
  await repair.locator('#sync').click();await repair.locator('#session-status').filter({hasText:'another local preview computer'}).waitFor({state:'attached'});
  assert.equal(JSON.parse(await readFile(billingPath,'utf8')).localWriter,'another-computer');
  await repair.locator('#conflict-connect').click();await repair.locator('#cloud-connect').click();

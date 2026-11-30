@@ -1,19 +1,21 @@
 import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {refreshIdentities} from './patient-identity.mjs?v=20261130-names2';
 import {documentIntakeUI,PROFILE_FILE_ID} from './intake-ui.mjs?v=20261130-names2';
-import {billingUI} from './billing-ui.mjs?v=20261130-names2';
-import {patientsUI} from './patients-ui.mjs?v=20261130-names2';
+import {billingUI} from './billing-ui.mjs?v=20261130-roster-edit1';
+import {patientsUI} from './patients-ui.mjs?v=20261130-roster-edit1';
 import {Session,saveIndicator} from './session.mjs?v=20261115-manual1';
-import {clinicRosterUI} from './clinic-roster.mjs?v=20261130-names2';
-import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261130-names2';
-import {oatWorkspaceUI} from './oat-workspace.mjs?v=20261130-names2';
+import {clinicRosterUI} from './clinic-roster.mjs?v=20261130-roster-edit1';
+import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261130-roster-edit1';
+import {oatWorkspaceUI} from './oat-workspace.mjs?v=20261130-roster-edit1';
 import {MaidRepository} from './clinic-roster-repository.mjs?v=20261129-fixes1';
 import {OatRepository,oatClinics} from './oat-roster-repository.mjs?v=20261130-names2';
 import {laptopRuntime,localNotesPlaceholder,CLOUD_URL,NOTES_LAUNCH_URL} from './runtime.mjs?v=20261126-il2';
 
 if(laptopRuntime()){document.title='Work OS Notes';document.querySelector('link[rel=icon]').href='./favicon-notes.svg?v=20261126-work-os-cross';}
 const $=id=>document.getElementById(id);
-let billing,notes,patients,session,intake,maidRoster,maidRepository,maidSnapshot,maidPending,maidLoad=0,section='billing';
+const requestedSection=new URLSearchParams(location.search).get('section');
+let billing,notes,patients,session,intake,maidRoster,maidRepository,maidSnapshot,maidPending,maidLoad=0,
+  section=['billing','notes','maid',...Object.keys(oatClinics),...facilityNames.keys()].includes(requestedSection)?requestedSection:'patients';
 const oatViews=new Map();
 let facilityView;
 function createOatView(clinic){
@@ -198,8 +200,15 @@ async function start(){
   for(const clinic of Object.keys(oatClinics))oatViews.set(clinic,createOatView(clinic));
   patients=await patientsUI({onBirthDate:(...args)=>intake.updateBirthDate(...args),host:$('patients-workspace'),onChange:status,onFocus:p=>{if(notes?.openFocus)void notes.openFocus('phn:'+String(p.phn).replace(/\D/g,'')).catch(e=>billing.notify(e.message));else billing.notify('Open the laptop app to edit routine focus.');},onBilling:key=>billing.openPatientBilling(key),onHistory:key=>billing.showPatientHistory(key),onUpload:p=>{void intake.open(p).catch(e=>billing.notify(e.message));},onRoster:raw=>billing?.setRoster(raw),onSaved:async raw=>{if(notes?.ensureRoster)await notes.ensureRoster(raw);}});
   const laptop=laptopRuntime();
-  notes=laptop?(await import('./notes-ui.mjs?v=20261130-names3')).notesUI({identityOwner:patients,state:()=>billing?.state()||{date:new Date().toISOString().slice(0,10),people:[]},reconcileBilling:(...args)=>billing.recordRoutine(...args),switchTab:tab=>billing.switchTab(tab),onStatus:status}):localNotesPlaceholder();
-  billing=billingUI({patients,notes,onStatus:status,onNavigate:navigate,onPatientConflict:()=>showSection('patients'),onConnected:()=>{void refreshClinics();void intake.profiles();void intake.refreshQueue();const wanted=new URLSearchParams(location.search).get('section');if(wanted==='notes')billing.switchTab('rounds');else showSection(['maid',...oatViews.keys(),...facilityNames.keys()].includes(wanted)?wanted:section);status();},saveSession});
+  notes=laptop?(await import('./notes-ui.mjs?v=20261130-roster-edit1')).notesUI({identityOwner:patients,state:()=>billing?.state()||{date:new Date().toISOString().slice(0,10),people:[]},reconcileBilling:(...args)=>billing.recordRoutine(...args),switchTab:tab=>billing.switchTab(tab),onStatus:status}):localNotesPlaceholder();
+  billing=billingUI({patients,notes,onStatus:status,onNavigate:navigate,onPatientConflict:()=>showSection('patients'),onConnected:()=>{
+    void refreshClinics();void intake.profiles();void intake.refreshQueue();
+    const wanted=new URLSearchParams(location.search).get('section');
+    if(wanted==='notes')billing.switchTab('rounds');
+    else showSection(['patients','billing','maid',...oatViews.keys(),...facilityNames.keys()].includes(wanted)?wanted:section);
+    status();
+    if(section==='patients'){if(patients.state().draft)patients.activate();patients.focusSearch();}
+  },saveSession});
   const rosterRoot=$('patients-workspace').shadowRoot;
   const profileBanner=document.createElement('div'),profileMessage=document.createElement('span'),profileAction=document.createElement('button');
   profileBanner.className='profile-status';profileBanner.hidden=true;profileMessage.setAttribute('role','status');profileAction.type='button';profileAction.className='btn btn-ghost btn-sm';
@@ -259,6 +268,6 @@ async function start(){
     const serviceAdapter=new LocalAdapter();await serviceAdapter.connect();
     keepLaptopService({api:(...args)=>serviceAdapter.request(...args)});
   }
-  showSection('billing');billing.start();
+  showSection(section);billing.start();
 }
 start().catch(e=>{$('gate').hidden=false;$('workspace').hidden=true;$('gate').querySelector('h1').textContent='TRIM could not start';const p=document.createElement('p');p.textContent=e.message;$('gate').querySelector('.gate-card').append(p);});

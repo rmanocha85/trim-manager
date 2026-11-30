@@ -18,7 +18,7 @@ const box=id=>p('[data-med-reconciliation="'+id+'"]');
 const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 const card=code=>page.locator('.code-details').filter({has:page.locator('[data-remove-code="'+code+'"]')});
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();await saved();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();
  await tab('patients');assert.equal(await box('new').isChecked(),false);assert.equal(await box('old').count(),1);assert.equal(await box('old').isChecked(),true);
  const before=await page.locator('#patients-workspace').boundingBox();
  assert.equal(await pinned('old').count(),1);assert.equal(await pinned('new').count(),1);

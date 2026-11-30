@@ -31,7 +31,7 @@ const select=async phn=>{await page.locator('#search').fill(phn);await page.loca
 const diagnosis=()=>page.locator('.code-details').filter({has:page.locator('[data-remove-code="00127"]')}).locator('[data-field=diagnosis]');
 const row=p('#ulist tbody tr').first();
 try{
- await page.goto(`http://127.0.0.1:${server.address().port}/`);await page.locator('.patient').first().waitFor();await saved();
+ await page.goto(`http://127.0.0.1:${server.address().port}/?section=billing`);await page.locator('.patient').first().waitFor();await saved();
  assert.deepEqual(await page.locator('.app-sections button').allTextContents(),['Roster','Billing','Notes','MAID','OAT Fraser Health','OAT Purple','Carrington','Cedarbrooke','The Cedars','Pleasantview']);
  for(const name of ['patients','billing','notes']){
    await section(name);const footer=await page.locator('.app-utility').boundingBox();assert.equal(footer.y+footer.height,1000);

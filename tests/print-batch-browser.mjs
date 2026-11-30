@@ -8,7 +8,7 @@ const rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing
 let ledger=upsertEntry(blankLedger('print-synthetic'),p,date,[{code:'00114',units:1,reason:'Synthetic concern',diagnosis:'401'}]);ledger.settings.parallel=false;ledger.settings.billingRecipient='synthetic@example.invalid';await writeFile(rosterPath,JSON.stringify({patients:[p],units:[{id:'cedar',name:'CEDAR'}]}));await writeFile(billingPath,JSON.stringify(ledger));
 const server=createServer({rosterPath,billingPath,lockPath:path.join(dir,'lock')});await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());page.setDefaultTimeout(10000);
 try{
- await page.goto(`http://127.0.0.1:${server.address().port}/`);await page.locator('.patient').waitFor();await page.locator('[data-tab="reports"]').click();
+ await page.goto(`http://127.0.0.1:${server.address().port}/?section=billing`);await page.locator('.patient').waitFor();await page.locator('[data-tab="reports"]').click();
  for(const id of ['batch-from','batch-to'])await page.locator('#'+id).evaluate((e,d)=>{e.value=d;e.dispatchEvent(new Event('change'));},date);
  await page.locator('#report-layout').selectOption('patient');
  await page.locator('#generate').click();await page.frameLocator('#report-frame').locator('body').filter({hasText:'SYNTHETIC, Print'}).waitFor();

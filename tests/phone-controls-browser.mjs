@@ -17,7 +17,7 @@ const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 async function open(id='one'){await row(id).locator('.patient-actions-toggle').click();await row(id).getByRole('button',{name:'Phone numbers',exact:true}).click();await panel.waitFor();}
 async function close(){await panel.getByRole('button',{name:'Close phone numbers'}).click();await panel.waitFor({state:'hidden'});}
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();await page.locator('[data-section=patients]').click();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await page.locator('[data-section=patients]').click();
  const family=row('one').locator('.family-contacts');assert.equal(await family.innerText(),'');assert.equal(await family.getByRole('link').getAttribute('href'),'tel:6045550101');
  await family.getByRole('link').hover();await root.locator('.roster-tip:popover-open').filter({hasText:'Jamie Example'}).waitFor();assert.match(await root.locator('.roster-tip:popover-open').innerText(),/604-555-0101/);
  await family.getByRole('button',{name:/Copy number/}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'604-555-0101');assert.equal(await panel.isVisible(),false);

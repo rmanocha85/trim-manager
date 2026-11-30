@@ -15,7 +15,7 @@ if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{const u=new
 const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 const billingAva=async()=>{assert.equal(await page.locator('#editor .ava-edit').isVisible(),false);await page.locator('#editor .workos-actions-toggle').click();await page.locator('#editor .ava-edit').click();assert.equal(await page.locator('#billing-patient-actions').isVisible(),false);};
 try{
-  await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();
   await page.locator('[data-section=patients]').click();const root=page.locator('#patients-workspace'),row=id=>root.locator('[data-roster-patient="'+id+'"]');
   const contact=page.getByRole('dialog',{name:'Family contact',exact:true}),ava=page.getByRole('dialog',{name:'Ava EMR number',exact:true});
   // Make an unrelated pending roster edit before saving a contact.

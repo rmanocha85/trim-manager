@@ -11,7 +11,7 @@ const server=createServer({rosterPath,billingPath,lockPath:path.join(dir,'lock')
 const browser=await chromium.launch({channel:'chrome',headless:true}),context=await browser.newContext({permissions:['clipboard-read','clipboard-write']}),page=await context.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());page.setDefaultTimeout(10000);
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor({state:'attached'});await page.locator('[data-section=patients]').click();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor({state:'attached'});await page.locator('[data-section=patients]').click();
  const root=page.locator('#patients-workspace'),dialog=root.locator('#visit-list-dialog');
  await root.locator('#roster-search').fill('Neither');
  await root.getByRole('button',{name:'Copy visit list',exact:true}).click();await dialog.waitFor();

@@ -18,7 +18,7 @@ const read=async n=>JSON.parse(await readFile(file(n),'utf8'));
 const contact=page.locator('dialog.workos-field-dialog[open]').filter({has:page.locator('input[name=phone]')}),ava=page.getByRole('dialog',{name:'Ava EMR number',exact:true});
 async function saveContact(name,number,{primary=false,type}={}){await contact.locator('[name=name]').fill(name);await contact.locator('[name=phone]').fill(number);if(type)await contact.locator('[name=type]').selectOption(type);if(primary)await contact.locator('[name=primary]').check();await contact.getByRole('button',{name:'Save contact'}).click();await contact.waitFor({state:'hidden'});await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();}
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();await page.locator('[data-section=patients]').click();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await page.locator('[data-section=patients]').click();
  const root=page.locator('#patients-workspace'),row=root.locator('[data-roster-patient=one]');
  assert.equal(await row.locator('.family-contacts a').count(),1);assert.equal(await row.locator('.family-contacts a').getAttribute('href'),'tel:6045550100');assert.equal(await row.locator('.family-contacts button').count(),1);
  for(const width of [1440,820,390]){

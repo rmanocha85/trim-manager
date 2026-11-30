@@ -20,7 +20,7 @@ const toggle=async(id,flag)=>{await p(`[data-roster-patient="${id}"] .patient-ac
 const save=async()=>{await ready();await page.locator('#sync').click();await saved();};
 const readRoster=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();await saved();const originalBilling=JSON.parse(await readFile(billingPath,'utf8'));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();const originalBilling=JSON.parse(await readFile(billingPath,'utf8'));
  await tab('patients');assert.equal(await p('#ulist .flag-psych').count(),1);assert.equal(await p('#ulist .flag-palliative').count(),0);
  await toggle('sample-1','palliativeFlag');assert.deepEqual(await readRoster(),roster);assert.equal(await p('#ulist .palliative-section [data-roster-patient="sample-1"]').count(),1);assert.equal(await p('#ulist [data-roster-patient="sample-1"]').count(),1);assert.match(await p('#ulist .pinned-unit').innerText(),/CEDAR/);
  await toggle('sample-1','palliativeFlag');await ready();assert.equal(await p('#ulist .palliative-section').count(),0);await toggle('sample-1','palliativeFlag');

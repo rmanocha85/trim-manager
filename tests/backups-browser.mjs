@@ -30,7 +30,7 @@ await context.route('https://www.googleapis.com/**',async route=>{
  await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
 });
 try{
- await page.goto('http://127.0.0.1:'+server.address().port+'/?connection=manual');await page.locator('#connect').click();await page.locator('#cloud-connect').click();await page.locator('.patient').first().waitFor();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?connection=manual&section=billing');await page.locator('#connect').click();await page.locator('#cloud-connect').click();await page.locator('.patient').first().waitFor();
  await page.locator('[data-section="settings"]').click();await page.locator('aside nav button').filter({hasText:/^Backups/}).click();
  await page.waitForFunction(()=>document.querySelector('#backup-state').textContent.includes('Drive backup verified'));
  assert.equal([...files.values()].filter(f=>f.text).length,1);assert.equal(writes,0);assert.deepEqual(cloud,original);

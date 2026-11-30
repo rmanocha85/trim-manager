@@ -21,7 +21,7 @@ try{
   const data=url.includes('1AaGORl08dctBiZiLAEshmnIMJ6U_GBX3')&&url.includes('fields=id,etag')?{etag:'roster1'}:url.includes('1AaGORl08dctBiZiLAEshmnIMJ6U_GBX3')?{patients,units:[]} :url.includes('/files?q=')?{items:[{id:'synthetic-ledger'}]} :url.includes('alt=media')?ledger:{id:'synthetic-ledger',etag:'"v1"'};
   await route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
  });
- await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual`);await page.locator('#connect').click();await page.locator('#cloud-connect').click();await page.locator('.patient').first().waitFor();
+ await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual&section=billing`);await page.locator('#connect').click();await page.locator('#cloud-connect').click();await page.locator('.patient').first().waitFor();
  await page.locator('[data-section="billing"]').click();await page.locator('[data-tab=history]').click();const rows=page.locator('.history-table').first().locator('tbody tr');
  assert.deepEqual(await rows.locator('td:nth-child(2)').allTextContents(),['Synthetic, 2','Synthetic, 1','Synthetic, 3']);
  assert.equal(await rows.first().locator('td').first().textContent(),'Thu, Oct 8, 2026');

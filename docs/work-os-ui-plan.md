@@ -6,6 +6,8 @@ Reviewed November 30, 2026. This is the maintained cross-app design and exceptio
 
 One Work OS shell, one interaction library, several purpose-specific apps. Reuse the existing green, warm-neutral palette and compact patient rows. Unification means consistent action meanings, placement, accessibility, and feedback; it does not mean making clinical schedules, billing, and notes use the same screen or merging their records.
 
+Rahul confirmed on November 30 that Work OS is used exclusively on computers. Future design and acceptance checks prioritize desktop/laptop windows (including smaller or split-screen windows), mouse/keyboard operation, clear hover labels, focus order and fast data entry. Mobile-specific layouts and touch matrices are not routine deliverables unless requested. Keep existing responsive safeguards; historical mobile checks below describe past validation, not a continuing requirement.
+
 ## App coverage and deliberate exceptions
 
 | App | Implemented locally | Preserved workflow |
@@ -28,7 +30,7 @@ Billing History uses the same viewport-sized Work OS scroll container as roster 
 | Area | Current shared contract / deliberate exception |
 | --- | --- |
 | Navigation | Labelled app bar; horizontally contained at narrow widths. App selection and clinical drafts persist. |
-| Identity and row actions | Names open charts; TRIM Ava editing sits inside Edit patient from dots. Other apps without a general patient editor retain direct Ava menu access. Family row uses dial + copy icons with written hover/focus labels. Compact dots menu has one phone icon opening a separate contacts panel for all numbers, dial/copy/edit/primary and repeated additions. TRIM removal occupies the final cell of the same four-column action grid, distinguished by its red icon and existing confirmation dialog; no full-width divider or separate row. Other apps retain their existing removal layouts. |
+| Identity and row actions | Names open charts; TRIM Ava editing sits inside Edit patient from dots. Other apps without a general patient editor retain direct Ava menu access. Family row uses dial + copy icons with written hover/focus labels. Compact dots menu has one phone icon opening a separate contacts panel for all numbers, dial/copy/edit/primary and repeated additions. TRIM Edit patient occupies the bottom-right cell of the four-column action grid, separated by a subtle divider; removal precedes it and retains its confirmation dialog. Other apps retain their existing removal layouts. |
 | Search | Shared normalized name/PHN/Ava matching where available, accessible magnifying-glass fields and preserved typing/caret. OAT retains alias matching; unavailable records remain distinct from no matches. |
 | Menus and hints | Shared viewport positioning, scroll containment, keyboard navigation and hover/focus hints. Existing status/removal actions keep their meaning. |
 | Editors | Common phone/contact/Ava spacing, identity, inline errors, explicit Save/Cancel and write guards. The TRIM Edit patient form contains an Ava section that opens the shared guarded editor; saving the number preserves unfinished general fields. Existing intake, clinical planning, billing and staged general-edit forms retain their own semantics. |
@@ -37,6 +39,8 @@ Billing History uses the same viewport-sized Work OS scroll container as roster 
 | Visual tokens | Shared field/menu/search colours, spacing, focus rings, radii and touch targets in roster-phone.css. Clinical screens keep appropriate density and structure. |
 
 Field copying uses one shared icon, placement, hover/focus/touch behavior, feedback and manual fallback across all apps. MAID/OAT names and PHNs use the shared identity renderer, including OAT schedules and history; patient-name links remain separate from copy buttons. See the shared controls contract for missing fields and unmatched schedule names.
+
+Work OS opens on Roster with Search patients focused after loading, except explicit app links or restored forms/dialogs. The TRIM action grid gives every action a coloured icon/tint: phone green, active issue red, palliative purple, psychiatric blue, hospital amber, documents teal, removal red and edit green. **Edit patient is bottom-right in its own final column**, with a subtle divider; removal precedes it. Keyboard order follows visual order. The patient editor uses aligned fields and visible flag checkboxes, separate Ava/Family contacts cards and a final Save/Cancel row. Contact editing preserves the same patient's unfinished general form. The shared contact panel adds written Edit/Make primary buttons across TRIM, Billing, Notes, MAID and facilities; OAT keeps its single-patient-phone workflow.
 
 ## TRIM direct messages and location fields
 
@@ -50,7 +54,7 @@ Palliative protocol exception: individual nurse copy uses the requested palliati
 
 ## Definition of done for future features
 
-Identify the owning record, applicable apps, existing shared component, save meaning, concurrency guard and empty/error states before implementation. Test the common component and each changed adapter. Verify no unrelated data or billing history changes, label local/cloud save status accurately, inspect synthetic desktop/mobile screenshots, and separately verify production deployment before calling a feature live. Remove completed tasks from the pending list.
+Identify the owning record, applicable apps, existing shared component, save meaning, concurrency guard and empty/error states before implementation. Test the common component and each changed adapter. Verify no unrelated data or billing history changes, label local/cloud save status accurately, inspect synthetic desktop/laptop screenshots, and separately verify production deployment before calling a feature live. Remove completed tasks from the pending list.
 
 
 ### Shared patient-name display and search — November 30

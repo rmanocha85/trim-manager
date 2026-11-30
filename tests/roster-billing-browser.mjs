@@ -22,7 +22,7 @@ try {
   const page=await browser.newPage({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']});
   page.setDefaultTimeout(10000);
   await page.route('https://**/*', route=>route.abort());
-  await page.goto('http://127.0.0.1:'+server.address().port);
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');
   await page.locator('.patient').first().waitFor();
   const list=page.locator('#roster'),toggle=page.locator('#add-patient-section summary');
   const tall=await list.evaluate(el=>el.clientHeight);

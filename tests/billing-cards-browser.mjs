@@ -25,7 +25,7 @@ const page=await browser.newPage({viewport:{width:1600,height:1050},permissions:
 page.setDefaultTimeout(10000);
 const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',route=>route.abort());
 try{
-  await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();
   assert.equal(await page.locator('#search-scope').count(),0);
   assert.equal(await page.locator('#day-summary').innerText(),'0 patients with billing · 0 incomplete');
   const card=page.locator('.patient-row').first(),history=card.locator('[data-card-history]');

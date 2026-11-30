@@ -22,7 +22,7 @@ const saved=()=>page.locator('#local-changes').filter({hasText:/Saved to (Drive|
 const editRoom=async room=>{await p('#patient-actions-own').evaluate(e=>e.showPopover());await p('[data-click="startEdit(\'own\')"]').click();await p('#er-own').fill(room);await p('[data-click="saveEdit(\'own\')"]').click();await localReady();};
 const readRoster=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 try{
- await page.goto(`http://127.0.0.1:${server.address().port}/`);await page.locator('.patient').first().waitFor();await saved();
+ await page.goto(`http://127.0.0.1:${server.address().port}/?section=billing`);await page.locator('.patient').first().waitFor();await saved();
  assert.equal(await readFile(rosterPath,'utf8'),originalRoster);assert.equal(await readFile(billingPath,'utf8'),originalBilling);await assert.rejects(access(path.join(dir,'roster-snapshots')));
  await section('patients');assert.equal(await page.locator('.app-sections [aria-pressed=true]').count(),1);await p('#ulist a[href="https://www.avaemr.ca/patients/123456"]').first().waitFor();
  await p('#roster-more > summary').click();await p('[data-click="printTrim()"]').click();await page.frameLocator('#patients-print-frame').locator('body').filter({hasText:person.name}).waitFor();assert.equal(await page.frameLocator('#patients-print-frame').getByText('SYNTHETIC, Retained',{exact:true}).count(),0);await page.locator('#patients-print-close').click();
