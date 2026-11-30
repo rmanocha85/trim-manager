@@ -8,9 +8,9 @@ import {pacificDate,upcomingFriday} from '../public/oat-schedule.mjs';
 assert.doesNotMatch(phnHTML({phn:'123'}),/data-copy-value/);assert.equal(nameCopy(''),'');
 const dir=await mkdtemp(path.join(os.tmpdir(),'workos-copy-')),file=n=>path.join(dir,n);
 const family=[{name:'Example, Family',relationship:'Daughter',type:'family',phone:'604-555-0101',extension:'42',primary:true}];
-const p={id:'one',name:'EXAMPLE, ALEX',phn:'0000000001',ava:'123456',unit:'test',room:'1',codes:'401',phone:'604-555-0102',familyContacts:family,contacts:family};
+const p={id:'one',name:'EXAMPLE, ALEX JAMES',preferredName:'LEX',phn:'0000000001',ava:'123456',unit:'test',room:'1',codes:'401',phone:'604-555-0102',familyContacts:family,contacts:family};
 const empty={id:'empty',name:'EMPTY, ROBIN',phn:null,status:'active',contacts:[]};
-const oat=clinic=>({schemaVersion:1,clinic,patients:[{...p,status:'active'},{...p,id:'old',name:'HISTORY, CASEY',phn:'0000000003',ava:'123458',status:'history'},empty],clinicDays:[{date:clinic==='oat-fh'?upcomingFriday():pacificDate(),appointments:[{id:'visit',time:'09:00',patientId:'one'},{id:'unmatched',time:'09:20',sourceName:'SOURCE, JORDAN'},{id:'break',time:'09:40',label:'Break'},{id:'done',time:'10:00',patientId:'one',finished:true}]}]});
+const oat=clinic=>({schemaVersion:1,clinic,patients:[{...p,status:'active'},{...p,id:'old',name:'HISTORY, CASEY TAYLOR',phn:'0000000003',ava:'123458',status:'history'},empty],clinicDays:[{date:clinic==='oat-fh'?upcomingFriday():pacificDate(),appointments:[{id:'visit',time:'09:00',patientId:'one'},{id:'unmatched',time:'09:20',sourceName:'SOURCE, JORDAN MIDDLE (JORDY)'},{id:'break',time:'09:40',label:'Break'},{id:'done',time:'10:00',patientId:'one',finished:true}]}]});
 const fixtures={
  'roster.json':{patients:[p],otherPatients:[{...p,id:'two',name:'OTHER, CASEY',phn:'0000000002',ava:'123457'}],removedPatients:[],units:[{id:'test',name:'TEST'}],billingDates:[]},
  'billing.json':blankLedger('copy-synthetic'),
@@ -44,7 +44,7 @@ try{
  for(const section of sections){
   const scope=await open(page,section);await scope.locator('.name-copy').waitFor();
   const buttons=[scope.locator('.name-copy').first(),scope.locator('.billing-phn-copy').first(),scope.locator('.roster-phone .workos-copy').first()];
-  const values=['Example, Alex',p.phn,section.startsWith('oat-')?p.phone:'604-555-0101 ext. 42'];
+  const values=['Example, Alex (Lex)',p.phn,section.startsWith('oat-')?p.phone:'604-555-0101 ext. 42'];
   for(const [i,button] of buttons.entries()){
    await page.mouse.move(0,0);await button.evaluate(el=>el.getRootNode().activeElement?.blur());
    assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'0',section+' hides at rest');
@@ -69,11 +69,15 @@ try{
   await page.evaluate(()=>{navigator.clipboard.writeText=window.copyWrite;});
   if(section==='maid'){const emptyRow=page.locator('#maid-workspace tbody tr').nth(1);assert.equal(await emptyRow.locator('.billing-phn-copy,.roster-phone .workos-copy').count(),0);await emptyRow.locator('.name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Empty, Robin');}
   if(section.startsWith('oat-')){
-   const host=page.locator('#'+section+'-workspace');await host.getByRole('button',{name:'Patient history',exact:true}).click();await host.locator('[data-oat-patients] .name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'History, Casey');
+   const host=page.locator('#'+section+'-workspace');await host.getByRole('button',{name:'Patient history',exact:true}).click();await host.locator('[data-oat-patients] .name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'History, Casey (Lex)');
    await host.getByRole('button',{name:'Schedule',exact:true}).click();
-   for(const [id,name] of [['visit','Example, Alex'],['unmatched','Source, Jordan']]){const row=host.locator('[data-appointment='+id+']');await row.locator('.name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),name);if(id==='visit'){await row.locator('.billing-phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),p.phn);}else assert.equal(await row.locator('.billing-phn-copy').count(),0);}
+   for(const [id,name] of [['visit','Example, Alex (Lex)'],['unmatched','Source, Jordan (Jordy)']]){const row=host.locator('[data-appointment='+id+']');await row.locator('.name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),name);if(id==='visit'){await row.locator('.billing-phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),p.phn);}else assert.equal(await row.locator('.billing-phn-copy').count(),0);}
+   const search=host.getByRole('searchbox',{name:'Search clinic day'});
+   await search.fill('example lex');await host.locator('[data-appointment=visit]').waitFor();assert.equal(await host.locator('[data-appointment=unmatched]').count(),0);
+   await search.fill('jordy');await host.locator('[data-appointment=unmatched]').waitFor();assert.equal(await host.locator('[data-appointment=visit]').count(),0);
+   await search.fill('');
    assert.equal(await host.locator('[data-appointment=unmatched] .ava-chart-link').count(),0);assert.equal(await host.locator('[data-appointment=break] .workos-copy').count(),0);
-   await host.locator('.oat-completed summary').click();await host.locator('[data-appointment=done] .name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Example, Alex');
+   await host.locator('.oat-completed summary').click();await host.locator('[data-appointment=done] .name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Example, Alex (Lex)');
   }
   console.log('PASS desktop clipboard, layout and failure recovery: '+section);
  }

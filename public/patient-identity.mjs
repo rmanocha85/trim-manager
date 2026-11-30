@@ -1,5 +1,5 @@
-import {fieldCopyHTML,bindFieldCopies} from './field-copy.mjs?v=20261130-copy1';
-import {patientName} from './patient-names.mjs?v=20261127-names1';
+import {fieldCopyHTML,bindFieldCopies} from './field-copy.mjs?v=20261130-names2';
+import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {avaChartUrl} from './patient-links.mjs';
 import {formatTimestamp} from './dates.mjs?v=20261119-export1';
@@ -26,7 +26,7 @@ export function validateDemographics(fields){
   return fields;
 }
 export function nameCopy(name){name=patientName(name);return fieldCopyHTML(name,{label:'Copy name: '+name,feedback:'Name copied.',className:'identity-copy name-copy'});}
-export function nameHTML(p,afterName=""){const name=patientName(p),url=avaChartUrl(p);return '<span class="workos-copy-field">'+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+nameCopy(name)+'</span>'+patientFlagsHTML(p);}
+export function nameHTML(p,afterName=""){const name=patientName(p),url=avaChartUrl(p);return '<span class="workos-copy-field">'+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+nameCopy(p)+'</span>'+patientFlagsHTML(p);}
 export function avaHTML(p){const url=avaChartUrl(p);return url?`<a class="identity-ava ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Open Ava chart for ${esc(patientName(p))}">Ava ↗</a>`:'';}
 export function phnHTML(p,{empty='—',className=''}={}){const phn=String(p.phn||'').replace(/\D/g,'');return `<span class="identity-phn workos-copy-field">${esc(phn||empty)}${/^\d{10}$/.test(phn)?fieldCopyHTML(phn,{label:'Copy PHN'+(patientName(p)?' for '+patientName(p):''),feedback:'PHN copied.',className:'identity-copy billing-phn-copy '+className}):''}</span>`;}
 export function demographicsHTML(p,asOf=today()){

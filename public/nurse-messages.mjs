@@ -1,4 +1,4 @@
-import {patientName} from './patient-names.mjs?v=20261127-names1';
+import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {hasActiveIssue} from './patients-core.mjs?v=20261127-names1';
 
 // Physician-confirmed nursing assignments, November 20, 2026.
@@ -34,7 +34,7 @@ export function nurseMessages(roster,scope='all'){
     const key=digits.length===10?'phn:'+digits:p.ava?'ava:'+p.ava:p.id!=null?'id:'+p.id:'row:'+index;
     const unit=units.get(p.unit)||unitName(p.unit),knownId=unitName(p.unit);
     const conflictingUnit=Boolean(NURSING_FLOORS[knownId]&&NURSING_FLOORS[unit]&&knownId!==unit);
-    const entry=people.get(key)||{name:messageName(p.name)||'Name not recorded',locations:new Set(),issues:new Set(),active:false,conflictingUnit:false};
+    const entry=people.get(key)||{name:messageName(p)||'Name not recorded',locations:new Set(),issues:new Set(),active:false,conflictingUnit:false};
     if(hasActiveIssue(p))entry.issues.add(p.activeIssue.description.trim());
     entry.active ||= hasActiveIssue(p);entry.conflictingUnit ||= conflictingUnit;entry.locations.add(unit);
     people.set(key,entry);

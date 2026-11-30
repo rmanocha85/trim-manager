@@ -19,7 +19,7 @@ One Work OS shell, one interaction library, several purpose-specific apps. Reuse
 
 ## Shared interaction rules
 
-Patient names share `public/patient-names.mjs` across TRIM Roster/Billing, Notes, MAID, OAT FH/Purple, and facilities. Display and copy use Last, First with consistent capitalization; source identities and clinical narrative text remain intact. Preserve mixed-case spelling, accents and punctuation; do not infer surname boundaries.
+Patient names share `public/patient-names.mjs` across TRIM Roster/Billing, Notes, MAID, OAT FH/Purple, and facilities. Display and copy use Last, First (Preferred) with consistent capitalization; source identities and clinical narrative text remain intact. Preserve mixed-case spelling, accents and punctuation; do not infer surname boundaries.
 
 TRIM new-patient reminders remain in **New patient tasks outstanding** until both medication reconciliation and history upload are complete. History completion includes a manual PMHx check or a verified imported history document. An active issue can keep the patient in the higher Active issues section. Pending tasks remain editable beyond the 14-day New patient badge; completing one task alone never removes the outstanding-task priority. This applies to My Patients and Other Patients. Profile refresh updates grouping while preserving open forms. Other apps do not acquire TRIM onboarding tasks implicitly.
 
@@ -51,3 +51,8 @@ Palliative protocol exception: individual nurse copy uses the requested palliati
 ## Definition of done for future features
 
 Identify the owning record, applicable apps, existing shared component, save meaning, concurrency guard and empty/error states before implementation. Test the common component and each changed adapter. Verify no unrelated data or billing history changes, label local/cloud save status accurately, inspect synthetic desktop/mobile screenshots, and separately verify production deployment before calling a feature live. Remove completed tasks from the pending list.
+
+
+### Shared patient-name display and search — November 30
+
+All patient views use **Last, First (Preferred)** through `patient-names.mjs`, including matched/unmatched OAT schedule names, completed appointments and roster history. Drop middle names only where given/surname boundaries are known; preserve verified compound first names and ambiguous unstructured names. Search the full original name, displayed name and recorded preferred/short names or aliases. Copy matches the displayed name. This does not change stored full names, patient keys, PHNs, Ava links or billing history. General name editors retain full source text. Preferred names come from recorded fields or existing bracketed names, not guessed aliases. See the shared-controls contract for field precedence and exceptions.

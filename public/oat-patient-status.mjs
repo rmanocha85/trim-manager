@@ -1,5 +1,6 @@
+import {patientNameSearchValues} from './patient-names.mjs?v=20261130-names2';
 import {searchMatches} from './workos-ui.mjs?v=20261129-fixes1';
-import {oatPhns,oatNames} from './oat-identifiers.mjs?v=20261127-oat-identity1';
+import {oatPhns} from './oat-identifiers.mjs?v=20261127-oat-identity1';
 const statuses=new Set(['active','history']);
 const manualSource='Physician edit in Work OS';
 const conflict=()=>Object.assign(new Error('This patient’s status changed elsewhere. Reload the clinic roster before trying again.'),{status:409});
@@ -56,4 +57,4 @@ export function reconcileOatPatientStatus(patient,status,source,asOf){
 export function oatStatusDate(patient){
   return [...(patient.statusHistory||[])].reverse().find(entry=>entry.to===patient.status&&entry.from!==entry.to)?.date||'';
 }
-export function oatPatientMatches(patient,query){return oatNames(patient).some(name=>searchMatches(query,[name]))||(/^[\d\s()+.-]+$/.test(query)&&searchMatches(query,[...oatPhns(patient),patient.ava]));}
+export function oatPatientMatches(patient,query){return searchMatches(query,patientNameSearchValues(patient))||(/^[\d\s()+.-]+$/.test(query)&&searchMatches(query,[...oatPhns(patient),patient.ava]));}

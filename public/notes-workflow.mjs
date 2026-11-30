@@ -1,4 +1,4 @@
-import {roundCandidates,snapshotPatient,orderedEntries,clinicalRecords,isReviewed,markReviewed,touch} from './notes-core.mjs?v=20261129-workos1';
+import {roundCandidates,snapshotPatient,orderedEntries,clinicalRecords,isReviewed,markReviewed,touch} from './notes-core.mjs?v=20261130-names2';
 
 export const DEFAULT_MODEL='gpt-5.6-sol';
 export const DEFAULT_STYLE='Keep routine Assessments brief. Address my active focus problems and today’s relevant changes. Avoid repeating the full history, medication list or unchanged investigations. Match my latest approved wording and structure where appropriate.';

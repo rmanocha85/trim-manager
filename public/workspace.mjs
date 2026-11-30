@@ -1,6 +1,7 @@
+import {patientNameSearchValues} from './patient-names.mjs?v=20261130-names2';
 import {searchMatches} from './workos-ui.mjs?v=20261129-fixes1';
 // Pure workspace helpers. No patient data or network access.
-import {clone,dueState,validDiagnosis,validDate,today,upsertInteractiveEntry,validateLedger,entryIssues} from './core.mjs?v=20261119-export1';
+import {clone,dueState,validDiagnosis,validDate,today,upsertInteractiveEntry,validateLedger,entryIssues} from './core.mjs?v=20261130-names2';
 
 // Display confirmed identity corrections as one history without rewriting records.
 // Names alone never establish identity; different recorded PHNs stay separate.
@@ -93,7 +94,7 @@ export function sessionChanges(base,current){
   return rows.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
 }
 export function normalizePHN(value){return String(value||'').replace(/[\s-]/g,'');}
-export function matchesPatientSearch(patient,query){return searchMatches(query,[patient.name,patient.room,patient.phn,patient.ava]);}
+export function matchesPatientSearch(patient,query){return searchMatches(query,[...patientNameSearchValues(patient),patient.room,patient.phn,patient.ava]);}
 
 export function coveragePatient(fields,existing,id){
   const name=String(fields.name||'').trim(),phn=normalizePHN(fields.phn);

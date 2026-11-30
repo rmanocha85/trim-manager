@@ -1,18 +1,18 @@
-import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-copy1';
+import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-names2';
 import {prepareMenuToggle,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-menu-align1';
-import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {patientFieldEditor} from './patient-field-controls.mjs?v=20261130-copy1';
-import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261130-copy1';
-import {oatPhoneControls,moreIcon,phoneAddIcon} from './oat-row-controls.mjs?v=20261130-copy1';
-import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261130-copy1';
+import {patientNameSearchValues,patientName} from './patient-names.mjs?v=20261130-names2';
+import {patientFieldEditor} from './patient-field-controls.mjs?v=20261130-names2';
+import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
+import {oatPhoneControls,moreIcon,phoneAddIcon} from './oat-row-controls.mjs?v=20261130-names2';
+import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261130-names2';
 import {assessmentPlanningText} from './maid-assessment.mjs?v=20261112-provision1';
 import {dateCalendar} from './maid-date-calendar.mjs';
 import {provisionDefaults,provisionPlanningText,provisionMapUrl} from './maid-provision.mjs';
 import {avaChartUrl} from './patient-links.mjs';
 import {contactGroups,contactRole,phoneLink,appContacts} from './clinic-contacts.mjs?v=20261129-fixes1';
 import {maidAppPatients,isProvisionPending,patientLocation,closeoutOutstanding} from './maid-lifecycle.mjs';
-import {oatPatientMessages} from './oat-patient-message.mjs?v=20261127-names1';
-import {oatStatusAction,oatStatusVersion,oatStatusDate,oatPatientMatches} from './oat-patient-status.mjs?v=20261129-fixes1';
+import {oatPatientMessages} from './oat-patient-message.mjs?v=20261130-names2';
+import {oatStatusAction,oatStatusVersion,oatStatusDate,oatPatientMatches} from './oat-patient-status.mjs?v=20261130-names2';
 import {formatDate} from './dates.mjs?v=20261119-export1';
 
 // No patient data is persisted in browser storage; each action verifies its saved revision.
@@ -231,7 +231,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
     const showPlanning=maid;
     const appPatients=maid?maidAppPatients(patients):patients.filter(p=>p.status===view);
     const inView=appPatients.map((patient,index)=>({patient,index})).filter(({patient})=>!maid||view==='all'||(isProvisionPending(patient)?'active':patient.status)===view);
-    const visible=inView.filter(({patient:p})=>maid?searchMatches(query,[patientName(p),p.phn,p.ava,patientLocation(p),p.plannedProvision?.location,p.plannedProvision?.address,...appContacts(p.contacts).map(c=>c.name)]):oatPatientMatches(p,query));
+    const visible=inView.filter(({patient:p})=>maid?searchMatches(query,[...patientNameSearchValues(p),p.phn,p.ava,patientLocation(p),p.plannedProvision?.location,p.plannedProvision?.address,...appContacts(p.contacts).map(c=>c.name)]):oatPatientMatches(p,query));
     count.textContent=!loaded?(loadState==='loading'?'Loading patients…':loadState==='error'?'Patient list unavailable':'Patient list not loaded'):`${visible.length} of ${inView.length} patients`;
     empty.hidden=visible.length>0;
     if(!maid){

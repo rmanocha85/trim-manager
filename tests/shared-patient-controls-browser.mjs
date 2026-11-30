@@ -3,7 +3,7 @@ import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {chromium} from 'playwright';
 import {createServer} from './server-fixture.mjs';import {blankLedger} from '../public/core.mjs';
 const dir=await mkdtemp(path.join(os.tmpdir(),'workos-fields-')),rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing.json');
-const first={id:'one',name:'Example, Alex',phn:'0000000001',unit:'test',room:'1',codes:'401'};
+const first={id:'one',name:'Example, Alex James',preferredName:'Lex',phn:'0000000001',unit:'test',room:'1',codes:'401'};
 const second={id:'two',name:'Example, Robin',phn:'0000000002',unit:'test',room:'2',ava:'1234567',familyContacts:[{name:'Example, Sam',relationship:'Spouse',phone:'604-555-0101',extension:'42',source:'Preserve me'}]};
 const roster={patients:[first],otherPatients:[second],removedPatients:[],units:[{id:'test',name:'EXAMPLE UNIT'}],billingDates:[]};
 const ledger=JSON.stringify(blankLedger('shared-controls'));
@@ -62,6 +62,7 @@ try{
   assert.equal(await section.locator('.roster-ava-value').innerText(),'7654321');
   assert.equal(await section.locator('.ava-edit').evaluate(el=>el.getRootNode().activeElement===el),true,'Successful add returns focus to the renamed Edit action');
   // A pending name correction must not silently reassign the saved identity's chart.
+  assert.equal(await root.locator('#en-one').inputValue(),first.name,'Editor retains the full stored name');assert.equal((await read()).patients[0].name,first.name);assert.equal((await read()).patients[0].preferredName,'Lex');
   await root.locator('#en-one').fill('Changed, Alex');await section.locator('.ava-edit').click();await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654329');
   await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.getByRole('alert').filter({hasText:'name or PHN change'}).waitFor();await page.keyboard.press('Escape');await ava.waitFor({state:'hidden'});
   assert.equal(await root.locator('#en-one').inputValue(),'Changed, Alex');await root.locator('[data-click="cancelEdit()"]:visible').click();

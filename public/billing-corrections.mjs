@@ -1,4 +1,4 @@
-import {clone,validateLedger,escapeHTML as esc,CODES,entryIssues,effectiveBillingEntries} from './core.mjs?v=20261119-export1';
+import {clone,validateLedger,escapeHTML as esc,CODES,entryIssues,effectiveBillingEntries} from './core.mjs?v=20261130-names2';
 export function correctionDraft(ledger,id){
  const all=[...ledger.entries,...ledger.corrections||[]];let source=all.find(e=>e.id===id);if(!source)throw Error('Billing record not found.');
  const seen=new Set();while(source.batchId){if(seen.has(source.id))throw Error('Invalid correction chain.');seen.add(source.id);const child=(ledger.corrections||[]).find(e=>e.correctionOf===source.id);if(!child)break;source=child;}

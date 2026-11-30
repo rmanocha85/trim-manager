@@ -10,6 +10,10 @@ Updated Monday, November 30, 2026. Use `$work-os`, AGENTS.md, [development workf
 - **Protect** the old `C:/Users/rmano/Documents/Codex/trim-app`. Its 232 source-file fingerprints remain unchanged. A durable snapshot, manifest and Git bundle are in sibling `work-os-preserved-notes-20261129`. Notes work was reconciled, not copied wholesale over the current app.
 - Keep **TRIM Notes Dev** open. OAT FH APP and MAID App remain archived references. New development chats belong in Work OS.
 
+## Current development batch
+
+- `codex/preferred-patient-names`: shared **Last, First (Preferred)** display/copy and full/preferred-name search across TRIM, Billing, Notes, MAID, OAT rosters/schedules/history and facilities. Full stored identities and patient keys remain intact; explicit compound first names and ambiguous unstructured names are preserved. Implemented and tested: 381 unit tests, syntax for 247 modules, all-app name/search/copy and desktop/touch matrix, guarded saves/cancellation/failure/concurrency, and Notes/billing preservation passed with synthetic records. Production deployment is authorized and pending. Separate Notes checkout untouched.
+
 ## Current verified release
 
 - **Deployed application: `24b4069`, release `20261130-copy1`.** [PR #4](https://github.com/rmanocha85/trim-manager/pull/4) merged; [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46446426167). All 16 changed public assets match Git bytes; hosted field-copy checks passed across every app using isolated synthetic local records, including touch, schedules/history/completed/unmatched OAT slots, clipboard denial, focus restoration and zero record-write requests.

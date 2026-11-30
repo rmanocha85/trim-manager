@@ -1,4 +1,4 @@
-import {individualNurseText,messageName} from './nurse-messages.mjs?v=20261128-palliative1';
+import {individualNurseText,messageName} from './nurse-messages.mjs?v=20261130-names2';
 import {contactGroup} from './clinic-contacts.mjs?v=20261129-fixes1';
 
 export function familyMessageContact(patient){
@@ -22,7 +22,7 @@ function firstName(contact){
 }
 export function familyMessageText(patient){
   const contact=familyMessageContact(patient),first=firstName(contact);
-  const subject=messageName(patient.name)||'your family member';
+  const subject=messageName(patient)||'your family member';
   return `Hi${first?' '+first:''},\n\nThis is Dr Manocha from TRIM. I’d like to speak with you urgently about ${subject}.\nCould you please let me know when you’re available for a call?\n\nDr Rahul Manocha`;
 }
 export function rosterMessageText(kind,patient,units=[]){

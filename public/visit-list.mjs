@@ -1,4 +1,4 @@
-import {patientName} from './patient-names.mjs?v=20261127-names1';
+import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {hasActiveIssue} from './patients-core.mjs?v=20261127-names1';
 export function visitList(roster,scope='all'){
   const units=new Map((roster.units||[]).map(u=>[u.id,u.name]));

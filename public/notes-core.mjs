@@ -1,7 +1,8 @@
+import {patientNameFields} from './patient-names.mjs?v=20261130-names2';
 import {organizePatient,profileUpdate,clinicalLabs} from './clinical-profile.mjs?v=20261129-workos1';
 // Clinical working records are separate from the roster and billing ledger.
 import {hospitalAt,latestHospitalReturn} from './hospital.mjs?v=20261024-hospital2';
-import {validDate, clone, dueState, isPostHospitalReview} from './core.mjs?v=20261119-export1';
+import {validDate, clone, dueState, isPostHospitalReview} from './core.mjs?v=20261130-names2';
 export const MODES = {combined:'No new concerns reported by nursing/patient.', nursing:'No new concerns reported by nursing.', patient:'No new concerns reported by patient.', custom:''};
 // Stable IDs keep daily selections readable when more phrases are added later.
 export const QUICK_STATEMENTS = {
@@ -27,7 +28,7 @@ export function validateRecord(value,datasetId,kind,date){
 }
 export function snapshotPatient(p,units=[],includeDob=false){
   if(!p?.key||!p.name||!/^\d{10}$/.test(p.phn||'')||p.key!=='phn:'+p.phn)throw new Error('A patient name and valid PHN are required. Correct the roster before creating a note.');
-  return {key:p.key,id:p.id||'',name:p.name,phn:p.phn,ava:p.ava||'',...(includeDob&&(p.dateOfBirth||p.dob)?{dateOfBirth:p.dateOfBirth||p.dob}:{}),unitId:p.unit||'',unit:units.find(u=>u.id===p.unit)?.name||p.unit||'',room:p.room||''};
+  return {key:p.key,id:p.id||'',name:p.name,...patientNameFields(p),phn:p.phn,ava:p.ava||'',...(includeDob&&(p.dateOfBirth||p.dob)?{dateOfBirth:p.dateOfBirth||p.dob}:{}),unitId:p.unit||'',unit:units.find(u=>u.id===p.unit)?.name||p.unit||'',room:p.room||''};
 }
 export function ensurePatientContexts(context,roster){
   const seen=new Set(),additions=[];

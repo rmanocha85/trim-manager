@@ -1,32 +1,32 @@
 import {enhanceSearch} from './workos-ui.mjs?v=20261129-fixes1';
-import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-copy1';
-import {avaActionsHTML,bindAvaActions,phoneAddIcon,phoneEditIcon} from './patient-field-controls.mjs?v=20261130-copy1';
-import {correctionUI} from './billing-corrections.mjs?v=20261119-export1';
-import {effectiveBillingEntries} from './core.mjs?v=20261119-export1';
-import {exportUI} from './billing-export-ui.mjs?v=20261127-names1';
+import {patientName} from './patient-names.mjs?v=20261130-names2';
+import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-names2';
+import {avaActionsHTML,bindAvaActions,phoneAddIcon,phoneEditIcon} from './patient-field-controls.mjs?v=20261130-names2';
+import {correctionUI} from './billing-corrections.mjs?v=20261130-names2';
+import {effectiveBillingEntries} from './core.mjs?v=20261130-names2';
+import {exportUI} from './billing-export-ui.mjs?v=20261130-names2';
 import {billingHistoryIcon,lastBillingIcon,nextBillingIcon} from './billing-icons.mjs?v=20261117-cards4';
-import {identityHTML,nameCopy,bindIdentity} from './patient-identity.mjs?v=20261130-copy1';
+import {identityHTML,nameCopy,bindIdentity} from './patient-identity.mjs?v=20261130-names2';
 import {formatDate,formatTimestamp,enhanceDateInputs} from './dates.mjs?v=20261119-export1';
-import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261119-export1';
-import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261119-export1';
-import {timeField,bindTimeFields} from './time-entry.mjs?v=20261107-workflow1';
-import {LocalAdapter,DriveAdapter,preferredDriveAccount} from './adapters.mjs?v=20261129-workos1';
+import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261130-names2';
+import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261130-names2';
+import {timeField,bindTimeFields} from './time-entry.mjs?v=20261130-names2';
+import {LocalAdapter,DriveAdapter,preferredDriveAccount} from './adapters.mjs?v=20261130-names2';
 import {hostedBilling,HostedBillingAccess} from './hosted-billing-access.mjs';
 import {avaChartUrl} from './patient-links.mjs';
-import {planNewPatients} from './core.mjs?v=20261119-export1';
+import {planNewPatients} from './core.mjs?v=20261130-names2';
 import {deleteRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
-import {backupUI} from './backup-ui.mjs?v=20261114-renew1';
-import {renderReport} from './reports.mjs?v=20261127-names1';
-import {sessionChanges,routineCandidates,addRoutineBatch,undoRoutineBatch,coveragePatient,extractDemographics,matchesPatientSearch,newestBillingFirst,patientHistoryGroups} from './workspace.mjs?v=20261129-fixes1';
-import {mergeSession} from './merge.mjs?v=20261119-export1';
+import {backupUI} from './backup-ui.mjs?v=20261130-names2';
+import {renderReport} from './reports.mjs?v=20261130-names2';
+import {sessionChanges,routineCandidates,addRoutineBatch,undoRoutineBatch,coveragePatient,extractDemographics,matchesPatientSearch,newestBillingFirst,patientHistoryGroups} from './workspace.mjs?v=20261130-names2';
+import {mergeSession} from './merge.mjs?v=20261130-names2';
 import {laptopRuntime} from './runtime.mjs';
 import {sameRosterContent} from './patients-core.mjs?v=20261127-names1';
 import {RosterRepository} from './roster-repository.mjs?v=20261127-names1';
 
 import {hospitalBlocks114,assertHospital114} from './hospital.mjs?v=20261024-hospital2';
 import {hospitalFlag} from './hospital-ui.mjs?v=20261024-hospital2';
-import {hospitalEditor} from './hospital-entry.mjs?v=20261127-names1';
+import {hospitalEditor} from './hospital-entry.mjs?v=20261130-names2';
 
 export function billingUI({notes,patients,onStatus=()=>{},onNavigate=()=>{},onConnected=()=>{},onPatientConflict=()=>{},saveSession}){
 const $=id=>document.getElementById(id);
@@ -302,12 +302,12 @@ function renderReviewBadge(){
 }
 function renderReview(){
   const issues=pendingReviewIssues();
-  $('review-issues').innerHTML='<div class="card"><h2>'+issues.length+' item'+(issues.length===1?'':'s')+' need attention</h2>'+(issues.length?issues.map(x=>'<div class="history-row"><span>'+esc(x.text)+nameCopy(person(ledger.entries.find(e=>e.id===x.id)?.patientKey)?.name||'Patient')+'</span><button data-review-entry="'+esc(x.id)+'">Review</button></div>').join(''):'<p>No missing billing information found in the current batch.</p>')+'</div>';
+  $('review-issues').innerHTML='<div class="card"><h2>'+issues.length+' item'+(issues.length===1?'':'s')+' need attention</h2>'+(issues.length?issues.map(x=>'<div class="history-row"><span>'+esc(x.text)+nameCopy(person(ledger.entries.find(e=>e.id===x.id)?.patientKey)||'Patient')+'</span><button data-review-entry="'+esc(x.id)+'">Review</button></div>').join(''):'<p>No missing billing information found in the current batch.</p>')+'</div>';
   $('review-issues').querySelectorAll('[data-review-entry]').forEach(b=>b.onclick=()=>openEntry(b.dataset.reviewEntry));
 }
 function sourceLabel(sources){return (sources||[]).map(s=>`${esc(s.file||'Source scan')} · page ${esc(s.page)}`).join('; ');}
 function historyPatientLink(key,fallback='Patient'){
-  return '<button class="text-button history-patient-link" data-history-patient="'+esc(key)+'">'+esc(patientName(person(key)||ledger.patients[key]||fallback))+'</button>'+nameCopy(person(key)?.name||ledger.patients[key]?.name||fallback);
+  return '<button class="text-button history-patient-link" data-history-patient="'+esc(key)+'">'+esc(patientName(person(key)||ledger.patients[key]||fallback))+'</button>'+nameCopy(person(key)||ledger.patients[key]||fallback);
 }
 function historyCodeHTML(i,e,imported=false){
   // Show stored per-charge values. A legacy usual-code fallback is labelled,
@@ -362,9 +362,9 @@ function renderHistory(){
   const groups=patientHistoryGroups(ledger,people()),group=groups.find(g=>g.keys.has(historyPatient));
   if(group)historyPatient=group.patient.key;
   const pts=groups.map(g=>g.patient).filter(p=>matchesPatientSearch(p,$('history-search').value)).sort((a,b)=>a.name.localeCompare(b.name));
-  $('history-patient-results').innerHTML=pts.map(p=>'<div class="history-patient-choice"><button data-history-patient="'+esc(p.key)+'" aria-pressed="'+(historyPatient===p.key)+'"><strong>'+esc(patientName(p))+'</strong><small>PHN '+esc(p.phn||'not recorded')+'</small></button>'+nameCopy(p.name)+'</div>').join('')||'<p>No matching patients.</p>';
+  $('history-patient-results').innerHTML=pts.map(p=>'<div class="history-patient-choice"><button data-history-patient="'+esc(p.key)+'" aria-pressed="'+(historyPatient===p.key)+'"><strong>'+esc(patientName(p))+'</strong><small>PHN '+esc(p.phn||'not recorded')+'</small></button>'+nameCopy(p)+'</div>').join('')||'<p>No matching patients.</p>';
   const p=group?.patient,last=group?[...group.keys].map(key=>lastBilling(ledger,key)).filter(Boolean).sort().at(-1):null;
-  $('history-patient-summary').innerHTML=patientMode&&p?'<h2>'+esc(patientName(p))+nameCopy(p.name)+'</h2><p>Last recorded billing: <strong>'+esc(last?formatDate(last):'Unknown')+'</strong></p>'+
+  $('history-patient-summary').innerHTML=patientMode&&p?'<h2>'+esc(patientName(p))+nameCopy(p)+'</h2><p>Last recorded billing: <strong>'+esc(last?formatDate(last):'Unknown')+'</strong></p>'+
     (ledger.baselines[p.key]?'<p class="hint">Starting date: '+esc(formatDate(ledger.baselines[p.key].date))+' (no charge details recorded for this starting date).</p>':'')+
     (group.keys.size>1?'<p class="hint">Includes earlier billing recorded before the PHN was added. Original records are preserved.</p>':''):'';
   const matches=e=>(!patientMode||Boolean(group?.keys.has(e.patientKey)))&&(!historyDate||e.date===historyDate);
@@ -387,7 +387,7 @@ function renderHistory(){
   $('history-content').querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>openEntry(b.dataset.history));
   updateWriteLock();
 }
-function baselineCopy(){let box=$('baseline-name-copy');if(!box){box=document.createElement('span');box.id='baseline-name-copy';$('baseline-patient').after(box);}const p=person($('baseline-patient').value);box.innerHTML=p?nameCopy(p.name):'';}
+function baselineCopy(){let box=$('baseline-name-copy');if(!box){box=document.createElement('span');box.id='baseline-name-copy';$('baseline-patient').after(box);}const p=person($('baseline-patient').value);box.innerHTML=p?nameCopy(p):'';}
 function renderSettings(){
   const previousPatient=$('baseline-patient').value,all=people(),missing=all.filter(p=>{const s=dueState(ledger,p,today());return p.panel&&s.kind==='unknown'&&!s.firstRoutine;}),choices=($('baseline-show-all').checked?all:missing).sort((a,b)=>a.name.localeCompare(b.name));
   $('baseline-needed-count').textContent=missing.length?'· '+missing.length+' need history':'· Setup complete';
@@ -396,7 +396,7 @@ function renderSettings(){
   $('parallel').checked=ledger.settings.parallel;$('baseline-patient').innerHTML=choices.map(p=>`<option value="${esc(p.key)}">${esc(patientName(p))}</option>`).join('')||'<option value="">No missing starting dates</option>';
   if(previousPatient&&choices.some(p=>p.key===previousPatient))$('baseline-patient').value=previousPatient;
   baselineCopy();$('baseline-date').value=ledger.baselines[$('baseline-patient').value]?.date||'';enhanceDateInputs(document);
-  $('baseline-list').innerHTML=Object.entries(ledger.baselines).map(([k,b])=>`<div class="history-row">${esc(patientName(person(k)||'Retained patient'))}${nameCopy(person(k)?.name||'Retained patient')} <span>${esc(formatDate(b.date))}</span></div>`).join('');
+  $('baseline-list').innerHTML=Object.entries(ledger.baselines).map(([k,b])=>`<div class="history-row">${esc(patientName(person(k)||'Retained patient'))}${nameCopy(person(k)||'Retained patient')} <span>${esc(formatDate(b.date))}</span></div>`).join('');
   const year=$('totals-year').value;const counts={};for(const e of effectiveBillingEntries(ledger).filter(e=>e.date.startsWith(year)))for(const i of e.items.filter(i=>i.code!=='14077'))counts[i.code]=(counts[i.code]||0)+Number(i.units);
   $('annual-counts').innerHTML=Object.entries(counts).map(([c,n])=>`<div class="history-row"><span>${c}</span><span>${n} units · ${year}</span></div>`).join('')||'<p class="hint">No recorded usage this year.</p>';
   if(ledger.historicalBillings?.some(h=>h.codes.some(code=>codeInfo(code)?.annual&&code!=='13121')))$('annual-counts').insertAdjacentHTML('beforeend','<p class="issue-box">Imported billed records also exist. Their units are unverified and are not included in these totals. Relevant annual-limit codes are flagged for reconciliation before handoff.</p>');
@@ -448,8 +448,8 @@ function renderRoutineBatch(){
     return '<label class="batch-unit"><input type="checkbox" data-routine-unit="'+esc(u.id)+'" '+(routineUnits.has(u.id)?'checked':'')+'><span><strong>'+esc(u.name)+(u.floor?' · Floor '+esc(u.floor):'')+'</strong><small>'+group.filter(c=>c.status==='due').length+' due · '+group.filter(c=>c.status==='review').length+' need review · '+group.filter(c=>c.status==='billed').length+' already billed</small></span></label>';
   }).join('');
   const inUnits=candidates.filter(c=>routineUnits.has(c.patient.unit)),due=inUnits.filter(c=>c.status==='due'),review=inUnits.filter(c=>c.status==='review');
-  $('routine-review').innerHTML='<p><strong>'+esc(formatDate(date()))+'</strong> · '+due.length+' due across selected units</p>'+(!routineUnits.size?'<p class="empty">Choose units to review their patients.</p>':due.length?'<div class="batch-patient-list">'+due.map(c=>'<label class="batch-patient"><input type="checkbox" data-routine-patient="'+esc(c.patient.key)+'" '+(!routineExcluded.has(c.patient.key)?'checked':'')+'><span><strong>'+esc(patientName(c.patient))+nameCopy(c.patient.name)+'</strong><small>'+esc(units.find(u=>u.id===c.patient.unit)?.name||c.patient.unit)+' · Room '+esc(c.patient.room||'—')+' · Last billing '+esc(formatDate(c.last))+'</small><small>Usual ICD-9: '+esc(c.usualCodes)+'</small></span></label>').join('')+'</div>':'<p class="empty">No patients are due in these units for this date.</p>')+
-    (review.length?'<section class="batch-needs-review"><h3>Needs review · '+review.length+'</h3><p class="hint">Not included in this batch.</p>'+review.map(c=>'<p><strong>'+esc(patientName(c.patient))+nameCopy(c.patient.name)+'</strong> — '+esc(c.reason)+'</p>').join('')+'</section>':'')+
+  $('routine-review').innerHTML='<p><strong>'+esc(formatDate(date()))+'</strong> · '+due.length+' due across selected units</p>'+(!routineUnits.size?'<p class="empty">Choose units to review their patients.</p>':due.length?'<div class="batch-patient-list">'+due.map(c=>'<label class="batch-patient"><input type="checkbox" data-routine-patient="'+esc(c.patient.key)+'" '+(!routineExcluded.has(c.patient.key)?'checked':'')+'><span><strong>'+esc(patientName(c.patient))+nameCopy(c.patient)+'</strong><small>'+esc(units.find(u=>u.id===c.patient.unit)?.name||c.patient.unit)+' · Room '+esc(c.patient.room||'—')+' · Last billing '+esc(formatDate(c.last))+'</small><small>Usual ICD-9: '+esc(c.usualCodes)+'</small></span></label>').join('')+'</div>':'<p class="empty">No patients are due in these units for this date.</p>')+
+    (review.length?'<section class="batch-needs-review"><h3>Needs review · '+review.length+'</h3><p class="hint">Not included in this batch.</p>'+review.map(c=>'<p><strong>'+esc(patientName(c.patient))+nameCopy(c.patient)+'</strong> — '+esc(c.reason)+'</p>').join('')+'</section>':'')+
     (routineUnits.size?'<p class="hint">Excluded: '+inUnits.filter(c=>c.status==='billed').length+' already billed for this date · '+inUnits.filter(c=>c.status==='later').length+' not yet due · '+inUnits.filter(c=>c.status==='hospital').length+' in hospital (excluded from routine rounds).</p>':'');
   $('routine-units').querySelectorAll('[data-routine-unit]').forEach(el=>el.onchange=()=>{if(el.checked)routineUnits.add(el.dataset.routineUnit);else routineUnits.delete(el.dataset.routineUnit);renderRoutineBatch();});
   $('routine-review').querySelectorAll('[data-routine-patient]').forEach(el=>el.onchange=()=>{if(el.checked)routineExcluded.delete(el.dataset.routinePatient);else routineExcluded.add(el.dataset.routinePatient);updateRoutineAction();});
@@ -636,7 +636,7 @@ function renderChanges(){
   const changes=localChanges();
   $('changes-summary').textContent=dirty?'Billing changes are in this tab until you choose Save to Drive.':'No billing changes waiting for Drive.';
   const removals=(ledger?.cancellations||[]).filter(c=>!c.undoneAt&&!savedBase?.cancellations?.some(b=>b.id===c.id));
-$('changes-list').innerHTML=changes.map(r=>'<article class="change-row"><div><strong>'+esc(patientName(r.name))+nameCopy(r.name)+'</strong><span>'+esc(formatDate(r.date))+'</span></div><b>'+esc(!r.after&&r.before?'Will be removed from Drive':r.kind)+'</b>'+(r.before?'<h4>Before</h4>'+billingRows(r.before):'')+(r.after?'<h4>After</h4>'+billingRows(r.after):'')+(r.detail?'<p>'+esc(r.detail)+'</p>':'')+'</article>').join('')+removals.map(c=>'<article class="change-row removal-record"><strong>'+esc(patientName(ledger.patients[c.before.patientKey]||'Patient'))+nameCopy(ledger.patients[c.before.patientKey]?.name||'Patient')+'</strong><p>'+esc(formatDate(c.before.date))+' · Removed '+c.before.items.filter(i=>!c.after?.items.some(a=>a.code===i.code)).map(i=>esc(i.code.replace(/^0+/,''))).join(', ')+'</p><button data-undo-cancel="'+esc(c.id)+'" '+(writeUnavailable()||saving?'disabled':'')+'>Undo removal</button></article>').join('')||(dirty?'<p>A recovered session is waiting to save. No patient changes compared with the saved snapshot.</p>':'');
+$('changes-list').innerHTML=changes.map(r=>'<article class="change-row"><div><strong>'+esc(patientName(r.name))+nameCopy(r.name)+'</strong><span>'+esc(formatDate(r.date))+'</span></div><b>'+esc(!r.after&&r.before?'Will be removed from Drive':r.kind)+'</b>'+(r.before?'<h4>Before</h4>'+billingRows(r.before):'')+(r.after?'<h4>After</h4>'+billingRows(r.after):'')+(r.detail?'<p>'+esc(r.detail)+'</p>':'')+'</article>').join('')+removals.map(c=>'<article class="change-row removal-record"><strong>'+esc(patientName(ledger.patients[c.before.patientKey]||'Patient'))+nameCopy(ledger.patients[c.before.patientKey]||'Patient')+'</strong><p>'+esc(formatDate(c.before.date))+' · Removed '+c.before.items.filter(i=>!c.after?.items.some(a=>a.code===i.code)).map(i=>esc(i.code.replace(/^0+/,''))).join(', ')+'</p><button data-undo-cancel="'+esc(c.id)+'" '+(writeUnavailable()||saving?'disabled':'')+'>Undo removal</button></article>').join('')||(dirty?'<p>A recovered session is waiting to save. No patient changes compared with the saved snapshot.</p>':'');
   $('changes-list').querySelectorAll('[data-undo-cancel]').forEach(b=>b.onclick=safe(()=>undoCancellation(b.dataset.undoCancel)));
   $('changes-conflict').hidden=!blocked;$('changes-conflict').textContent='Drive has newer billing. Save my changes to Drive combines your local work with it. Or discard local changes to use Drive only.';
   $('changes-save').textContent=blocked?'Save my changes to Drive':'Save session to Drive';
