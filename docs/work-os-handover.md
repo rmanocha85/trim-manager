@@ -4,7 +4,7 @@ Updated Monday, November 30, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**Implemented and tested locally; not deployed:** [draft PR #7](https://github.com/rmanocha85/trim-manager/pull/7), implementation commit `cc8cd2c`, branch `codex/roster-startup-focus`, based on `dbdbd79`, assets `20261130-roster-edit1`. Ready for publication when requested.
+**Implemented, tested and deployed:** [PR #7](https://github.com/rmanocha85/trim-manager/pull/7) merged as `955f09f` after Rahul authorized publication. Assets `20261130-roster-edit1`; permanent checkout returned to `main`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46533334352). All 11 changed public assets match committed bytes. Live hosted checks passed for Roster startup/search focus, menu colours/Edit placement, patient form, phone panel and Ava cancellation using synthetic intercepted data with zero data writes.
 
 - Opening Work OS defaults to Roster and focuses Search patients after loading. Explicit links to other apps and recovered patient forms/dialogs retain their own destination/focus. Billing-oriented browser checks now select Billing explicitly.
 - TRIM My/Other Patients have coloured menu actions and Edit patient in the bottom-right cell. The editor has aligned demographic fields, visible psychiatric/palliative checkboxes, separate Ava/Family contacts cards and a final Save/Cancel row.
@@ -15,7 +15,7 @@ Updated Monday, November 30, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current verified production release
 
-- Deployed application: `a2f9c51`, release `20261130-names3` (base names modules `20261130-names2`). [PR #5](https://github.com/rmanocha85/trim-manager/pull/5) and [Notes header follow-up #6](https://github.com/rmanocha85/trim-manager/pull/6) are merged. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46450787252); all 39 changed public assets matched Git bytes. Production: https://rmanocha85.github.io/trim-manager/public/ .
+- Deployed application: `955f09f`, release `20261130-roster-edit1`, [PR #7](https://github.com/rmanocha85/trim-manager/pull/7). Production: https://rmanocha85.github.io/trim-manager/public/ . Previous names release `a2f9c51` (`20261130-names3`, PRs #5 and #6) is included.
 - Shared names display/copy Last, First (Preferred), omit middle names only where boundaries are known, and keep full source identities and all recorded names searchable. Shared copy, compact phone controls, guarded Ava editing and prior menu fixes are included. Prior release evidence: [PR #4](https://github.com/rmanocha85/trim-manager/pull/4) (`24b4069`, copy1), [PR #3](https://github.com/rmanocha85/trim-manager/pull/3) (`e8404d6`), [PR #2](https://github.com/rmanocha85/trim-manager/pull/2) (`ed5b996`, patient-edit1).
 - Notes retains unit rounds, focus problems, background-job safeguards, approval/handoff, protected pending reset, PDF forms, session renewal and deferred import results. Development does not authorize clinical writes beyond a specifically requested, verified correction.
 
