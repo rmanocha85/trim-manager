@@ -63,6 +63,9 @@ try{
   await page.evaluate(()=>{navigator.clipboard.writeText=window.savedClipboardWrite;delete window.savedClipboardWrite;});
 
   await first.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();
+  await first.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();assert.equal(await host.locator('.clinic-phone-menu').isVisible(),false,'Second click closes OAT menu');
+  await second.getByRole('button',{name:'Actions for Sample, Robin',exact:true}).click();await host.getByRole('button',{name:'Add phone…',exact:true}).waitFor();
+  await first.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();await host.getByRole('button',{name:'Edit phone…',exact:true}).waitFor();
   await host.getByRole('button',{name:'Edit phone…',exact:true}).click();
   await host.getByRole('textbox',{name:'Phone number'}).fill('604-555-0199');
   await host.getByRole('button',{name:'Save phone',exact:true}).click();

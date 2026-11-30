@@ -1,5 +1,5 @@
 import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261129-phone2';
-import {positionMenu,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-fixes1';
+import {prepareMenuToggle,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-menu-align1';
 import {patientName} from './patient-names.mjs?v=20261127-names1';
 import {patientFieldEditor} from './patient-field-controls.mjs?v=20261129-phone2';
 import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261129-phone2';
@@ -189,6 +189,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
   }
   function openPatientMenu(patient,button,{status=true}={}){
     if(busy||!ready)return;
+    if(phoneMenu.matches(':popover-open')&&phoneMenu._workosOpener===button){prepareMenuToggle(phoneMenu,button);return;}
     (status?host:dialogHost).append(phoneMenu);
     phoneMenu.replaceChildren();
     if(onContact){
@@ -206,8 +207,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
         item('Use imported status: '+patient.statusReview.panelStatus,()=>void changeStatus(patient,patient.statusReview.panelStatus,{review:'panel'}));
       }
     }
-    phoneMenu.showPopover();positionMenu(phoneMenu,button);
-    phoneMenu.querySelector('button').focus();
+    prepareMenuToggle(phoneMenu,button,{focusFirst:true});
   }
   function compactContact(contact,fallback) {
     const wrapper=document.createElement('div');

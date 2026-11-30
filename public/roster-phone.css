@@ -40,7 +40,7 @@
 .roster-toolbar .toolbar-icon svg{width:22px;height:22px;pointer-events:none}
 .roster-toolbar .toolbar-icon:hover,.roster-toolbar .toolbar-icon:focus-visible{background:#eaf1e8;border-color:#839e86}
 .roster-toolbar #roster-count{order:-1;margin-right:6px}
-.roster-name .identity-copy{order:-1;flex:none}
+.roster-name .identity-copy{order:0;flex:none}
 .roster-table .col-issue{width:88px}
 .roster-issue-actions .active-issue-badge{color:#b72c29}
 .roster-issue-actions .active-issue-badge svg{width:17px;height:17px}
@@ -153,8 +153,7 @@
 .patient-actions-menu:has(.workos-contacts-open){width:210px;min-width:0;max-height:calc(100dvh - 16px);overflow:auto}
 .patient-actions-menu:has(.workos-contacts-open):popover-open{display:grid;grid-template-columns:repeat(4,44px);gap:5px}
 .patient-actions-menu:has(.workos-contacts-open)>.menu-symbol{height:44px;min-height:44px;margin:0}
-.patient-actions-menu:has(.workos-contacts-open)>hr{grid-column:1/-1;width:100%;margin:2px 0}
-.patient-actions-menu:has(.workos-contacts-open)>.btn-danger{grid-column:4}
+
 .family-contact-choices{width:min(500px,calc(100vw - 24px));padding:0}
 .workos-contact-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--workos-border)}
 .workos-contact-heading h2{font-size:18px;margin:0}
@@ -186,3 +185,14 @@
 :is(.workos-field-dialog,.workos-actions-menu,.facility-menu,.clinic-phone-menu) button{min-height:44px}
 
 dialog.workos-field-dialog label.workos-primary-choice{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:left}dialog.workos-field-dialog label.workos-primary-choice input{flex:0 0 auto;width:18px;margin:0}
+
+/* Keep field copies on the right without shifting text when they appear.
+   Touch controls stay visible; keyboard focus always reveals a copy action. */
+@media(hover:hover) and (pointer:fine){
+  :is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]){opacity:0}
+  :is(:hover,:focus-within)>:is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]),
+  :is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]):focus-visible{opacity:1}
+}
+@media(any-pointer:coarse){
+  :is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]){opacity:1}
+}
