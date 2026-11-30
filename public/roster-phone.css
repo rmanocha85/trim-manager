@@ -186,13 +186,21 @@
 
 dialog.workos-field-dialog label.workos-primary-choice{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:left}dialog.workos-field-dialog label.workos-primary-choice input{flex:0 0 auto;width:18px;margin:0}
 
-/* Keep field copies on the right without shifting text when they appear.
-   Touch controls stay visible; keyboard focus always reveals a copy action. */
+.workos-copy-field{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;max-width:100%}
+button.workos-copy{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;min-width:28px;height:28px;min-height:28px;margin:0;padding:4px;border:0;border-radius:5px;background:transparent;color:#365c43;cursor:pointer}
+button.workos-copy svg{display:block;width:15px;height:15px;pointer-events:none}
+button.workos-copy:hover{background:#e4eee4}
+button.workos-copy:focus-visible{outline:2px solid #386848;outline-offset:2px}
+.workos-copy-feedback:popover-open{position:fixed;inset:auto auto 56px 16px;margin:0;padding:8px 12px;border:0;border-radius:6px;background:#2d573d;color:white;font:13px/1.5 system-ui,sans-serif;max-width:calc(100vw - 32px);pointer-events:none}
+.workos-copy-fallback{width:min(440px,calc(100vw - 32px));padding:20px;border:1px solid #d3dfd2;border-radius:10px;background:#fffefa;color:#242b25}
+.workos-copy-fallback .dialog-body{padding:0}
+.workos-copy-fallback textarea{display:block;width:100%;box-sizing:border-box;min-height:80px;margin:12px 0;padding:8px;font:inherit}
+.workos-copy-fallback button{min-height:44px}
+/* Reserve space; reveal only the relevant field and always on keyboard focus. */
 @media(hover:hover) and (pointer:fine){
-  :is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]){opacity:0}
-  :is(:hover,:focus-within)>:is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]),
-  :is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]):focus-visible{opacity:1}
+  .workos-copy{opacity:0}
+  :is(:hover,:focus-within)>.workos-copy,.workos-copy:focus-visible{opacity:1}
 }
 @media(any-pointer:coarse){
-  :is(.identity-copy,.phn-copy,.clinic-phn-copy,[data-copy-value]){opacity:1}
+  button.workos-copy{opacity:1;width:44px;min-width:44px;height:44px;min-height:44px}
 }

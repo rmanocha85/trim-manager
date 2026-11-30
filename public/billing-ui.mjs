@@ -1,12 +1,12 @@
 import {enhanceSearch} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261129-phone2';
-import {avaActionsHTML,bindAvaActions,phoneAddIcon,phoneEditIcon} from './patient-field-controls.mjs?v=20261129-phone2';
+import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-copy1';
+import {avaActionsHTML,bindAvaActions,phoneAddIcon,phoneEditIcon} from './patient-field-controls.mjs?v=20261130-copy1';
 import {correctionUI} from './billing-corrections.mjs?v=20261119-export1';
 import {effectiveBillingEntries} from './core.mjs?v=20261119-export1';
 import {exportUI} from './billing-export-ui.mjs?v=20261127-names1';
 import {billingHistoryIcon,lastBillingIcon,nextBillingIcon} from './billing-icons.mjs?v=20261117-cards4';
-import {identityHTML,nameCopy,bindIdentity} from './patient-identity.mjs?v=20261127-names1';
+import {identityHTML,nameCopy,bindIdentity} from './patient-identity.mjs?v=20261130-copy1';
 import {formatDate,formatTimestamp,enhanceDateInputs} from './dates.mjs?v=20261119-export1';
 import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261119-export1';
 import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261119-export1';
@@ -231,17 +231,6 @@ function renderRoster(){
     }).join('')}</section>`;
   }).join('')||'<div class="empty">No patients match these filters.</div>';
   $('roster').querySelectorAll('[data-patient]').forEach(b=>{b.onclick=event=>{if(event.target.closest('a,button,[data-tooltip]')||saving||checking)return;selected=b.dataset.patient;editingId=null;renderRoster();renderEditor();};b.onkeydown=event=>{if(event.target===b&&['Enter',' '].includes(event.key)){event.preventDefault();b.click();}};});$('roster').querySelectorAll('[data-card-history]').forEach(b=>b.onclick=()=>{if(!saving&&!checking)showPatientHistory(b.dataset.cardHistory,true);});bindIdentity(document);updateWriteLock();
-}
-function billingPhnCopy(p){
-  const phn=String(p.phn||'').replace(/\D/g,'');
-  return /^\d{10}$/.test(phn)?`<button type="button" class="text-button billing-phn-copy" data-copy-phn="${phn}" aria-label="Copy PHN for ${esc(patientName(p))}" title="Copy PHN">Copy PHN</button>`:'';
-}
-function bindBillingPhnCopy(){
-  $('roster').querySelectorAll('[data-copy-phn]').forEach(button=>button.onclick=safe(async()=>{
-    await navigator.clipboard.writeText(button.dataset.copyPhn);
-    button.textContent='Copied';
-    setTimeout(()=>{button.textContent='Copy PHN';},1600);
-  }));
 }
 function chartLink(p,className=''){
   const url=avaChartUrl(p);

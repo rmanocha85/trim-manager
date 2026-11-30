@@ -1,6 +1,6 @@
 import {patientName} from './patient-names.mjs?v=20261127-names1';
 import {escapeHTML as esc} from './core.mjs';
-import {handset,phoneControls} from './roster-phone.mjs?v=20261129-phone2';
+import {handset,phoneControls} from './roster-phone.mjs?v=20261130-copy1';
 import {contactGroup} from './clinic-contacts.mjs?v=20261129-fixes1';
 import {positionMenu} from './workos-ui.mjs?v=20261129-fixes1';
 import {phoneLink} from './clinic-contacts.mjs?v=20261129-fixes1';
@@ -24,7 +24,7 @@ export function bindAvaActions(root,onEdit){
 export function editablePhoneHTML(contact,label,{disabled=false,action='Edit phone number'}={}){
   const wrapper=phoneControls(contact,label);
   const edit=`<button type="button" class="roster-icon workos-phone-edit" title="${esc(action)}" aria-label="${esc(action+' for '+label)}" ${disabled?'disabled':''}>${contact.phone?phoneEditIcon:phoneAddIcon}</button>`;
-  return wrapper.replace(/<a\b[^>]*>[\s\S]*?<\/a>/,'').replace(/<span tabindex="0"[^>]*>—<\/span>/,'').replace(/(<span class="roster-phone"[^>]*>)/,'$1'+edit);
+  return wrapper.replace(/<a\b[^>]*>[\s\S]*?<\/a>/,'').replace(/<span tabindex="0"[^>]*>—<\/span>/,'').replace(/(<span class="roster-phone\b[^>]*>)/,'$1'+edit);
 }
 export function editablePhoneControls(patient,{onEdit,disabled=false}={}){
   const wrapper=document.createElement('span');wrapper.innerHTML=editablePhoneHTML(patient,patientName(patient),{disabled:disabled||!onEdit,action:(patient.phone?'Edit':'Add')+' phone number'});

@@ -26,7 +26,7 @@ try{
   if(section==='notes')await page.locator('#notes-all').check();
   if(section.startsWith('oat-'))await page.locator(host).getByRole('button',{name:'Active patients',exact:true}).click();
   const scope=page.locator(host),name=scope.locator('a[href="https://www.avaemr.ca/patients/123456"]:visible').first();await name.waitFor();assert.equal(await name.innerText(),expected);
-  const copy=scope.getByRole('button',{name:'Copy name: '+expected,exact:true}).first();if(await copy.count()){await copy.click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expected);}
+  const copy=scope.getByRole('button',{name:'Copy name: '+expected,exact:true}).first();await copy.click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expected);
   if(section==='patients')await scope.getByRole('link',{name:'Open Ava chart for Other, Casey',exact:true}).waitFor();
   await page.setViewportSize({width:390,height:844});await name.waitFor();await page.setViewportSize({width:1440,height:1000});
  }

@@ -55,7 +55,7 @@ try{
  // Inspect links only: no protocol navigation and no external call is permitted in this test.
  await m.getByRole('button',{name:'Copy PHN for Zulu Synthetic',exact:true}).click();
  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'0000000002');
- assert.equal(await m.locator('.clinic-feedback').innerText(),'PHN copied.');
+ assert.equal(await m.locator('.workos-copy-feedback').innerText(),'PHN copied.');
  await m.getByRole('searchbox').fill('hospice');assert.equal(await m.locator('tbody tr').count(),1);assert.equal(await m.locator('tbody td').first().innerText(),'2');
  await m.getByRole('searchbox').fill('');await m.getByRole('button',{name:'History',exact:true}).click();assert.equal(await m.locator('tbody a[target="_blank"]').count(),0);assert.match(await m.innerText(),/Ava number needed/);
  assert.equal(await m.locator('.clinic-patient-phone a').getAttribute('href'),'tel:6045550104');assert.match(await m.locator('.clinic-contacts a').getAttribute('aria-label'),/Preferred contact · Daughter/);assert.equal(await m.locator('.clinic-contacts a').getAttribute('href'),'tel:6045550105');
