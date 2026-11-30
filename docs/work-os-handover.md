@@ -1,6 +1,6 @@
 # Work OS — development handover
 
-Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Monday, November 30, 2026. Use `$work-os`, AGENTS.md, [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Project and source
 
@@ -10,15 +10,16 @@ Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workf
 - **Protect** the old `C:/Users/rmano/Documents/Codex/trim-app`. Its 232 source-file fingerprints remain unchanged. A durable snapshot, manifest and Git bundle are in sibling `work-os-preserved-notes-20261129`. Notes work was reconciled, not copied wholesale over the current app.
 - Keep **TRIM Notes Dev** open. OAT FH APP and MAID App remain archived references. New development chats belong in Work OS.
 
-## Current local UI batch
+## Current deployed UI batch
 
-- Implemented locally on `codex/align-remove-patient`: TRIM removal fills the fourth slot on row two; field copies sit to the right and appear on hover/focus (visible on touch); three-dot menus close on a second click using native toggles, including MAID/OAT's shared menu.
-- Synthetic checks cover My/Other Patients menus at 1440/820/390px, mouse/keyboard toggles, hover/focus/touch copies, removal/cancellation, phone saves/failures/conflicts, Notes draft preservation, MAID/facility controls and OAT. No production records used. Release remains the deployed version below; this batch is **not deployed**.
+- November 30: released `codex/align-remove-patient` through [PR #3](https://github.com/rmanocha85/trim-manager/pull/3). TRIM removal fills the fourth slot on row two; field copies sit to the right and appear on hover/focus (visible on touch); three-dot menus close on a second click using native toggles, including MAID/OAT's shared menu. Permanent checkout is clean on `main`.
+- **Deployed application: `e8404d6`, release `20261129-menu-align1`.** [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46443040730); all seven changed public assets match Git bytes. Hosted menu/copy/contact and OAT scenarios passed with isolated synthetic local records. Production: https://rmanocha85.github.io/trim-manager/public/ .
+- Release checks passed: 376 unit tests, syntax for 245 modules, patient-removal, workos-fixes, oat-actions and menu/copy browser checks. Covered My/Other Patients at 1440/820/390px, mouse/keyboard toggles, hover/focus/touch copies, removal/cancellation, phone saves/failures/conflicts, Notes draft preservation and MAID/facility controls. Inspected synthetic screenshots; no production records used or separate Notes files changed.
 
-## Verified release
+## Included prior releases
 
 - November 29: combined TRIM My/Other Patients menu into one **Edit patient** action with an **Ava EMR number** section. The shared guarded editor saves only Ava and preserves unfinished general fields, including cancellation, failed writes and concurrent conflicts. Other apps without duplicate general-edit actions retain direct Ava menu access.
-- **Deployed application: `ed5b996`, release `20261129-patient-edit1`.** [PR #2](https://github.com/rmanocha85/trim-manager/pull/2) merged; [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46301431701). All four changed public assets match Git bytes; the hosted shared-patient-controls scenario passed using synthetic local records. Production: https://rmanocha85.github.io/trim-manager/public/ .
+- Previous application release: `ed5b996`, `20261129-patient-edit1`, via [PR #2](https://github.com/rmanocha85/trim-manager/pull/2). Hosted assets and the synthetic shared-patient-controls scenario were verified at release; this behavior remains included.
 - Validation: 376 unit tests; syntax for 245 modules; six focused browser scenarios (shared-patient-controls, other-location, nurse-messages, workos-fixes, roster-billing, patient-layout); inspected desktop/mobile screenshots. Covered empty/invalid/duplicate Ava, cancel, failed save/retry, concurrent contacts/Ava, retained form drafts, identity guard and focus. Billing/Notes drafts remain intact. Separate Notes checkout untouched.
 
 - Approved compact phone revision: green row dial + copy icons, written hover/focus labels, compact dots menu with one phone entry, and a separate all-number panel for dial/copy/edit/add/primary. Verified saves and cancellation return to the panel for repeated additions. Shared TRIM/Billing/Notes and MAID/facility controls retain distinct owners and guarded saves; OAT's patient-phone workflow remains unchanged.
@@ -26,4 +27,4 @@ Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workf
 - Notes includes unit rounds, focus problems, background jobs with stale-result protection, approval/handoff, safe pending reset, PDF form rendering, local-session renewal and deferred import results. New shared controls, normalized search and mobile/tablet layouts remain integrated.
 - The permanent checkout has frozen-lockfile dependencies installed. The website protocol handler and TRIM/Stop TRIM desktop shortcuts now point there. Local service was not running during installation and remains on demand; no clinical worker or live record write was invoked for release verification. Launcher rollback files are with the protected source backup.
 
-The compact phone and combined patient-editor batches are deployed and integrated into `main`. The current local UI batch above awaits release; the separate clinical demographic review also remains pending. Development does not authorize patient-record changes. Use the permanent checkout with one owner per batch and read the shared plans for durable interaction decisions.
+The compact phone, combined patient-editor and menu/copy UI batches are deployed and integrated into `main`. Only the separate clinical demographic review remains pending. Development does not authorize patient-record changes. Use the permanent checkout with one owner per batch and read the shared plans for durable interaction decisions.
