@@ -10,6 +10,11 @@ Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workf
 - **Protect** the old `C:/Users/rmano/Documents/Codex/trim-app`. Its 232 source-file fingerprints remain unchanged. A durable snapshot, manifest and Git bundle are in sibling `work-os-preserved-notes-20261129`. Notes work was reconciled, not copied wholesale over the current app.
 - Keep **TRIM Notes Dev** open. OAT FH APP and MAID App remain archived references. New development chats belong in Work OS.
 
+## Current local UI batch
+
+- Implemented locally on `codex/align-remove-patient`: TRIM removal fills the fourth slot on row two; field copies sit to the right and appear on hover/focus (visible on touch); three-dot menus close on a second click using native toggles, including MAID/OAT's shared menu.
+- Synthetic checks cover My/Other Patients menus at 1440/820/390px, mouse/keyboard toggles, hover/focus/touch copies, removal/cancellation, phone saves/failures/conflicts, Notes draft preservation, MAID/facility controls and OAT. No production records used. Release remains the deployed version below; this batch is **not deployed**.
+
 ## Verified release
 
 - November 29: combined TRIM My/Other Patients menu into one **Edit patient** action with an **Ava EMR number** section. The shared guarded editor saves only Ava and preserves unfinished general fields, including cancellation, failed writes and concurrent conflicts. Other apps without duplicate general-edit actions retain direct Ava menu access.
@@ -21,4 +26,4 @@ Updated Sunday, November 29, 2026. Use `$work-os`, AGENTS.md, [development workf
 - Notes includes unit rounds, focus problems, background jobs with stale-result protection, approval/handoff, safe pending reset, PDF form rendering, local-session renewal and deferred import results. New shared controls, normalized search and mobile/tablet layouts remain integrated.
 - The permanent checkout has frozen-lockfile dependencies installed. The website protocol handler and TRIM/Stop TRIM desktop shortcuts now point there. Local service was not running during installation and remains on demand; no clinical worker or live record write was invoked for release verification. Launcher rollback files are with the protected source backup.
 
-The compact phone and combined patient-editor batches are deployed and integrated into `main`. Only the separate clinical demographic review remains pending; development does not authorize patient-record changes. Use the permanent checkout with one owner per batch and read the shared plans for durable interaction decisions.
+The compact phone and combined patient-editor batches are deployed and integrated into `main`. The current local UI batch above awaits release; the separate clinical demographic review also remains pending. Development does not authorize patient-record changes. Use the permanent checkout with one owner per batch and read the shared plans for durable interaction decisions.

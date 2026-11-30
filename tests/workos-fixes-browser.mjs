@@ -23,6 +23,10 @@ try{
  assert.equal(await row.locator('.family-contacts a').count(),1);assert.equal(await row.locator('.family-contacts a').getAttribute('href'),'tel:6045550100');assert.equal(await row.locator('.family-contacts button').count(),1);
  for(const width of [1440,820,390]){
   await page.setViewportSize({width,height:1000});await row.locator('.patient-actions-toggle').click();const menu=row.locator('.patient-actions-menu');
+  await row.locator('.patient-actions-toggle').click();assert.equal(await menu.isVisible(),false,'Second click closes the roster menu');
+  await row.locator('.patient-actions-toggle').press('Enter');assert.equal(await menu.isVisible(),true);
+  await row.locator('.patient-actions-toggle').press('Space');assert.equal(await menu.isVisible(),false);
+  await row.locator('.patient-actions-toggle').click();
   assert.equal(await menu.locator('a[href^="tel:"]').count(),0);assert.equal(await menu.getByRole('button',{name:'Phone numbers',exact:true}).count(),1);
   const box=await menu.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width&&box.y>=0&&box.y+box.height<=1000);await page.screenshot({path:'work/phone-menu-'+width+'.png'});await menu.getByRole('button',{name:'Phone numbers',exact:true}).focus();await page.keyboard.press('Escape');assert.equal(await menu.isVisible(),false);
  }
@@ -35,7 +39,7 @@ try{
  for(const width of [1440,820,390]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'work/notes-fixed-'+width+'.png'});}
  await page.setViewportSize({width:1440,height:1000});
  // MAID has its own contacts and identity history; it cannot change TRIM.
- await page.locator('[data-section=maid]').click();const m=page.locator('#maid-workspace');await m.locator('tbody tr').waitFor();await m.getByRole('button',{name:'Actions for Example, Maid'}).click();await m.getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Add number',exact:true}).click();await saveContact('Example, Care','604-555-0103',{type:'care'});
+ await page.locator('[data-section=maid]').click();const m=page.locator('#maid-workspace');await m.locator('tbody tr').waitFor();await m.getByRole('button',{name:'Actions for Example, Maid'}).click();await m.getByRole('button',{name:'Actions for Example, Maid'}).click();assert.equal(await m.locator('.clinic-phone-menu').isVisible(),false,'Second click closes MAID menu');await m.getByRole('button',{name:'Actions for Example, Maid'}).click();await m.getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Add number',exact:true}).click();await saveContact('Example, Care','604-555-0103',{type:'care'});
  assert.equal((await read('maid-roster.json')).patients[0].contacts.length,3);assert.deepEqual((await read('maid-roster.json')).patients[0].forms,maid.patients[0].forms);
  await m.getByRole('button',{name:'Actions for Example, Maid'}).click();assert.equal(await m.locator('.clinic-phone-menu a[href^="tel:"]').count(),0);await m.getByRole('button',{name:'Edit Ava EMR number',exact:true}).click();await ava.locator('[name=ava]').fill('123461');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.waitFor({state:'hidden'});assert.equal((await read('maid-roster.json')).patients[0].avaHistory[0].previous,'123460');
  // Every facility shares the same editor but writes only its own group/record.

@@ -6,6 +6,18 @@ export function searchMatches(query,values){
  const digits=String(query).replace(/\D/g,'');
  return words.every(word=>text.includes(word))||(/^[\d\s()+.-]+$/.test(query)&&digits.length>0&&values.some(v=>String(v??'').replace(/\D/g,'').includes(digits)));
 }
+// Call from the opener's click handler. Native toggle handles light dismissal,
+// repeated clicks, keyboard activation and the expanded accessibility state.
+export function prepareMenuToggle(menu,button,{focusFirst=false}={}){
+ if(menu.matches(':popover-open')&&menu._workosOpener!==button)menu.hidePopover();
+ button.popoverTargetElement=menu;
+ button.popoverTargetAction='toggle';
+ requestAnimationFrame(()=>{
+  if(!menu.isConnected||!menu.matches(':popover-open'))return;
+  positionMenu(menu,button);
+  if(focusFirst)menu.querySelector('button:not(:disabled),a[href]')?.focus();
+ });
+}
 export function positionMenu(menu,button){
  const box=button.getBoundingClientRect();
  menu.style.maxHeight='calc(100dvh - 16px)';menu.style.overflowY='auto';

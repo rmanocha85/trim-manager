@@ -16,6 +16,10 @@ Patient-name presentation across the apps uses `public/patient-names.mjs`: Last,
 
 My Patients and Other Patients use the same direct clipboard path. Only `palliativeFlag === true` selects “Patient is currently palliative. Could you please give me an update on how they’re doing?” as the body, including when an active issue also exists. Keep the patient/unit header, Thanks! and Dr Rahul Manocha signature. For this palliative header, add the floor from the confirmed `NURSING_FLOORS` mapping; omit it for unknown or conflicting unit mappings and ignore legacy roster floor metadata. Do not infer the protocol from MOST or psychiatric flags. Non-palliative messages retain their existing active-issue wording and header. Family messages and batch nurse preparation retain their separate behavior. Copying opens no editor and changes no records or save state. Other apps do not acquire TRIM-specific message behavior.
 
+## Field copy controls
+
+Existing name, PHN and phone copy buttons sit to the right of their value (or phone icon). On devices with a fine pointer and hover, reveal them when their field is hovered or focused, and always when the button receives keyboard focus. Reserve their space to avoid layout movement. Keep copies visible on touch devices, including hybrid devices. This applies through the shared stylesheet across TRIM, Billing, Notes, OAT FH/Purple, MAID and facilities; message-copy actions retain their existing presentation.
+
 ## Phone controls
 
 - TRIM Roster/Billing/Notes show a green phone icon for the primary family number and an adjacent Copy icon, without visible number text in the row. Hover/focus on Call shows the contact name/role and number; Copy has its own written label and copies the number with any extension. A sole callable number is used when there is no recorded primary. With multiple numbers and no unique valid primary, show “Choose primary in ⋯”; never choose arbitrarily. Dialing does not open an editor or chooser.
@@ -55,7 +59,7 @@ Shared controls do not mean automatically copying numbers between every roster. 
 
 ## Shared presentation and validation
 
-`workos-ui.mjs` holds the owner capability map, normalized name/identifier search, accessible search enhancement, menu positioning/keyboard handling and compact field-save feedback. `roster-phone.mjs` supplies common hover/focus hints. `roster-phone.css` supplies field/menu/search tokens and touch targets. Menus fit the viewport, scroll when needed and support arrow/Home/End/Escape navigation.
+`workos-ui.mjs` holds the owner capability map, normalized name/identifier search, accessible search enhancement, menu positioning/keyboard handling and compact field-save feedback. `roster-phone.mjs` supplies common hover/focus hints. `roster-phone.css` supplies field/menu/search tokens and touch targets. Menus fit the viewport, scroll when needed and support arrow/Home/End/Escape navigation. Three-dot buttons use native popover toggling: clicking the same opener again closes its menu; another opener switches to that patient. Enter/Space toggle, and Escape/outside clicks dismiss.
 
 Contact/Ava saves check the identity shown when the editor opened and the expected previous field. A same-field conflict stays in the editor for review. Preserve role/source metadata, notes, other sites and billing. MAID/facility adapters verify the saved document and retain identifier history. Local success explicitly says cloud sync is unverified.
 
