@@ -12,7 +12,7 @@ Updated Monday, November 30, 2026. Use `$work-os`, AGENTS.md, [development workf
 
 ## Current development batch
 
-- `codex/preferred-patient-names`: shared **Last, First (Preferred)** display/copy and full/preferred-name search across TRIM, Billing, Notes, MAID, OAT rosters/schedules/history and facilities. Full stored identities and patient keys remain intact; explicit compound first names and ambiguous unstructured names are preserved. Implemented and tested: 381 unit tests, syntax for 247 modules, all-app name/search/copy and desktop/touch matrix, guarded saves/cancellation/failure/concurrency, and Notes/billing preservation passed with synthetic records. Production deployment is authorized and pending. Separate Notes checkout untouched.
+- `codex/preferred-patient-names`: shared **Last, First (Preferred)** display/copy and full/preferred-name search across TRIM, Billing, Notes, MAID, OAT rosters/schedules/history and facilities. Full stored identities and patient keys remain intact; explicit compound first names and ambiguous unstructured names are preserved. Implemented and tested: 381 unit tests, syntax for 247 modules, all-app name/search/copy and desktop/touch matrix, guarded saves/cancellation/failure/concurrency, and Notes/billing preservation passed with synthetic records. Main name release deployed as `6d94e25` via PR #5; Pages run `46450303068` succeeded and all 39 public assets match Git. A final Notes Routine focus header alignment is tested and awaiting deployment. Separate Notes checkout untouched.
 
 ## Current verified release
 

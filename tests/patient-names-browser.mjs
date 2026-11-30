@@ -12,6 +12,7 @@ const fixtures={
  'il-rosters.json':{schemaVersion:1,sites:Object.fromEntries(['carrington','cedarbrook','the-cedars'].map(s=>[s,{patients:[p]}]))},
  'pleasantview-patients-data.json':{schemaVersion:1,facility:'Pleasantview',emrSystem:'Ava',groups:{pleasantview_rc:{patients:[{...p,emrNumber:p.ava}]},pleasantview_al:{patients:[]}}}
 };
+fixtures['billing.json'].baselines['phn:0000000001']={date:'2025-01-01'};
 for(const [n,v] of Object.entries(fixtures))await writeFile(file(n),JSON.stringify(v));
 const server=createServer({rosterPath:file('roster.json'),billingPath:file('billing.json'),notesPath:file('notes'),lockPath:file('test.lock')});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write']}),errors=[];page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
@@ -27,6 +28,7 @@ try{
   if(section.startsWith('oat-'))await page.locator(host).getByRole('button',{name:'Active patients',exact:true}).click();
   const scope=page.locator(host),name=scope.locator('a[href="https://www.avaemr.ca/patients/123456"]:visible').first();await name.waitFor();assert.equal(await name.innerText(),expected);
   const copy=scope.getByRole('button',{name:'Copy name: '+expected,exact:true}).first();await copy.click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expected);
+  if(section==='notes'){await scope.locator('[data-focus]').first().click();assert.equal(await page.locator('.notes-focus-panel .note-patient-heading p').innerText(),expected);await page.getByRole('button',{name:'Close focus editor',exact:true}).click();}
   if(section==='patients')await scope.getByRole('link',{name:'Open Ava chart for Other, Casey (Lex)',exact:true}).waitFor();
   const search=section==='billing'?page.locator('#search'):scope.locator('input[type="search"]:visible').first();
   for(const query of ['lex',section==='maid'?'elise lex':'example lex','James']){
