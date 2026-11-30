@@ -1,10 +1,10 @@
-import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261129-phone2';
+import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-copy1';
 import {prepareMenuToggle,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-menu-align1';
 import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {patientFieldEditor} from './patient-field-controls.mjs?v=20261129-phone2';
-import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261129-phone2';
-import {oatPhoneControls,moreIcon,phoneAddIcon} from './oat-row-controls.mjs?v=20261129-phone2';
-import {bindIdentity} from './patient-identity.mjs?v=20261127-names1';
+import {patientFieldEditor} from './patient-field-controls.mjs?v=20261130-copy1';
+import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261130-copy1';
+import {oatPhoneControls,moreIcon,phoneAddIcon} from './oat-row-controls.mjs?v=20261130-copy1';
+import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261130-copy1';
 import {assessmentPlanningText} from './maid-assessment.mjs?v=20261112-provision1';
 import {dateCalendar} from './maid-date-calendar.mjs';
 import {provisionDefaults,provisionPlanningText,provisionMapUrl} from './maid-provision.mjs';
@@ -254,15 +254,10 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
     for(const {patient:p,index} of visible){
       const row=document.createElement('tr');cell(row,String(index+1));
       const name=cell(row,'');const url=avaChartUrl(p);
-      if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=patientName(p);link.title='Open Ava chart';name.append(link);}
-      else {name.textContent=patientName(p);const hint=document.createElement('small');hint.textContent=maid?'Ava number needed':'Ava number pending';name.append(hint);}
+      name.innerHTML=nameHTML(p);
+      if(!url){const hint=document.createElement('small');hint.textContent=maid?'Ava number needed':'Ava number pending';name.append(hint);}
       if(!maid&&p.statusReview){const review=document.createElement('small');review.className='oat-status-review';review.textContent='Latest list differs';review.title='The '+p.statusReview.asOf+' list indicates '+p.statusReview.panelStatus+'. Review this patient’s status in the actions menu.';name.append(review);}
-      const phn=cell(row,'');const digits=String(p.phn||'').replace(/\D/g,'');
-      if(/^\d{10}$/.test(digits)){
-        const value=document.createElement('span');value.textContent=digits;phn.append(value);
-        const copy=document.createElement('button');copy.type='button';copy.className='clinic-phn-copy';copy.title='Copy PHN';copy.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M16 8V3H3v13h5"/></svg>';copy.setAttribute('aria-label',`Copy PHN for ${patientName(p)}`);
-        copy.onclick=async()=>{try{await navigator.clipboard.writeText(digits);feedback.textContent='PHN copied.';}catch{feedback.textContent='Could not copy. Select the displayed PHN to copy it.';}};phn.append(copy);
-      }else phn.textContent='Not recorded';
+      cell(row,'').innerHTML=phnHTML(p,{empty:'Not recorded',className:'clinic-phn-copy'});
       if(maid)renderContacts(row,p);
       else {
         const phone=cell(row,'');

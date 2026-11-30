@@ -10,9 +10,13 @@ Updated Monday, November 30, 2026. Use `$work-os`, AGENTS.md, [development workf
 - **Protect** the old `C:/Users/rmano/Documents/Codex/trim-app`. Its 232 source-file fingerprints remain unchanged. A durable snapshot, manifest and Git bundle are in sibling `work-os-preserved-notes-20261129`. Notes work was reconciled, not copied wholesale over the current app.
 - Keep **TRIM Notes Dev** open. OAT FH APP and MAID App remain archived references. New development chats belong in Work OS.
 
+## Current local copy-unification batch
+
+- `codex/unify-field-copy`: shared name/PHN/phone clipboard control, consistent feedback/manual fallback and touch targets; missing MAID/OAT name copies added across lists and schedules. Source identifiers, chart links, record ownership and message/photo workflows remain unchanged. Validation passed: 376 unit tests, 247-module syntax check, field-copy matrix across every app, patient-names, workos-fixes, shared-patient-controls, OAT actions, Billing cards, facility roster and phone/menu checks. Covers desktop/tablet/mobile, touch targets, missing fields, manual fallback, save failures/concurrent changes and unchanged records. **Not deployed yet**.
+
 ## Current deployed UI batch
 
-- November 30: released `codex/align-remove-patient` through [PR #3](https://github.com/rmanocha85/trim-manager/pull/3). TRIM removal fills the fourth slot on row two; field copies sit to the right and appear on hover/focus (visible on touch); three-dot menus close on a second click using native toggles, including MAID/OAT's shared menu. Permanent checkout is clean on `main`.
+- November 30: released `codex/align-remove-patient` through [PR #3](https://github.com/rmanocha85/trim-manager/pull/3). TRIM removal fills the fourth slot on row two; field copies sit to the right and appear on hover/focus (visible on touch); three-dot menus close on a second click using native toggles, including MAID/OAT's shared menu. Included in `main`.
 - **Deployed application: `e8404d6`, release `20261129-menu-align1`.** [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46443040730); all seven changed public assets match Git bytes. Hosted menu/copy/contact and OAT scenarios passed with isolated synthetic local records. Production: https://rmanocha85.github.io/trim-manager/public/ .
 - Release checks passed: 376 unit tests, syntax for 245 modules, patient-removal, workos-fixes, oat-actions and menu/copy browser checks. Covered My/Other Patients at 1440/820/390px, mouse/keyboard toggles, hover/focus/touch copies, removal/cancellation, phone saves/failures/conflicts, Notes draft preservation and MAID/facility controls. Inspected synthetic screenshots; no production records used or separate Notes files changed.
 

@@ -1,17 +1,17 @@
 import {patientName,formatNameInput as formatRosterName} from './patient-names.mjs?v=20261127-names1';
 import {rosterMessageText,nurseMessageIcon,familyMessageIcon} from './roster-messages.mjs?v=20261129-fixes1';
-import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261129-phone2';
+import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261130-copy1';
 import {prepareRosterFieldSave} from './roster-field-save.mjs?v=20261127-names1';
 import {visibleHospitalStay,hospitalSymbol,returnSymbol,hospitalShortDate} from './roster-hospital.mjs?v=20261125-pending-review1';
 import {nurseMessageDialog} from './nurse-messages-ui.mjs?v=20261127-names1';
 import {billingHistoryIcon} from './billing-icons.mjs?v=20261117-cards4';
-import {bindRosterTips} from './roster-phone.mjs?v=20261129-phone2';
+import {bindRosterTips} from './roster-phone.mjs?v=20261130-copy1';
 import {updateContact} from './contact-fields.mjs?v=20261129-fixes1';
 import {prepareMenuToggle,searchMatches,savedFieldMessage} from './workos-ui.mjs?v=20261129-menu-align1';
-import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261129-phone2';
+import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261130-copy1';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {patientKey} from './core.mjs?v=20261119-export1';
-import {pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261127-names1';
+import {pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261130-copy1';
 import {updateHospitalStay,hospitalAt,latestHospitalStay} from './hospital.mjs?v=20261105-return1';
 import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from './hospital.mjs?v=20261105-return1';
 import {hospitalEditor} from './hospital-entry.mjs?v=20261127-names1';
@@ -51,7 +51,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261115-roster1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
-  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261129-menu-align1',import.meta.url);root.append(phoneStyles);
+  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261130-copy1',import.meta.url);root.append(phoneStyles);
   const hideRosterTip=bindRosterTips(root);
   let state={patients:[],otherPatients:[],removedPatients:[],units:[],billingDates:[]};
   let delId=null,editId=null,pendingDateKey=null,calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
@@ -223,7 +223,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261105-flags1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
     dialog.showModal();
   }
-  const actions={toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,changeUnitFloor,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,showTab,addPatient,addUnit,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,copyPhn,delUnit,editSeen,exitHistoryView,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,viewSnapshot,renderOtherPatients};
+  const actions={toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,changeUnitFloor,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,showTab,addPatient,addUnit,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,delUnit,editSeen,exitHistoryView,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,viewSnapshot,renderOtherPatients};
   function argumentsFor(text,element){
     if(!text.trim())return [];const parts=text.match(/'(?:[^']*)'|\bthis\b|\d+/g)||[];
     if(parts.join(',').replace(/\s/g,'')!==text.replace(/\s/g,''))throw new Error('Invalid patient action.');
@@ -918,24 +918,7 @@ function printTrim(){buildTrimList();showPrint('TRIM List '+todayStr(),g('print-
 function printBilling(){buildTrimBilling();showPrint('TRIM Billing '+todayStr(),g('print-billing').innerHTML,true);}
 
 // ── UTILS ──
-function phnWithCopy(phn,empty='—'){
-  const value=String(phn||'').replace(/\D/g,'');
-  if(!value)return esc(empty);
-  return `<span class="phn-value">${esc(phn)}<button type="button" class="phn-copy" data-phn="${value}" data-click="copyPhn(this)" title="Copy PHN" aria-label="Copy PHN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M16 8V3H3v13h5"/></svg></button><span class="phn-copy-feedback" role="status"></span></span>`;
-}
-async function copyPhn(button){
-  const feedback=button.nextElementSibling;
-  clearTimeout(button.copyResetTimer);
-  button.disabled=true;
-  try{
-    await navigator.clipboard.writeText(button.dataset.phn);
-    feedback.textContent='Copied';
-    button.copyResetTimer=setTimeout(()=>{feedback.textContent='';},1500);
-  }catch(e){
-    feedback.textContent='';
-    alert('Your browser could not copy the PHN. Select the number and copy it manually.');
-  }finally{button.disabled=false;}
-}
+function phnWithCopy(phn,empty='—'){return phnHTML({phn},{empty,className:'phn-copy'});}
 function g(id){return root.getElementById(id)}
 function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 

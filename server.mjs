@@ -54,6 +54,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
   allowed.add('billing-icons.mjs');allowed.add('billing-cards.css');
   allowed.add('clinic-roster.mjs');
   allowed.add('patient-names.mjs');
+  allowed.add('field-copy.mjs');
   allowed.add('il-roster.mjs');
   allowed.add('il-data.mjs');
   allowed.add('il-roster.css');

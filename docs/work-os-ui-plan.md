@@ -1,6 +1,6 @@
 # Work OS UI unification
 
-Reviewed November 29, 2026. This is the maintained cross-app design and exception map. Implementation is local until the release status in [the handover](work-os-handover.md) says otherwise. See [shared controls](work-os-shared-controls.md) for field ownership and save semantics.
+Reviewed November 30, 2026. This is the maintained cross-app design and exception map. Implementation is local until the release status in [the handover](work-os-handover.md) says otherwise. See [shared controls](work-os-shared-controls.md) for field ownership and save semantics.
 
 ## Direction
 
@@ -35,6 +35,8 @@ Billing History uses the same viewport-sized Work OS scroll container as roster 
 | Save feedback | Compact owner saves verify readback, preserve unrelated work and distinguish folder save/cloud sync unverified. Global Save continues to represent other staged work. |
 | Responsive layout | Phone menu and Notes checked at 390/820/1440px. Rounds becomes one column below 900px; toolbar status wraps; tables may scroll inside their region. |
 | Visual tokens | Shared field/menu/search colours, spacing, focus rings, radii and touch targets in roster-phone.css. Clinical screens keep appropriate density and structure. |
+
+Field copying uses one shared icon, placement, hover/focus/touch behavior, feedback and manual fallback across all apps. MAID/OAT names and PHNs use the shared identity renderer, including OAT schedules and history; patient-name links remain separate from copy buttons. See the shared controls contract for missing fields and unmatched schedule names.
 
 ## TRIM direct messages and location fields
 

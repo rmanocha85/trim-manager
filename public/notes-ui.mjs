@@ -1,10 +1,10 @@
-import {avaActionsHTML,bindAvaActions} from './patient-field-controls.mjs?v=20261129-phone2';
-import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261129-phone2';
+import {avaActionsHTML,bindAvaActions} from './patient-field-controls.mjs?v=20261130-copy1';
+import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-copy1';
 import {searchMatches,enhanceSearch} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientKey as rosterKey} from './core.mjs';
 import {organizePatient,fullProfileSummary,editProfileSection} from './clinical-profile.mjs?v=20261129-workos1';
 import {DEFAULT_MODEL,DEFAULT_STYLE,freezeUnit,cohortPatients,setNotSeen,focusList,saveFocus,generationStamp,applyGeneration,approvePage,reconcileResets} from './notes-workflow.mjs?v=20261129-workos1';
-import {identityHTML,bindIdentity,nameCopy} from './patient-identity.mjs?v=20261127-names1';
+import {identityHTML,bindIdentity,nameCopy} from './patient-identity.mjs?v=20261130-copy1';
 import {hospitalFlag,hospitalSummary} from './hospital-ui.mjs?v=20261024-hospital2';
 import {escapeHTML as esc,clone,isPostHospitalReview} from './core.mjs?v=20261119-export1';
 import {formatDate} from './dates.mjs';

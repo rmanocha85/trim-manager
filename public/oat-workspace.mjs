@@ -1,8 +1,8 @@
 import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {clinicRosterUI} from './clinic-roster.mjs?v=20261129-menu-align1';
-import {bindRosterTips} from './roster-phone.mjs?v=20261129-phone2';
-import {oatPhoneControls,moreIcon} from './oat-row-controls.mjs?v=20261129-phone2';
-import {bindIdentity} from './patient-identity.mjs?v=20261127-names1';
+import {clinicRosterUI} from './clinic-roster.mjs?v=20261130-copy1';
+import {bindRosterTips} from './roster-phone.mjs?v=20261130-copy1';
+import {oatPhoneControls,moreIcon} from './oat-row-controls.mjs?v=20261130-copy1';
+import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261130-copy1';
 import {avaChartUrl} from './patient-links.mjs';
 import {appointmentsForDate,upcomingFriday,pacificDate} from './oat-schedule.mjs?v=20261117-purple1';
 import {dateCalendar} from './maid-date-calendar.mjs?v=20261113-combined1';
@@ -55,15 +55,10 @@ export function oatWorkspaceUI({host,clinic='oat-fh',title='OAT FH',onReload,onL
     const time=cell(),finish=cell(),name=cell(),phn=cell(),phone=cell(),actions=cell();finish.className="oat-finished";phn.className="oat-phn";phone.className='oat-schedule-phone';actions.className='oat-day-actions';
     const [hour,minute]=slot.time.split(':').map(Number);time.textContent=(hour%12||12)+':'+String(minute).padStart(2,'0')+' '+(hour<12?'a.m.':'p.m.');time.className='oat-time';
     const url=slot.patient&&avaChartUrl(slot.patient),label=slot.patient?patientName(slot.patient):slot.sourceName?patientName(slot.sourceName):slot.label;
-    if(url){const link=document.createElement('a');link.textContent=label;link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.title='Open Ava chart';name.append(link);}else name.textContent=label;
+    if(slot.patient||slot.sourceName)name.innerHTML=nameHTML(slot.patient||{name:slot.sourceName});else name.textContent=label;
     if(slot.sourceName&&!slot.patient){const hint=document.createElement('small');hint.textContent='Patient match needed';name.append(hint);}
     if(slot.patient&&!url){const hint=document.createElement('small');hint.textContent='Ava number pending';name.append(hint);}
-    const digits=String(slot.sourcePhn||slot.patient?.phn||'').replace(/\D/g,'');
-    if(/^\d{10}$/.test(digits)){
-      const value=document.createElement('span');value.textContent=digits;phn.append(value);
-      const copy=document.createElement('button');copy.type='button';copy.className='clinic-phn-copy';copy.title='Copy PHN';copy.setAttribute('aria-label','Copy PHN for '+label);copy.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M16 8V3H3v13h5"/></svg>';
-      copy.onclick=async()=>{try{await navigator.clipboard.writeText(digits);feedback.textContent='PHN copied.';}catch{feedback.textContent='Could not copy. Select the displayed PHN to copy it.';}};phn.append(copy);
-    }else phn.textContent=slot.patientId||slot.sourceName?'Not recorded':'';
+    if(slot.patientId||slot.sourceName)phn.innerHTML=phnHTML({name:label,phn:slot.sourcePhn||slot.patient?.phn},{empty:'Not recorded',className:'clinic-phn-copy'});
     if(slot.patient){
       phone.append(oatPhoneControls(slot.patient,{onEdit:()=>rosterUI.editPhone(slot.patient.id),disabled:!onSave||loadState!=='ready'||busy}));
       const more=document.createElement('button');more.type='button';more.className='clinic-phone-edit';more.innerHTML=moreIcon;more.title='Patient actions';more.setAttribute('aria-label','Actions for '+patientName(slot.patient));more.disabled=!onSave||loadState!=='ready'||busy;
