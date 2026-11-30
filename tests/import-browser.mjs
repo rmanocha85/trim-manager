@@ -27,7 +27,7 @@ try{
   else data={id:'synthetic-billing',etag:`"v${revision}"`};
   await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
  });
- await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual`);
+ await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual&section=billing`);
  await page.locator('#connect').click();await page.locator('#cloud-connect').click();await page.locator('#setup-import').click();
  await page.locator('#import-file').setInputFiles(file);await page.getByText('1 already billed · 1 in the current batch · 1 starting dates · 1 held for clarification.',{exact:true}).waitFor();assert.equal(uploads,0);
  await page.locator('#import-apply').click();await page.getByText('Import prepared locally:',{exact:false}).waitFor();assert.equal(saves,0);await page.locator('#sync').click();await page.locator('#local-changes').filter({hasText:/Saved to (Drive|folder)/}).waitFor();assert.equal(uploads,1);assert.equal(saves,1);assert.equal(ledger.entries.length,1);assert.equal(ledger.historicalBillings.length,1);assert.equal(ledger.imports[0].review.held.length,1);

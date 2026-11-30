@@ -21,7 +21,7 @@ page.on('pageerror',e=>errors.push(e.message));await context.route('https://**/*
 const saved=()=>page.locator('#local-changes').filter({hasText:/Saved to (Drive|folder)/}).waitFor();
 const diagnosis=()=>page.locator('[data-field=diagnosis]').first();
 try{
-  await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.locator('.patient').first().waitFor();await saved();
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();
   const initial=await readFile(billingPath,'utf8');
   for(const mode of ['billing','routine']){
     await page.locator('[data-tab='+mode+']').click();await page.locator('#search').fill(patients[1].phn);

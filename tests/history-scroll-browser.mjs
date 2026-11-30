@@ -7,7 +7,7 @@ const server=createServer({rosterPath,billingPath,notesPath:path.join(dir,'notes
 if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1'&&!u.pathname.startsWith('/api/')&&(u.pathname==='/'||/\.(mjs|css|html)$/.test(u.pathname))){const r=await fetch(process.env.TRIM_ASSET_BASE+(u.pathname==='/'?'index.html':u.pathname.slice(1))+u.search);assert.ok(r.ok);await route.fulfill({status:200,contentType:r.headers.get('content-type'),body:await r.text()});}else await route.fallback();});
 const scroll=()=>page.evaluate(()=>({window:scrollY,workspace:document.querySelector('#workspace').scrollTop}));
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();await page.locator('[data-tab=history]').click();await page.locator('#history-date-clear').click();await page.locator('.history-table tbody tr').first().waitFor();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await page.locator('[data-tab=history]').click();await page.locator('#history-date-clear').click();await page.locator('.history-table tbody tr').first().waitFor();
  // App hosts may lock document scrolling. History must own a scroll container.
  await page.addStyleTag({content:'html,body{height:100%;overflow:hidden}'});
  for(const width of [1440,1024,390]){

@@ -33,7 +33,7 @@ const readBilling=async()=>JSON.parse(await readFile(billingPath,'utf8'));
 const tab=async name=>{await page.locator('[data-section=patients]').click();await p(`[data-click="showTab('${name}',this)"]`).click();};
 const openRemoval=async id=>{await p(`[data-click="showPatientActions('${id}',this)"]`).click();await p(`#patient-actions-${id}`).getByRole('button',{name:'Remove from roster',exact:true}).click();};
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();await saved();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();
  // Keep an unfinished charge while cancelling and then removing a coverage patient.
  await page.locator('[data-section=billing]').click();await page.locator('#search').fill(other.phn);await page.locator('.patient').click();
  await page.locator('[data-code="14077"]').click();await page.getByLabel('Note (optional)',{exact:true}).fill('Synthetic pending charge to preserve.');await ready();

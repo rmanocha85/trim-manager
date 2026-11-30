@@ -22,7 +22,7 @@ try{
  for(const [section,host,expected] of [['patients','#patients-workspace','Example, Alex (Lex)'],['billing','#workspace','Example, Alex (Lex)'],['notes','#workspace','Example, Alex (Lex)'],['maid','#maid-workspace','O’Neill, Élise (Lex)'],['oat-fh','#oat-fh-workspace','Example, Alex (Lex)'],['oat-purple','#oat-purple-workspace','Example, Alex (Lex)'],['carrington','#il-workspace','Example, Alex (Lex)'],['cedarbrook','#il-workspace','Example, Alex (Lex)'],['the-cedars','#il-workspace','Example, Alex (Lex)'],['pleasantview','#il-workspace','Example, Alex (Lex)']]){
   await page.goto(origin+'/?section='+section);
   console.log('Checking '+section);
-  if(section==='patients'){await page.locator('.patient').first().waitFor();await page.locator('[data-section=patients]').click();}
+  if(section==='patients'){await page.locator('#patients-workspace').waitFor();}
   if(section==='billing'){await page.locator('#search').fill(p.phn);await page.locator('.patient').first().click();}
   if(section==='notes')await page.locator('#notes-all').check();
   if(section.startsWith('oat-'))await page.locator(host).getByRole('button',{name:'Active patients',exact:true}).click();
@@ -42,7 +42,7 @@ try{
  }
  for(const [n,v] of Object.entries(fixtures))if(n!=='billing.json')assert.deepEqual(JSON.parse(await readFile(file(n),'utf8')),v,'Viewing must not rewrite '+n);
  // An unrelated general editor save must never persist the shortened name.
- await page.goto(origin+'/?section=patients');await page.locator('.patient').first().waitFor();await page.locator('[data-section=patients]').click();
+ await page.goto(origin+'/?section=patients');await page.locator('#patients-workspace').waitFor();
  const root=page.locator('#patients-workspace'),row=root.locator('[data-roster-patient="one"]');
  const edit=async()=>{await row.locator('.patient-actions-toggle').click();await row.getByRole('button',{name:'Edit patient',exact:true}).click();};
  await edit();assert.equal(await root.locator('#en-one').inputValue(),p.name);

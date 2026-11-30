@@ -1,6 +1,6 @@
 import {patientName,patientNameSearchValues} from './patient-names.mjs?v=20261130-names2';
 import {avaActionsHTML,bindAvaActions} from './patient-field-controls.mjs?v=20261130-names2';
-import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-names2';
+import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
 import {searchMatches,enhanceSearch} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientKey as rosterKey} from './core.mjs?v=20261130-names2';
 import {organizePatient,fullProfileSummary,editProfileSection} from './clinical-profile.mjs?v=20261129-workos1';

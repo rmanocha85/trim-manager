@@ -25,7 +25,7 @@ await context.route('https://www.googleapis.com/**',async route=>{
  await route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
 });
 try{
- await page.goto('http://127.0.0.1:'+server.address().port+'/?connection=manual');
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?connection=manual&section=billing');
  await page.locator('#connect').click();await page.locator('#cloud-connect').click();await page.locator('.patient').first().waitFor();
  assert.equal(await page.locator('#billing-review-badge').innerText(),'★ 1');
  assert.match(await page.locator('[data-tab=review]').getAttribute('aria-label'),/1 item needs attention/);

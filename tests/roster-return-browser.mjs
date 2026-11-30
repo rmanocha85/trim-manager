@@ -31,7 +31,7 @@ const readRoster=async()=>JSON.parse(await readFile(rosterPath,'utf8')),readBill
 const tab=async name=>{await page.locator('[data-section=patients]').click();await p(`[data-click="showTab('${name}',this)"]`).click();};
 const returnPatient=async()=>{await p('.roster-return:not(.returned):visible').click();await p('#hospital-returned').waitFor();assert.equal(await p('#hospital-returned').inputValue(),date);await p('#hospital-form [type=submit]').click();};
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();await saved();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();
  await page.locator('[data-day="2026-11-04"]').click();
  await tab('patients');assert.equal(await p('.roster-return:not(.returned):visible').count(),1);
  await page.screenshot({path:'work/roster-return-before.png',fullPage:true});

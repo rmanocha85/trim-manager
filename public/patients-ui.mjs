@@ -6,9 +6,9 @@ import {visibleHospitalStay,hospitalSymbol,returnSymbol,hospitalShortDate} from 
 import {nurseMessageDialog} from './nurse-messages-ui.mjs?v=20261130-names2';
 import {billingHistoryIcon} from './billing-icons.mjs?v=20261117-cards4';
 import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
-import {updateContact} from './contact-fields.mjs?v=20261129-fixes1';
+import {updateContact,primaryContact} from './contact-fields.mjs?v=20261129-fixes1';
 import {prepareMenuToggle,searchMatches,savedFieldMessage} from './workos-ui.mjs?v=20261129-menu-align1';
-import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261130-names2';
+import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {patientKey} from './core.mjs?v=20261130-names2';
 import {pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261130-names2';
@@ -47,11 +47,11 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261129-patient-edit1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261130-roster-edit1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261115-roster1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
-  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261130-copy1',import.meta.url);root.append(phoneStyles);
+  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261130-roster-edit1',import.meta.url);root.append(phoneStyles);
   const hideRosterTip=bindRosterTips(root);
   let state={patients:[],otherPatients:[],removedPatients:[],units:[],billingDates:[]};
   let delId=null,editId=null,pendingDateKey=null,calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
@@ -78,11 +78,11 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   function fieldFeedback(text){messageFeedback.textContent=text;messageFeedback.classList.add('visible');clearTimeout(messageFeedbackTimer);messageFeedbackTimer=setTimeout(()=>messageFeedback.classList.remove('visible'),5500);}
   async function savePatientField(id,field,expected,next,{patientEditId}={}){
     if(!canEdit())throw new Error('The roster is busy. Try saving again.');
-    const fromPatientEdit=field==='ava'&&patientEditId===id&&editId===id;
+    const fromPatientEdit=['ava','familyContacts'].includes(field)&&patientEditId===id&&editId===id;
     if(issueDraft!==null||(editId!==null&&!fromPatientEdit)||newPatientFields.some(id=>g(id).value.trim()))throw new Error('Finish or cancel the open patient form first.');
     if(fromPatientEdit){
       const patient=hospitalPatient(id);
-      if((g(`en-${id}`)&&g(`en-${id}`).value.trim()!==patient.name.trim())||(g(`ep-${id}`)&&g(`ep-${id}`).value.trim()!==(patient.phn||'')))throw new Error('Finish and save the patient name or PHN change before editing the Ava number.');
+      if((g(`en-${id}`)&&g(`en-${id}`).value.trim()!==patient.name.trim())||(g(`ep-${id}`)&&g(`ep-${id}`).value.trim()!==(patient.phn||'')))throw new Error('Finish and save the patient name or PHN change before editing '+(field==='ava'?'the Ava number.':'contacts.'));
     }
     saving=true;updateStatus();
     try{
@@ -103,36 +103,49 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     render();
     for(const field of fields){const el=g(field.id);if(el){if(field.defaultValue!==undefined)el.defaultValue=field.defaultValue;el.value=field.value;if(el.type==='checkbox')el.checked=field.checked;}}
   }
-  let identityWasOpen=false;
-  function identityFieldChanged(){const open=contactEditor.open||avaEditor.open;if(identityWasOpen&&!open){renderKeepingPatientForm();if(editId!==null)root.querySelector('[data-patient-edit-ava] .ava-edit')?.focus();}identityWasOpen=open;updateStatus();}
+  let identityWasOpen=false,patientEditReturnFocus='[data-patient-edit-ava] .ava-edit';
+  function identityFieldChanged(){const open=contactEditor.open||avaEditor.open;if(identityWasOpen&&!open){renderKeepingPatientForm();if(editId!==null)root.querySelector(patientEditReturnFocus)?.focus();}identityWasOpen=open;updateStatus();}
   // Dialogs live in the shared shell so Billing can use the same editors and record owner.
   const contactEditor=familyContactDialog(document.body,async(target,fields)=>{
     const patient=hospitalPatient(target.id);
     if(!patient||patient.name!==target.expectedName||(patient.phn||'')!==target.expectedPhn)throw new Error('Patient identity changed. Reload before saving.');
     const contacts=structuredClone(patient.familyContacts||[]);
     if(JSON.stringify(contacts)!==target.expected)throw new Error('The contacts changed. Reopen the contact before saving.');
-    await savePatientField(patient.id,'familyContacts',JSON.parse(target.expected),updateContact(contacts,target.index,fields));
+    await savePatientField(patient.id,'familyContacts',JSON.parse(target.expected),updateContact(contacts,target.index,fields),target);
   },{onChange:identityFieldChanged});
   const avaEditor=patientFieldEditor(document.body,{kind:'ava',onChange:identityFieldChanged,duplicateAva:(patient,value)=>[...liveRoster().patients,...liveRoster().otherPatients,...liveRoster().removedPatients].some(p=>p.id!==patient.id&&String(p.ava||'')===value),onSave:async(patient,fields,context)=>savePatientField(patient.id,'ava',patient.ava||'',fields.ava,context)});
   function editFamilyContact(button){if(hospitalEditable())contactEditor.show(hospitalPatient(button.closest('tr').dataset.rosterPatient));}
   root.addEventListener('click',event=>{
     const contact=event.target.closest?.('[data-contact-index]'),ava=event.target.closest?.('.ava-edit');
+    const contactSection=contact?.closest('[data-patient-edit-contacts]');
+    if(contactSection){
+      const id=contactSection.dataset.patientEditContacts;
+      if(editId===id&&canEdit()&&!contactEditor.open&&!avaEditor.open){patientEditReturnFocus='[data-patient-edit-contacts] button';contactEditor.show(hospitalPatient(id),undefined,false,{patientEditId:id});}
+      return;
+    }
     const section=ava?.closest('[data-patient-edit-ava]');
     if(section){
       const id=section.dataset.patientEditAva;
-      if(editId===id&&canEdit()&&!contactEditor.open&&!avaEditor.open)avaEditor.show(hospitalPatient(id),{patientEditId:id});
+      if(editId===id&&canEdit()&&!contactEditor.open&&!avaEditor.open){patientEditReturnFocus='[data-patient-edit-ava] .ava-edit';avaEditor.show(hospitalPatient(id),{patientEditId:id});}
       return;
     }
-    if((contact||ava)&&hospitalEditable()){
-      const patient=hospitalPatient((contact||ava).closest('[data-roster-patient]').dataset.rosterPatient);
-      if(contact){contact.closest('[popover]')?.hidePopover();contactEditor.show(patient,Number(contact.dataset.contactIndex),contact.hasAttribute('data-make-primary'));}else {ava.closest('[popover]')?.hidePopover();avaEditor.show(patient);}
+    if(contact&&ready&&!inHistoryView){
+      const patient=hospitalPatient(contact.closest('[data-roster-patient]').dataset.rosterPatient);
+      contact.closest('[popover]')?.hidePopover();
+      contactEditor.show(patient,undefined,false,{readOnly:!hospitalEditable(),readOnlyMessage:hasForm()?'Finish or cancel the open patient form to change these contacts.':'Finish or resolve the current roster operation to change contacts.'});
+      return;
+    }
+    if(ava&&hospitalEditable()){
+      const patient=hospitalPatient(ava.closest('[data-roster-patient]').dataset.rosterPatient);
+      ava.closest('[popover]')?.hidePopover();avaEditor.show(patient);
     }
   });
   function editIdentityFromBilling(key,field,index,primary=false){
-    if(!hospitalEditable())throw new Error('Finish or resolve the open roster operation before editing contact details.');
+    const editable=hospitalEditable();
+    if(!editable&&(field==='ava'||Number.isInteger(index)))throw new Error('Finish or resolve the open roster operation before editing contact details.');
     const matches=[...liveRoster().patients,...liveRoster().otherPatients].filter(p=>patientKey(p)===key);
     if(matches.length!==1)throw new Error('A current roster record is required to edit these details.');
-    if(field==='ava')avaEditor.show(matches[0]);else contactEditor.show(matches[0],index,primary);
+    if(field==='ava')avaEditor.show(matches[0]);else contactEditor.show(matches[0],index,primary,{readOnly:!editable,readOnlyMessage:'Finish or resolve the open roster operation to change contacts.'});
   }
   function openBilling(id){if(!inHistoryView)onBilling(patientKey(hospitalPatient(id)));}
   const review=document.createElement('dialog');review.id='roster-conflict-dialog';root.append(review);
@@ -220,7 +233,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(!ready||saving||writeBlocked)throw new Error('Resolve the roster operation before printing.');
     const dialog=document.getElementById('patients-print-dialog');
     document.getElementById('patients-print-title').textContent=title;
-    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261105-flags1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
+    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261130-roster-edit1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
     dialog.showModal();
   }
   const actions={toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,changeUnitFloor,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,showTab,addPatient,addUnit,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,delUnit,editSeen,exitHistoryView,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,viewSnapshot,renderOtherPatients};
@@ -254,7 +267,11 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(before&&!before.returnedDate&&fields.returnedDate){const after=hospitalPatient(p.id).hospitalStays.find(s=>s.id===fields.id);hospitalReturns[p.id]={key,patientId:p.id,before:structuredClone(before),after:structuredClone(after)};}
     await stageRoster();render();updateStatus();
   }
-  const api={refreshProfiles:()=>{if(!hasForm())render();},editIdentity:editIdentityFromBilling,pendingChanges:()=>dirty&&loadedRosterJSON?TrimRoster.pendingRosterChanges(JSON.parse(loadedRosterJSON),liveRoster()):[],activate:()=>{if(issueDraft)renderIssueEditor();else if(!hasForm())showTab('all-patients');},render,setHospitalStay,connect,save,refresh,reload:gConnect,state:()=>({dirty,busy:saving||refreshing||pendingSaves>0,error:localError||writeBlocked,ready,mode:repository?.mode,draft:hasForm()}),hasChanges:()=>dirty||hasForm()||pendingSaves>0,beforeLock:async()=>{await serial;},roster:()=>liveRoster()};
+  function focusSearch(){
+    if(host.hidden||hasForm()||root.querySelector('dialog[open]')||document.querySelector('dialog[open]'))return;
+    g('roster-search').focus({preventScroll:true});
+  }
+  const api={focusSearch,refreshProfiles:()=>{if(!hasForm())render();},editIdentity:editIdentityFromBilling,pendingChanges:()=>dirty&&loadedRosterJSON?TrimRoster.pendingRosterChanges(JSON.parse(loadedRosterJSON),liveRoster()):[],activate:()=>{if(issueDraft)renderIssueEditor();else if(!hasForm())showTab('all-patients');},render,setHospitalStay,connect,save,refresh,reload:gConnect,state:()=>({dirty,busy:saving||refreshing||pendingSaves>0,error:localError||writeBlocked,ready,mode:repository?.mode,draft:hasForm()}),hasChanges:()=>dirty||hasForm()||pendingSaves>0,beforeLock:async()=>{await serial;},roster:()=>liveRoster()};
   const rosterHospitalEditor=hospitalEditor({patients:api,guard:guardHospitalEdit,notify:text=>setSS(text,true),host:root,dialogId:'roster-hospital-dialog'});
   function hospitalEditable(){return ready&&!inHistoryView&&!writeBlocked&&!saving&&!refreshing&&!pendingSaves&&!localError&&!hasForm();}
   function guardHospitalEdit(){if(!hospitalEditable())throw new Error('Finish or resolve the current Patient edit before changing hospital dates.');}
@@ -679,7 +696,7 @@ function patientActionsMenu(p,other,secondary){
   const remove=svg('<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 9h6"/>');
   const button=(label,icon,action,attrs='',className='')=>`<button type="button" class="btn btn-ghost menu-symbol ${className}" aria-label="${label}" data-roster-tip="${label}" data-click="${action}" ${attrs}>${icon}</button>`;
   const flags=['palliativeFlag','pFlag'].map(flag=>button(flag==='pFlag'?'Psychiatric consult':'Palliative protocol',flagIcon(flag)+`<span class="flag-check" aria-hidden="true">${p[flag]?'✓':''}</span>`,`togglePatientFlag('${id}','${flag}')`,`data-patient-flag-action data-flag="${flag}" aria-pressed="${p[flag]===true}" ${disabled}`,flag==='pFlag'?'menu-psych':'menu-palliative')).join('');
-  return `<div popover ${secondary?'':`id="patient-actions-${id}"`} class="patient-actions-menu" role="group" aria-label="Patient actions">${contactsMenuHTML(p,{disabled:!hospitalEditable()})}${button('Active issue',activeIssueIcon+`<span class="flag-check" aria-hidden="true">${TrimRoster.hasActiveIssue(p)?'✓':''}</span>`,`openActiveIssue('${id}')`,`data-active-issue-action ${disabled}`,'menu-active-issue')}${flags}${button('Hospital dates',hospitalSymbol,`editHospitalDates('${id}')`,`data-hospital-roster-action ${disabled}`)}${button('Documents',documents,`uploadDocuments('${id}')`,'','upload-documents')}${button('Edit patient',edit,`startEdit('${id}'${secondary?',1':''})`,`data-roster-edit-action ${disabled}`)}${button('Remove from roster',remove,`promptDel('${id}')`,`data-roster-edit-action ${disabled}`,'btn-danger')}</div>`;
+  return `<div popover ${secondary?'':`id="patient-actions-${id}"`} class="patient-actions-menu" role="group" aria-label="Patient actions">${contactsMenuHTML(p,{disabled:!ready||inHistoryView})}${button('Active issue',activeIssueIcon+`<span class="flag-check" aria-hidden="true">${TrimRoster.hasActiveIssue(p)?'✓':''}</span>`,`openActiveIssue('${id}')`,`data-active-issue-action ${disabled}`,'menu-active-issue')}${flags}${button('Hospital dates',hospitalSymbol,`editHospitalDates('${id}')`,`data-hospital-roster-action ${disabled}`,'menu-hospital')}${button('Documents',documents,`uploadDocuments('${id}')`,'','upload-documents')}${button('Remove from roster',remove,`promptDel('${id}')`,`data-roster-edit-action ${disabled}`,'btn-danger')}${button('Edit patient',edit,`startEdit('${id}'${secondary?',1':''})`,`data-roster-edit-action ${disabled}`,'menu-edit')}</div>`;
 }
 function billingActions(p) {
   const icon = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -696,16 +713,25 @@ function rosterName(p,showIssue){
 }
 function rosterRow(p,other=false,pinned=false,secondary=false,showIssue=false){return `<tr data-roster-patient="${esc(p.id)}"><td>${pinned?'<small class="pinned-unit">'+esc(state.units.find(u=>u.id===p.unit)?.name||p.unit||'—')+'</small>':''}<span class="prm">${esc(p.room)||'—'}</span></td><td>${rosterName(p,showIssue)}</td>${familyContactsCell(p,{editable:hospitalEditable()})}<td><span class="pphn">${phnWithCopy(p.phn)}</span></td><td class="roster-issue">${issueActions(p)}</td><td class="roster-hospital">${rosterHospital(p)}</td><td>${other?`<select class="sel doctor-select" data-other-doctor="${esc(p.id)}" aria-label="Doctor for ${esc(patientName(p))}" title="${esc(p.doctor||'Unassigned')}" ${canAssignOtherDoctor()?'':'disabled'}><option value=""${!p.doctor?' selected':''}>Unassigned</option>${doctorOptions(p.doctor||'')}</select>`:`<span class="pcd">${esc(p.codes)||'—'}</span>`}</td><td class="roster-profile">${rosterDemographics(p)}</td><td class="roster-actions-cell">${billingActions(p)}<button class="btn btn-ghost btn-sm patient-actions-toggle" aria-label="Actions for ${esc(patientName(p))}" data-click="showPatientActions('${esc(p.id)}',this)">⋯</button>${patientActionsMenu(p,other,secondary)}</td></tr>`;}
 function rosterAvaSection(p){
- return `<section class="roster-ava-section" aria-label="Ava EMR number" data-patient-edit-ava="${esc(p.id)}"><div><strong>Ava EMR number</strong><span class="roster-ava-value">${esc(p.ava||'Not recorded')}</span></div>${avaEditHTML(p,{showLabel:true})}<p>Save Ava number saves this number immediately. Other patient changes stay in this form.</p></section>`;
+ return `<section class="roster-ava-section roster-edit-card" aria-label="Ava EMR number" data-patient-edit-ava="${esc(p.id)}"><div><strong>Ava EMR number</strong><span class="roster-ava-value">${esc(p.ava||'Not recorded')}</span></div>${avaEditHTML(p,{showLabel:true})}<p>Saves separately. Unfinished patient details stay in this form.</p></section>`;
+}
+function rosterContactSection(p){
+ const contacts=p.familyContacts||[],primary=primaryContact(contacts);
+ const summary=primary?(primary.primary===true?'Primary: ':'Contact: ')+primary.name:contacts.length?'No primary selected':'No contacts recorded';
+ return `<section class="roster-contact-section roster-edit-card" aria-label="Family contacts" data-patient-edit-contacts="${esc(p.id)}"><div><strong>Family contacts</strong><span class="roster-contact-value">${esc(summary)}</span></div>${contactsMenuHTML(p).replace('</button>','<span>Phone numbers</span></button>')}<p>View all contacts, edit numbers or choose the primary. Saves separately.</p></section>`;
+}
+function rosterEditFooter(p){
+ return `<div class="roster-edit-connections">${rosterAvaSection(p)}${rosterContactSection(p)}</div><footer class="roster-edit-footer"><p>Save patient details here, then use Save to Drive.</p><div class="pact"><button class="btn btn-ghost btn-sm" data-click="cancelEdit()">Cancel</button><button class="btn btn-green btn-sm" data-click="saveEdit('${esc(p.id)}')">Save</button></div></footer>`;
 }
 function rosterEditRow(p,other=false){
- if(other){const unknown=p.unit&&!state.units.some(u=>u.id===p.unit);return `<tr data-location-edit="${esc(p.id)}"><td colspan="9"><div class="roster-edit location-edit"><strong>${esc(patientName(p))}</strong><div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}"><option value=""${!p.unit?' selected':''}>Unit not recorded</option>${unknown?'<option value="'+esc(p.unit)+'" selected>Unit not recorded · '+esc(p.unit)+'</option>':''}${state.units.map(u=>'<option value="'+esc(u.id)+'"'+(p.unit===u.id?' selected':'')+'>'+esc(u.name)+'</option>').join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room||'')}" placeholder="Not recorded"></label></div><div class="pact"><button class="btn btn-green btn-sm" data-click="saveEdit('${esc(p.id)}')">Save</button><button class="btn btn-ghost btn-sm" data-click="cancelEdit()">Cancel</button></div>${rosterAvaSection(p)}</div></td></tr>`;}
- return `<tr><td colspan="9"><div class="roster-edit">
-<label>Name<input class="einp" id="en-${esc(p.id)}" value="${esc(p.name)}"></label><label>PHN<input class="einp" id="ep-${esc(p.id)}" value="${esc(p.phn||'')}"></label>
+ const heading=`<div class="roster-edit-heading"><strong>Edit patient</strong><span>${esc(patientName(p))}</span></div>`;
+ if(other){const unknown=p.unit&&!state.units.some(u=>u.id===p.unit);return `<tr data-location-edit="${esc(p.id)}"><td colspan="9"><div class="roster-edit location-edit">${heading}<div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}"><option value=""${!p.unit?' selected':''}>Unit not recorded</option>${unknown?'<option value="'+esc(p.unit)+'" selected>Unit not recorded · '+esc(p.unit)+'</option>':''}${state.units.map(u=>'<option value="'+esc(u.id)+'"'+(p.unit===u.id?' selected':'')+'>'+esc(u.name)+'</option>').join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room||'')}" placeholder="Not recorded"></label></div>${rosterEditFooter(p)}</div></td></tr>`;}
+ return `<tr><td colspan="9"><div class="roster-edit">${heading}<div class="roster-edit-fields">
+<label class="roster-edit-name">Name<input class="einp" id="en-${esc(p.id)}" value="${esc(p.name)}"></label><label class="roster-edit-phn">PHN<input class="einp" id="ep-${esc(p.id)}" value="${esc(p.phn||'')}"></label>
 <div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}">${state.units.map(u=>`<option value="${esc(u.id)}"${p.unit===u.id?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room)}"></label></div>
 <label>ICD codes<input class="einp" id="ec-${esc(p.id)}" value="${esc(p.codes||'')}"></label><label>Date of birth<input class="einp" type="date" id="edob-${esc(p.id)}" value="${esc(withProfile(p).dateOfBirth||'')}"></label>
-<label>MOST<select class="sel" id="emost-${esc(p.id)}" ${withProfile(p).structuredMost?'disabled title="From patient history. Update through Documents."':''}>${MOST_OPTIONS.map(v=>`<option value="${esc(v)}"${(withProfile(p).mostStatus||'')===v?' selected':''}>${esc(v||'Not recorded')}</option>`).join('')}</select></label><label class="p-toggle"><input id="epf-${esc(p.id)}" type="checkbox"${p.pFlag?' checked':''}>Ψ Psychiatric consult</label><label class="p-toggle"><input id="epal-${esc(p.id)}" type="checkbox"${p.palliativeFlag?' checked':''}>${flagIcon('palliativeFlag')} Palliative protocol</label>
-<div class="pact"><button class="btn btn-green btn-sm" data-click="saveEdit('${esc(p.id)}')">Save</button><button class="btn btn-ghost btn-sm" data-click="cancelEdit()">Cancel</button></div>${rosterAvaSection(p)}</div></td></tr>`;}
+<label class="roster-edit-most">MOST<select class="sel" id="emost-${esc(p.id)}" ${withProfile(p).structuredMost?'disabled title="From patient history. Update through Documents."':''}>${MOST_OPTIONS.map(v=>`<option value="${esc(v)}"${(withProfile(p).mostStatus||'')===v?' selected':''}>${esc(v||'Not recorded')}</option>`).join('')}</select></label><div class="roster-edit-flags"><label class="p-toggle roster-flag-choice"><input id="epf-${esc(p.id)}" type="checkbox"${p.pFlag?' checked':''}>${flagIcon('pFlag')}<span>Psychiatric consult</span></label><label class="p-toggle roster-flag-choice"><input id="epal-${esc(p.id)}" type="checkbox"${p.palliativeFlag?' checked':''}>${flagIcon('palliativeFlag')}<span>Palliative protocol</span></label></div>
+</div>${rosterEditFooter(p)}</div></td></tr>`;}
 
 
 function populateUSel(){

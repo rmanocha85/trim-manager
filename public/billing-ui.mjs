@@ -1,6 +1,6 @@
 import {enhanceSearch} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientName} from './patient-names.mjs?v=20261130-names2';
-import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-names2';
+import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
 import {avaActionsHTML,bindAvaActions,phoneAddIcon,phoneEditIcon} from './patient-field-controls.mjs?v=20261130-names2';
 import {correctionUI} from './billing-corrections.mjs?v=20261130-names2';
 import {effectiveBillingEntries} from './core.mjs?v=20261130-names2';

@@ -10,7 +10,7 @@ context.on('request',r=>{if(r.method()==='PUT')writes++;});await context.route('
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),health=async()=>await(await fetch(url+'/health')).json();
 async function poll(fn){const until=Date.now()+5000;while(Date.now()<until){if(await fn())return;await wait(50);}throw Error('Timed out waiting for lifecycle transition');}
 try{
- const pages=[];for(let i=0;i<2;i++){const p=await context.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message);});pages.push(p);await p.goto(url);if(i===0)await p.locator('.patient').first().waitFor();else await p.locator('#document-intake-queue').waitFor({state:'attached'});}
+ const pages=[];for(let i=0;i<2;i++){const p=await context.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message);});pages.push(p);await p.goto(url+'/?section=billing');if(i===0)await p.locator('.patient').first().waitFor();else await p.locator('#document-intake-queue').waitFor({state:'attached'});}
  await poll(async()=>(await health()).service.openTabs===2);assert.equal((await health()).service.mode,'on-demand');
  await pages[0].close();await poll(async()=>(await health()).service.openTabs===1);await wait(400);assert.equal(server.listening,true);
  const connection=await fetch(url+'/api/connect',{method:'POST',headers:{Origin:url,'X-Trim-Local':'1'}}),{csrf}=await connection.json(),headers={Origin:url,Cookie:connection.headers.get('set-cookie').split(';')[0],'X-Trim-Session':csrf,'Content-Type':'application/json'};

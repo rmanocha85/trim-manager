@@ -20,7 +20,7 @@ try{
    else if(url.includes('alt=media')){if(failedLoad)status=503;else data=cloud;}else data={id:'synthetic-ledger',etag:`"v${revision}"`};
    await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual&section=billing`);
  }
  const connect=async p=>{await p.locator('#connect').click();await p.locator('#cloud-connect').click();await p.locator('.patient').first().waitFor();};
  const edit=async(p,n,reason)=>{await p.locator(`.patient[data-patient="phn:${String(n).padStart(10,'0')}"]`).click();if(!await p.locator('[data-field=reason]').count())await p.locator('[data-code="00114"]').click();await p.locator('[data-field=reason]').fill(reason);await p.locator('#local-changes').filter({hasText:'pending'}).waitFor();};

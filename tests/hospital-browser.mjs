@@ -15,7 +15,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true}),page=await
 const saved=()=>page.locator('#local-changes').filter({hasText:/Saved to (Drive|folder)/}).waitFor();
 const save=async()=>{await page.waitForFunction(()=>!document.querySelector('#sync').disabled);await page.locator('#sync').click();await saved();};
 try{
-  await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.locator('.patient').waitFor();await saved();await page.locator('.patient').click();
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').waitFor();await saved();await page.locator('.patient').click();
   assert.equal(await page.locator('#hospital-dialog').isVisible(),false);assert.equal(await page.locator('#editor .hospital-banner').count(),0);
   await page.locator('.hospital-menu summary').click();await page.locator('[data-hospital-new]').click();await page.locator('#hospital-admitted').fill(date);await page.locator('#hospital-form [type=submit]').click();
   await page.locator('#editor .hospital-flag').waitFor();assert.equal(await page.locator('[data-code="00114"]').isEnabled(),true);assert.match(await page.locator('.hospital-banner').innerText(),/Admission day: manual 114 available/);await save();

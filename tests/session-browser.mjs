@@ -16,7 +16,7 @@ try{
  else if(url.includes('/files?q='))data={items:[{id:'synthetic-ledger'}]};
  else if(url.includes('uploadType=media')){if(failed)status=503;else if(req.headers()['if-match']!==`"v${revision}"`)status=412;else{cloud=JSON.parse(req.postData());revision++;writes++;if(lostAck){lostAck=false;await route.abort();return;}}}
  else if(url.includes('alt=media'))data=cloud;else data={id:'synthetic-ledger',etag:`"v${revision}"`};await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});});
- await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual`);
+ await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual&section=billing`);
  const connect=async()=>{await page.locator('#connect').click();await page.locator('#cloud-connect').click();await page.locator('.patient').first().waitFor();};
  const draft=()=>page.locator('#local-changes').filter({hasText:'pending'}).waitFor();
  const save=async()=>{await syncClick();await page.locator('#local-changes').filter({hasText:/Saved to (Drive|folder)/}).waitFor();};

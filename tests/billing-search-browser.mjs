@@ -17,7 +17,7 @@ page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));pag
 const select=async n=>{await page.locator('#search').fill(patients[n].phn);await page.locator('.patient').click();};
 const empty=async()=>{assert.equal(await page.locator('#editor .empty-editor').count(),1);assert.match(await page.locator('#editor').innerText(),/Select a patient from the results to enter billing/);assert.equal(await page.locator('#editor [data-code],#editor [data-field],.patient.selected').count(),0);};
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.patient').first().waitFor();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();
  await select(0);await page.locator('[data-code="14077"]').click();await page.getByLabel('Note (optional)',{exact:true}).fill('Keep this unfinished billing note.');
  await page.locator('#search').fill(patients[1].phn);await empty();assert.equal(await page.locator('.patient').count(),1);
  await page.waitForFunction(()=>!document.querySelector('#sync').disabled);assert.equal(JSON.parse(await readFile(billingPath,'utf8')).entries.length,0);
