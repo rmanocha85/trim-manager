@@ -4,7 +4,7 @@ Updated Monday, November 30, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**Implemented and tested locally; not deployed:** `codex/roster-startup-focus`, based on `dbdbd79`, assets `20261130-roster-edit1`.
+**Implemented and tested locally; not deployed:** [draft PR #7](https://github.com/rmanocha85/trim-manager/pull/7), implementation commit `cc8cd2c`, branch `codex/roster-startup-focus`, based on `dbdbd79`, assets `20261130-roster-edit1`. Ready for publication when requested.
 
 - Opening Work OS defaults to Roster and focuses Search patients after loading. Explicit links to other apps and recovered patient forms/dialogs retain their own destination/focus. Billing-oriented browser checks now select Billing explicitly.
 - TRIM My/Other Patients have coloured menu actions and Edit patient in the bottom-right cell. The editor has aligned demographic fields, visible psychiatric/palliative checkboxes, separate Ava/Family contacts cards and a final Save/Cancel row.
