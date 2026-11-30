@@ -1,8 +1,9 @@
-import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {clinicRosterUI} from './clinic-roster.mjs?v=20261130-copy1';
-import {bindRosterTips} from './roster-phone.mjs?v=20261130-copy1';
-import {oatPhoneControls,moreIcon} from './oat-row-controls.mjs?v=20261130-copy1';
-import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261130-copy1';
+import {searchMatches} from './workos-ui.mjs';
+import {patientNameSearchValues,patientName} from './patient-names.mjs?v=20261130-names2';
+import {clinicRosterUI} from './clinic-roster.mjs?v=20261130-names2';
+import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
+import {oatPhoneControls,moreIcon} from './oat-row-controls.mjs?v=20261130-names2';
+import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261130-names2';
 import {avaChartUrl} from './patient-links.mjs';
 import {appointmentsForDate,upcomingFriday,pacificDate} from './oat-schedule.mjs?v=20261117-purple1';
 import {dateCalendar} from './maid-date-calendar.mjs?v=20261113-combined1';
@@ -88,7 +89,7 @@ export function oatWorkspaceUI({host,clinic='oat-fh',title='OAT FH',onReload,onL
     host.querySelector('[data-calendar]').textContent='📅 '+formatDate(date.value);
     host.querySelector('.oat-day-heading h2').textContent=formatDate(date.value);
     const slots=roster?appointmentsForDate(roster,date.value):null;
-    const matches=slot=>[slot.patient?.name,slot.patient?.phn,slot.sourcePhn,slot.sourceName,slot.note,slot.time].join(' ').toLocaleLowerCase().includes(query)||(/^[-\d\s]+$/.test(query)&&[slot.sourcePhn,slot.patient?.phn].some(phn=>String(phn||'').replace(/\D/g,'').includes(query.replace(/\D/g,''))));
+    const matches=slot=>searchMatches(query,[...patientNameSearchValues(slot.patient),slot.patient?.phn,slot.sourcePhn,slot.sourceName,slot.note,slot.time]);
     const remaining=(slots||[]).filter(s=>!s.finished&&matches(s)),done=(slots||[]).filter(s=>s.finished&&matches(s));
     rows.replaceChildren(...remaining.map(rowFor));doneRows.replaceChildren(...done.map(rowFor));table.hidden=!remaining.length;empty.hidden=!!remaining.length;
     completed.hidden=!slots;completed.querySelector('.clinic-table-wrap').hidden=!done.length;completed.querySelector('[data-completed-empty]').hidden=!!done.length;

@@ -1,5 +1,5 @@
-import {patientName} from './patient-names.mjs?v=20261127-names1';
-import {nurseMessages} from './nurse-messages.mjs?v=20261127-names1';
+import {patientName} from './patient-names.mjs?v=20261130-names2';
+import {nurseMessages} from './nurse-messages.mjs?v=20261130-names2';
 
 export function nurseMessageDialog(root){
   const dialog=document.createElement('dialog');dialog.id='nurse-message-dialog';dialog.setAttribute('aria-labelledby','nurse-message-title');

@@ -10,7 +10,11 @@ The goal is consistent placement, symbols, hover labels, keyboard behaviour, val
 
 ## Patient names
 
-Patient-name presentation across the apps uses `public/patient-names.mjs`: Last, First, converting uniformly uppercase/lowercase words to normal capitalization while preserving established mixed case, accents and punctuation. Use structured last/first fields when available; never guess name order from an ambiguous unstructured string. Name copy actions use the same display value. Formatting does not mutate existing source records, patient keys or billing history. New-input helpers reuse this formatter. Conversational family-message text retains the approved given-name-first wording.
+Patient-name presentation across all rosters, Billing, Notes, MAID and OAT schedules/history uses `public/patient-names.mjs`: **Last, First (Preferred)**. Upper/lowercase words receive normal capitalization; established mixed case, accents, hyphens, apostrophes and the complete surname remain intact. For comma-delimited unstructured names, show the first given-name token and omit subsequent middle names. Explicit `lastName`/`firstName` fields take precedence, preserving a verified compound first name. Do not split ambiguous names without a known surname boundary.
+
+Use the first recorded nonempty `preferredName`, `shortName` or `nickname`, then a name already supplied in round/square brackets. Show it in round brackets; suppress a duplicate of the first name. Do not invent nicknames or treat arbitrary OAT aliases as preferred names. Search includes display, full source name, structured first/last names, all recorded short-name fields and existing name aliases; accents/case use the shared search behavior. Names remain local to each roster and are never joined by matching text.
+
+Name copy actions receive the patient object and copy the exact displayed value. TRIM normalization and new Notes identity snapshots retain name metadata; historical records are not rewritten. General editors and intake use full stored names (`fullPatientName`/`rosterName`), never display-shortened text. An unrelated field save must retain the full name. No automatic patient-data migration is part of this display/search feature. Conversational messages retain their approved given-name-first order with the same first/preferred-name treatment.
 
 ## TRIM individual nurse messages
 

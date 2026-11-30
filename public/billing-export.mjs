@@ -1,5 +1,5 @@
 // Durable export state. Clinical content and delivery evidence are separate.
-import {clone,addDays,validDate,validateLedger} from './core.mjs?v=20261119-export1';
+import {clone,addDays,validDate,validateLedger} from './core.mjs?v=20261130-names2';
 export const stable=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 export async function sha256(value){const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');}
 export function billingContent(e){const copy=clone(e);for(const k of ['batchId','updatedAt','createdAt'])delete copy[k];return copy;}
