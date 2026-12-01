@@ -51,7 +51,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
   const intake=new DocumentIntake({root:notesPath,notes,roster:async()=>(await rosterStore.load()).roster,ledger:async()=>(await store.load()).ledger,ai:chatgpt});
   allowed.add('context-refresh.mjs');allowed.add('service-lifecycle.mjs');
   for(const name of ['billing-corrections.mjs','billing-export.mjs','billing-pdf.mjs','billing-export-ui.mjs','billing-export.css','vendor/pdf/jspdf.umd.min.mjs','vendor/pdf/pdf.mjs','vendor/pdf/pdf.worker.mjs','vendor/pdf/NotoSans-Regular.ttf','vendor/pdf/NotoSans-Bold.ttf'])allowed.add(name);
-  allowed.add('billing-icons.mjs');allowed.add('billing-cards.css');
+  allowed.add('billing-card-state.mjs');allowed.add('billing-icons.mjs');allowed.add('billing-cards.css');
   allowed.add('clinic-roster.mjs');
   allowed.add('patient-names.mjs');
   allowed.add('field-copy.mjs');

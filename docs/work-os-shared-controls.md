@@ -45,10 +45,20 @@ Name, PHN and phone copy buttons sit to the right of their value (or phone icon)
 
 ## Ava EMR number controls
 
-- TRIM My/Other Patients have one Edit patient action in the three-dot menu. Its Ava EMR number section shows the current number or Not recorded and opens the shared Add/Edit Ava EMR number editor. There is no separate Ava menu action. Other Patients retains its existing unit/room fields alongside this section. Billing, matched Notes identities, MAID, facilities and OAT FH/Purple have no duplicate general patient editor and retain their direct Ava menu action. Do not place Ava editing beside the patient name.
+- TRIM My/Other Patients have one Edit patient action in the three-dot menu. Its Ava EMR number section shows the current number or Not recorded and opens the shared Add/Edit Ava EMR number editor. There is no separate Ava menu action. Other Patients retains its existing unit/room fields alongside this section. Billing reuses the full Roster menu on its left cards and opens the existing Roster Edit patient form; Ava editing lives in that form. Matched Notes identities, MAID, facilities and OAT FH/Purple retain their direct Ava menu action. Do not place Ava editing beside the patient name.
 - The patient name opens the chart when an Ava number is present. The menu action changes the identifier; chart navigation must not unexpectedly edit it. New-patient intake can collect the number in its form; editing existing identifiers uses the menu flow and the scoped editor.
 - The editor displays the selected patient's identity, validates the existing 6–10 digit format, checks duplicate assignment, and verifies the previous identifier before saving. Preserve identifier history where supported.
 - Label the field Ava EMR number. It is not the PHN. Do not create a second editable Ava field in Billing when the TRIM roster already owns it.
+
+## Billing screen scope
+
+Shared controls do not require all apps to expose all features. Billing's left patient cards contain identity/chart links, family calling, the full current Roster menu and an icon-only patient history shortcut. General management opens the existing Roster workflow; returning to Billing retains unfinished billing. Contact/Ava writes retain the shared scoped-save contract. Ambiguous or missing roster owners have no editing actions.
+
+The right panel contains patient heading, service date, billing codes, reason/ICD/time entry and billing warnings. It has no Documents, Billing history, phone/Ava or hospital-management actions. Hospital admission-day/114 restrictions remain visible as billing guidance.
+
+A left-arrow calendar shows prior recorded billing before the selected date. A right-arrow calendar remains at the right edge and shows the next 114 due date under the existing interval rules. A separate checked calendar shows only complete saved or imported billed codes for the selected date, labelled Billed today when it is today; it never substitutes for the due date or labels unsaved input as billed. Unknown history stays unknown. Compact visible dates have full dates in hover/focus labels. The final Roster history symbol also reports its last billing date on hover/focus without changing its click destination.
+
+TRIM Notes is a labelled footer control beside Work OS. Preserve its local process/deep-link behaviour and clinical draft recovery.
 
 ## Shared save contract
 
@@ -63,7 +73,7 @@ The scoped TRIM adapter is implemented in `public/roster-field-save.mjs` and con
 | App | Phone source | Ava source | Integration |
 | --- | --- | --- | --- |
 | TRIM Roster, My/Other Patients | `familyContacts` on selected record | Roster record | Primary direct dial; all numbers/contact editing in dots; Ava section inside Edit patient; scoped roster save |
-| TRIM Billing | Matched current TRIM roster | Matched current TRIM roster | Same owner and menu; preserve unsaved billing and historical identity |
+| TRIM Billing | Matched current TRIM roster | Matched current TRIM roster | Left-card full Roster menu and existing Roster editor; preserve unsaved billing and historical identity |
 | Notes | Exactly matched current TRIM roster key | Same TRIM owner | Shared actions delegate to roster editor; preserve typed note input; no demographic master in Notes JSON |
 | OAT Fraser Health / Purple | Respective clinic patient phone | Respective clinic Ava/history | Existing patient-phone workflow and shared Ava editor; clinic-owned guarded writes |
 | MAID | Typed `contacts` | MAID Ava/history | Shared primary/menu controls; guarded MAID repository actions, identity/field/etag checks and readback |

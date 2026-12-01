@@ -1,6 +1,6 @@
 # Work OS UI unification
 
-Reviewed November 30, 2026. This is the maintained cross-app design and exception map. Implementation is local until the release status in [the handover](work-os-handover.md) says otherwise. See [shared controls](work-os-shared-controls.md) for field ownership and save semantics.
+Reviewed December 1, 2026. This is the maintained cross-app design and exception map. Implementation is local until the release status in [the handover](work-os-handover.md) says otherwise. See [shared controls](work-os-shared-controls.md) for field ownership and save semantics.
 
 ## Direction
 
@@ -13,7 +13,7 @@ Rahul confirmed on November 30 that Work OS is used exclusively on computers. Fu
 | App | Implemented locally | Preserved workflow |
 | --- | --- | --- |
 | TRIM Roster, My/Other Patients | Primary family dial; contact panel in dots; one Edit patient action containing the Ava section; normalized search and shared menus | General patient/location editing remains staged for global Save; nurse/family copying remains direct |
-| TRIM Billing | Roster-owned primary dial and contact/Ava menu; shared search | Billing history and unfinished ledger edits remain independent |
+| TRIM Billing | Left cards: roster-owned family call, full Roster menu/edit, icon-only history, prior/next calendar arrows and separate saved-billed symbol. Right panel: billing only. | Existing patient editor, scoped saves, billing warnings/history and unfinished ledger edits remain independent |
 | OAT FH / Purple | Shared search/menu/hints and existing common field editors | Single patient-phone editor/copy/Call; appointment, status and care-confirmation workflows |
 | MAID | Guarded contact/Ava owner actions; role-specific primary dial and all-number menu | Lifecycle/planning forms and source/provenance fields |
 | Notes | Matched current roster owner actions; normalized search; responsive Rounds/Output layout | Unfinished clinical text and reviewed-note lifecycle; identity is not owned by Notes |
@@ -29,7 +29,7 @@ Billing History uses the same viewport-sized Work OS scroll container as roster 
 
 | Area | Current shared contract / deliberate exception |
 | --- | --- |
-| Navigation | Labelled app bar; horizontally contained at narrow widths. App selection and clinical drafts persist. |
+| Navigation | Labelled app bar; TRIM Notes lives in the footer beside Work OS and retains the local launch flow. App selection and clinical drafts persist. |
 | Identity and row actions | Names open charts; TRIM Ava editing sits inside Edit patient from dots. Other apps without a general patient editor retain direct Ava menu access. Family row uses dial + copy icons with written hover/focus labels. Compact dots menu has one phone icon opening a separate contacts panel for all numbers, dial/copy/edit/primary and repeated additions. TRIM Edit patient occupies the bottom-right cell of the four-column action grid, separated by a subtle divider; removal precedes it and retains its confirmation dialog. Other apps retain their existing removal layouts. |
 | Search | Shared normalized name/PHN/Ava matching where available, accessible magnifying-glass fields and preserved typing/caret. OAT retains alias matching; unavailable records remain distinct from no matches. |
 | Menus and hints | Shared viewport positioning, scroll containment, keyboard navigation and hover/focus hints. Existing status/removal actions keep their meaning. |
@@ -41,6 +41,12 @@ Billing History uses the same viewport-sized Work OS scroll container as roster 
 Field copying uses one shared icon, placement, hover/focus/touch behavior, feedback and manual fallback across all apps. MAID/OAT names and PHNs use the shared identity renderer, including OAT schedules and history; patient-name links remain separate from copy buttons. See the shared controls contract for missing fields and unmatched schedule names.
 
 Work OS opens on Roster with Search patients focused after loading, except explicit app links or restored forms/dialogs. The TRIM action grid gives every action a coloured icon/tint: phone green, active issue red, palliative purple, psychiatric blue, hospital amber, documents teal, removal red and edit green. **Edit patient is bottom-right in its own final column**, with a subtle divider; removal precedes it. Keyboard order follows visual order. The patient editor uses aligned fields and visible flag checkboxes, separate Ava/Family contacts cards and a final Save/Cancel row. Contact editing preserves the same patient's unfinished general form. The shared contact panel adds written Edit/Make primary buttons across TRIM, Billing, Notes, MAID and facilities; OAT keeps its single-patient-phone workflow.
+
+## Billing-focused design
+
+The physician-approved split is deliberate: share controls and persistence, not every capability on every page. Billing's full Roster menu lives only on the left; opening Edit patient uses the existing Roster form and retains the bill when returning. The right panel has no Documents, Billing history or More management controls. Admission/114 eligibility warnings remain. Keep prior billing (left-arrow calendar), next 114 due (right-arrow calendar at the right edge) and saved billed codes (checked calendar) separate; no charges-pending indicator. See the shared-controls contract for date semantics and missing history.
+
+114 reason presets retain the original ten and add physician-specified Acute stroke (436), Electrolyte abnormalities (276.1), Aspiration/pneumonia (485 and 507 in one preset), Peripheral edema (782.3), and Acute UTI (599). Presets fill editable reason/diagnosis fields; they never create charges automatically or change historical billing.
 
 ## TRIM direct messages and location fields
 

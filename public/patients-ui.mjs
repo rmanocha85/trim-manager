@@ -24,7 +24,7 @@ import {RosterRepository} from './roster-repository.mjs?v=20261127-names1';
 import {mergeRoster} from './roster-merge.mjs?v=20261127-names1';
 import {saveRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
 
-export async function patientsUI({host,onBirthDate=async()=>{},onChange=()=>{},onRoster=()=>{},onSaved=async()=>{},onUpload=()=>{},onHistory=()=>{},onBilling=()=>{},getLastBillingDate=()=>undefined}){
+export async function patientsUI({host,onBirthDate=async()=>{},onChange=()=>{},onRoster=()=>{},onSaved=async()=>{},onUpload=()=>{},onHistory=()=>{},onBilling=()=>{},getLastBillingDate=()=>undefined,onOpenRoster=()=>{}}){
 
 const MAX_D=17;
 const LIST_PAGES=[['cedar','cherry','hatzic','fern'],['dewdney','deroche','silver','stave']];
@@ -148,6 +148,48 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(field==='ava')avaEditor.show(matches[0]);else contactEditor.show(matches[0],index,primary,{readOnly:!editable,readOnlyMessage:'Finish or resolve the open roster operation to change contacts.'});
   }
   function openBilling(id){if(!inHistoryView)onBilling(patientKey(hospitalPatient(id)));}
+  function billingOwner(key){
+    const matches=[...liveRoster().patients,...liveRoster().otherPatients].filter(p=>patientKey(p)===key);
+    if(matches.length!==1)throw new Error('A unique current roster record is required for patient actions.');
+    return matches[0];
+  }
+  function billingActionsHTML(key){
+    const p=billingOwner(key);
+    return `<button type="button" class="roster-icon patient-actions-toggle" data-billing-patient-menu aria-label="Actions for ${esc(patientName(p))}" data-roster-tip="Patient actions">⋯</button>`+patientActionsMenu(p,otherPatients().some(o=>o.id===p.id),true);
+  }
+  function bindBillingActions(container){
+    container.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-billing-patient-menu],.patient-actions-menu button');
+      if(!button||button.disabled)return;
+      try{
+        const wrapper=button.closest('[data-roster-owner-key]'),p=billingOwner(wrapper.dataset.rosterOwnerKey);
+        let menu=wrapper.querySelector('.patient-actions-menu');
+        if(button.hasAttribute('data-billing-patient-menu')){
+          // Save/refresh may finish after the card was rendered. Read current guards.
+          if(!menu.matches(':popover-open')){
+            menu.outerHTML=patientActionsMenu(p,otherPatients().some(o=>o.id===p.id),true);
+            menu=wrapper.querySelector('.patient-actions-menu');
+          }
+          prepareMenuToggle(menu,button);return;
+        }
+        menu.hidePopover();
+        if(button.hasAttribute('data-contact-index')){editIdentityFromBilling(patientKey(p),'contact');return;}
+        const match=/^(\w+)\((.*)\)$/.exec(button.dataset.click||'');
+        const allowed=new Set(['openActiveIssue','togglePatientFlag','editHospitalDates','uploadDocuments','promptDel','startEdit']);
+        if(!match||!allowed.has(match[1]))throw new Error('Unknown patient action.');
+        const args=argumentsFor(match[2],button);
+        if(args[0]!==String(p.id))throw new Error('Patient identity changed. Reopen the menu.');
+        if(match[1]!=='uploadDocuments'&&!hospitalEditable())throw new Error('Finish or resolve the current roster operation first.');
+        // General management uses the actual roster workflow, retaining Billing drafts.
+        if(['openActiveIssue','editHospitalDates','promptDel','startEdit'].includes(match[1])){
+          onOpenRoster();showTab('all-patients');g('roster-search').value=p.phn||p.name;render();
+        }
+        if(match[1]==='startEdit')args[1]=0;
+        await actions[match[1]](...args);
+        if(match[1]==='startEdit')root.querySelector('.roster-edit input')?.focus();
+      }catch(error){fieldFeedback(error.message);}
+    });
+  }
   const review=document.createElement('dialog');review.id='roster-conflict-dialog';root.append(review);
   function showRosterConflicts(){
     const detail=value=>value===undefined?'Removed / not present':typeof value==='object'?JSON.stringify(value,null,2):String(value);
@@ -271,7 +313,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(host.hidden||hasForm()||root.querySelector('dialog[open]')||document.querySelector('dialog[open]'))return;
     g('roster-search').focus({preventScroll:true});
   }
-  const api={focusSearch,refreshProfiles:()=>{if(!hasForm())render();},editIdentity:editIdentityFromBilling,pendingChanges:()=>dirty&&loadedRosterJSON?TrimRoster.pendingRosterChanges(JSON.parse(loadedRosterJSON),liveRoster()):[],activate:()=>{if(issueDraft)renderIssueEditor();else if(!hasForm())showTab('all-patients');},render,setHospitalStay,connect,save,refresh,reload:gConnect,state:()=>({dirty,busy:saving||refreshing||pendingSaves>0,error:localError||writeBlocked,ready,mode:repository?.mode,draft:hasForm()}),hasChanges:()=>dirty||hasForm()||pendingSaves>0,beforeLock:async()=>{await serial;},roster:()=>liveRoster()};
+  const api={focusSearch,billingActionsHTML,bindBillingActions,refreshProfiles:()=>{if(!hasForm())render();},editIdentity:editIdentityFromBilling,pendingChanges:()=>dirty&&loadedRosterJSON?TrimRoster.pendingRosterChanges(JSON.parse(loadedRosterJSON),liveRoster()):[],activate:()=>{if(issueDraft)renderIssueEditor();else if(!hasForm())showTab('all-patients');},render,setHospitalStay,connect,save,refresh,reload:gConnect,state:()=>({dirty,busy:saving||refreshing||pendingSaves>0,error:localError||writeBlocked,ready,mode:repository?.mode,draft:hasForm()}),hasChanges:()=>dirty||hasForm()||pendingSaves>0,beforeLock:async()=>{await serial;},roster:()=>liveRoster()};
   const rosterHospitalEditor=hospitalEditor({patients:api,guard:guardHospitalEdit,notify:text=>setSS(text,true),host:root,dialogId:'roster-hospital-dialog'});
   function hospitalEditable(){return ready&&!inHistoryView&&!writeBlocked&&!saving&&!refreshing&&!pendingSaves&&!localError&&!hasForm();}
   function guardHospitalEdit(){if(!hospitalEditable())throw new Error('Finish or resolve the current Patient edit before changing hospital dates.');}

@@ -32,11 +32,11 @@ try{
   assert.equal(await history.innerText(),'');assert.equal(await history.locator('svg').count(),1);
   const historySvg=await history.locator('svg').evaluate(el=>el.outerHTML);
   assert.equal(await card.locator('.last-billing svg').count(),1);
-  assert.equal(await card.locator('.last-billing').innerText(),formatDate(addDays(today(),-12)));
-  assert.equal(await card.locator('.next-billing').innerText(),formatDate(addDays(today(),2)));
-  const lastSymbol=card.getByRole('img',{name:'Last billing',exact:true}),nextSymbol=card.getByRole('img',{name:'Next routine billing',exact:true});
+  assert.equal(await card.locator('.last-billing').innerText(),formatDate(addDays(today(),-5)).replace(/^[^,]+, /,''));
+  assert.equal(await card.locator('.next-billing').innerText(),formatDate(addDays(today(),2)).replace(/^[^,]+, /,''));
+  const lastSymbol=card.getByRole('img',{name:/^Prior billing:/}),nextSymbol=card.getByRole('img',{name:/^Next 114 due:/});
   await lastSymbol.hover();
-  assert.equal(await lastSymbol.evaluate(el=>getComputedStyle(el,'::after').content),'"Last billing"');
+  assert.equal(await lastSymbol.evaluate(el=>getComputedStyle(el,'::after').content),JSON.stringify('Prior billing: '+formatDate(addDays(today(),-5))));
   assert.equal(await lastSymbol.evaluate(el=>getComputedStyle(el,'::after').display),'block');
   await lastSymbol.click();assert.equal(await page.locator('.patient.selected').count(),0);
   await nextSymbol.focus();assert.equal(await nextSymbol.evaluate(el=>getComputedStyle(el,'::after').display),'block');
@@ -44,7 +44,7 @@ try{
   await page.locator('#search').focus();
   assert.equal(await card.locator('.flag-psych').count(),1);assert.equal(await card.locator('.pflag').count(),0);
   const box=await card.boundingBox(),empty=await page.locator('#editor').boundingBox(),list=await page.locator('.roster-area').boundingBox();
-  assert.ok(box.height<130,JSON.stringify(box));assert.ok(empty.height<180,JSON.stringify(empty));assert.ok(Math.abs(list.width/empty.width-.88/1.12)<.01,'Keep the original list/editor width balance');
+  assert.ok(box.height<180,JSON.stringify(box));assert.ok(empty.height<180,JSON.stringify(empty));assert.ok(Math.abs(list.width/empty.width-.88/1.12)<.01,'Keep the original list/editor width balance');
   const searchTop=(await page.locator('#search').boundingBox()).y;
   await page.locator('#roster').evaluate(el=>el.scrollTop=500);assert.equal((await page.locator('#search').boundingBox()).y,searchTop);await page.locator('#roster').evaluate(el=>el.scrollTop=0);
   await card.getByRole('button',{name:'Copy PHN for '+patients[0].name,exact:true}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[0].phn);assert.equal(await page.locator('.patient.selected').count(),0);
@@ -65,7 +65,7 @@ try{
     assert.ok(most.y>=phn.y+phn.height-1||most.x>=phn.x+phn.width-1,JSON.stringify({width,phn,most}));
     for(const flag of await card.locator('.patient-flag').all()){
       const flagBox=await flag.boundingBox();
-      assert.ok(flagBox.x+flagBox.width<=bounds.x||flagBox.y>=bounds.y+bounds.height,JSON.stringify({width,flagBox,bounds}));
+      assert.ok(flagBox.x+flagBox.width<=bounds.x||flagBox.y+flagBox.height<=bounds.y,JSON.stringify({width,flagBox,bounds}));
     }
   }
   await page.setViewportSize({width:1600,height:1050});await page.locator('[data-section=patients]').click();
@@ -73,30 +73,30 @@ try{
   assert.equal(await rosterHistory.locator('svg').evaluate(el=>el.outerHTML),historySvg);
   await rosterHistory.click();await page.locator('#history-content tbody tr').waitFor();assert.match(await page.locator('#history-content').innerText(),/14077/);
   assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),ledger);assert.deepEqual(JSON.parse(await readFile(rosterPath,'utf8')),roster);assert.deepEqual(errors,[]);
-  // An open editor and entered charges are independent visual states.
+  // Unsaved input never changes the saved billed indicator.
   await page.locator('[data-tab=billing]').click();await card.locator('[data-patient]').press('Enter');
   assert.equal(await card.locator('[data-patient]').getAttribute('aria-pressed'),'true');
   assert.equal(await card.locator('.billing-entry-status').count(),0);
   await page.locator('[data-code="00127"]').click();
-  assert.equal(await card.locator('.billing-entry-status').innerText(),'Charges entered');
-  assert.equal(await card.locator('.billing-entry-status').isVisible(),true);
+  assert.equal(await card.locator('.billed-today').count(),0);
+  assert.equal(await card.locator('.next-billing').innerText(),formatDate(addDays(today(),2)).replace(/^[^,]+, /,''));
   await page.locator('[data-code="14077"]').click();
   const diagnosis=page.locator('.code-details').filter({has:page.locator('[data-remove-code="14077"]')}).locator('[data-field="diagnosis"]');
   await diagnosis.fill('401 250 311 414');
-  assert.equal(await card.locator('.billing-entry-status').innerText(),'Needs information');
-  assert.equal(await card.locator('.billing-entry-status.needs-information').count(),1);
-  await diagnosis.fill('401');assert.equal(await card.locator('.billing-entry-status').innerText(),'Charges entered');
+  assert.match(await page.locator('#editor-issues').innerText(),/needs information/);
+  assert.equal(await card.locator('.billed-today').count(),0);
+  await diagnosis.fill('401');assert.equal(await card.locator('.billed-today').count(),0);
   await page.locator('[data-code="14077"]').click();
-  assert.equal(await card.locator('.billing-entry-status').innerText(),'Charges entered');
+  assert.equal(await card.locator('.billed-today').count(),0);
   const second=page.locator('.patient-row').nth(1);await second.locator('[data-patient]').press('Enter');
   assert.equal(await card.locator('[data-patient]').getAttribute('aria-pressed'),'false');
-  assert.equal(await card.locator('.billing-entry-status').innerText(),'Charges entered');
+  assert.equal(await card.locator('.billed-today').count(),0);
   assert.equal(await second.locator('[data-patient]').getAttribute('aria-pressed'),'true');
   assert.equal(await second.locator('.billing-entry-status').count(),0);
   assert.equal(await page.locator('#editor .code-chip.on').count(),0);
   const groupBox=await page.locator('#roster .unit').first().boundingBox(),secondBox=await second.boundingBox();
   await page.screenshot({path:'work/billing-card-symbols.png',clip:{x:groupBox.x,y:groupBox.y,width:groupBox.width,height:secondBox.y+secondBox.height-groupBox.y}});
-  await second.getByRole('img',{name:'Last billing',exact:true}).hover();
+  await second.getByRole('img',{name:/^Prior billing:/}).hover();
   await page.screenshot({path:'work/billing-card-clock-hover.png',clip:{x:groupBox.x,y:groupBox.y,width:groupBox.width,height:secondBox.y+secondBox.height-groupBox.y}});
   assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),ledger);assert.deepEqual(errors,[]);
   console.log('PASS compact cards, weekday dates, shared history action, PHN copying, unchanged selection/billing, sticky search, transient refresh feedback, desktop/tablet/mobile layout, and unchanged fixture files.');
