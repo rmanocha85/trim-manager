@@ -27,6 +27,8 @@ TRIM new-patient reminders remain in **New patient tasks outstanding** until bot
 
 Billing History uses the same viewport-sized Work OS scroll container as roster views, so long history remains reachable when the surrounding host page does not scroll. Keep bottom content clear of the fixed utility bar.
 
+All Billing sections share that scroll container and reserved scrollbar width. Billing navigation sits above the optional service-date calendar in both visual and keyboard order, so History can hide that calendar without moving the navigation. History keeps its independent date filter; switching sections does not change the service date. Notes retains its existing calendar/navigation arrangement.
+
 | Area | Current shared contract / deliberate exception |
 | --- | --- |
 | Navigation | Labelled app bar; TRIM Notes lives in the footer beside Work OS and retains the local launch flow. App selection and clinical drafts persist. |
@@ -45,6 +47,8 @@ Work OS opens on Roster with Search patients focused after loading, except expli
 ## Billing-focused design
 
 The physician-approved split is deliberate: share controls and persistence, not every capability on every page. Billing's full Roster menu lives only on the left; opening Edit patient uses the existing Roster form and retains the bill when returning. The right panel has no Documents, Billing history or More management controls. Admission/114 eligibility warnings remain. Keep prior billing (left-arrow calendar), next 114 due (right-arrow calendar at the right edge) and saved billed codes (checked calendar) separate; no charges-pending indicator. See the shared-controls contract for date semantics and missing history.
+
+Billing uses compact cards: room/name and patient tools share the first line, PHN/age/MOST and the saved-billed indicator are grouped below, and prior/next billing dates stay in the bottom strip. Narrow card columns wrap tools below the name to retain readable long names. Reuse the shared identity/copy/phone/menu renderers; this Billing-only layout does not replace the table, schedule or note layouts in the other apps.
 
 114 reason presets retain the original ten and add physician-specified Acute stroke (436), Electrolyte abnormalities (276.1), Aspiration/pneumonia (485 and 507 in one preset), Peripheral edema (782.3), and Acute UTI (599). Presets fill editable reason/diagnosis fields; they never create charges automatically or change historical billing.
 

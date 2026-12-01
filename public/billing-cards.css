@@ -1,16 +1,20 @@
 /* Billing cards own patient tools; the editor contains only billing controls. */
 #billing .patient-row{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--paper);margin:0 0 10px;container-type:inline-size;overflow:visible}
 #billing .patient-row:has(.patient.selected){background:var(--pale);border-color:var(--green);box-shadow:inset 3px 0 var(--green)}
-#billing .patient-row .patient{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:8px;padding:12px 12px 4px;border:0;background:transparent;box-shadow:none}
-#billing .patient-identity{grid-template-columns:minmax(110px,1fr) 42px 90px;gap:4px 8px}
-#billing .identity-new{grid-row:auto}
-#billing .billing-card-content{min-width:0}
-#billing .billing-card-actions-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 10px}
-#billing .billing-patient-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px;margin-left:auto}
+#billing .patient-row .patient{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;min-height:0;padding:10px 12px 6px;border:0;background:transparent;box-shadow:none}
+#billing .patient .room{grid-column:1;grid-row:1;min-width:34px;margin:0;align-self:center;padding:4px 5px}
+#billing .patient .billing-card-name{grid-column:2;grid-row:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:auto;min-width:0;font-size:13px}
+#billing .billing-card-name .workos-copy-field{min-width:0;flex:1}
+#billing .billing-card-name .identity-name{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#billing .billing-card-details{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;min-width:0}
+#billing .billing-card-details .identity-demographics{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+#billing .billing-card-details .identity-age{text-align:left}
+#billing .billing-card-details .billed-today{margin-left:auto}
+#billing .billing-patient-tools{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:3px;min-width:0}
 #billing .billing-patient-tools .contact-role{display:none}
-#billing .billing-patient-tools>.contact-missing{font-size:11px}
-#billing .billing-patient-tools .patient-actions-toggle{order:2}
-#billing .billing-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin:5px 12px 0;padding:10px 0}
+#billing .billing-patient-tools>.contact-missing{font-size:11px;max-width:90px;white-space:normal}
+#billing .billing-patient-tools .patient-actions-toggle{order:2;width:32px;height:32px;padding:4px;flex:none}
+#billing .billing-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-top:1px solid var(--line);margin:0 12px;padding:8px 0}
 #billing .last-billing,#billing .next-billing,#billing .billed-today{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:12px;min-width:0}
 #billing .next-billing{margin-left:auto;text-align:right;justify-content:flex-end;color:var(--green)}
 #billing .next-billing.billing-due{color:#805615}
@@ -38,10 +42,7 @@
 #workspace>header .save-summary{position:relative}
 #drive-feedback{position:absolute;top:calc(100% + 8px);right:0;z-index:20;max-width:min(300px,calc(100vw - 28px));width:max-content;padding:8px 12px;border:1px solid #cbd8cd;border-radius:7px;background:#f1f7ef;color:#28583b;box-shadow:0 3px 12px #183a2812;font-size:12px;line-height:1.4}
 #drive-feedback[hidden]{display:none}
-@media(max-width:1000px){#billing .patient-identity{grid-template-columns:minmax(105px,1fr) 42px;gap:3px 8px}#billing .identity-most{grid-column:1/-1;grid-row:3}#billing .patient-row .patient{padding-left:9px;gap:7px;grid-template-columns:34px minmax(0,1fr)}}
-@media(max-width:760px){#billing .billing-grid{grid-template-columns:minmax(0,1fr)}#billing .patient-identity{grid-template-columns:minmax(110px,1fr) 42px 84px}#billing .identity-most{grid-column:3;grid-row:2}}
-@media(max-width:420px){#billing .patient-identity{grid-template-columns:minmax(100px,1fr) 42px}#billing .identity-most{grid-column:1/-1;grid-row:3}}
-@media(pointer:coarse){#billing .patient-card-history{width:44px;height:44px;top:4px;right:3px}}
+@media(max-width:760px){#billing .billing-grid{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){#billing .patient-card-history,#billing .billing-patient-tools .patient-actions-toggle{width:44px;height:44px}}
 /* The original list/editor column proportions come from balanced.css. */
-@container (max-width:460px){#billing .patient-identity{grid-template-columns:minmax(0,1fr) 42px;gap:3px 8px}#billing .identity-most{grid-column:1/-1;grid-row:3}}
-@container (max-width:340px){#billing .patient-identity{grid-template-columns:minmax(0,1fr)}#billing .identity-age{grid-column:1;grid-row:3;text-align:left}#billing .identity-most{grid-row:4}}
+@container (max-width:360px){#billing .patient-row .patient{grid-template-columns:auto minmax(0,1fr);gap:5px 8px}#billing .billing-patient-tools{grid-column:1/-1;grid-row:2}#billing .billing-card-details{grid-row:3}}

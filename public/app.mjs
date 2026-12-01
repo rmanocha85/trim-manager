@@ -1,7 +1,7 @@
 import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {refreshIdentities} from './patient-identity.mjs?v=20261130-names2';
 import {documentIntakeUI,PROFILE_FILE_ID} from './intake-ui.mjs?v=20261130-names2';
-import {billingUI} from './billing-ui.mjs?v=20261201-billing-focus1';
+import {billingUI} from './billing-ui.mjs?v=20261201-compact-cards1';
 import {patientsUI} from './patients-ui.mjs?v=20261201-billing-focus1';
 import {Session,saveIndicator} from './session.mjs?v=20261115-manual1';
 import {clinicRosterUI} from './clinic-roster.mjs?v=20261130-roster-edit1';
@@ -110,6 +110,11 @@ function showSection(value){
     b.hidden=group!==value;
   });
   const history=value==='billing'&&lastTab.billing==='history';
+  const sidebar=document.querySelector('.sidebar');
+  sidebar.classList.toggle('billing-sidebar',value==='billing');
+  // Keep navigation above the optional calendar, in visual and keyboard order.
+  const firstSidebarItem=value==='billing'?sidebar.querySelector('nav'):$('calendar');
+  if(sidebar.firstElementChild!==firstSidebarItem)sidebar.prepend(firstSidebarItem);
   $('calendar').hidden=history||value==='settings'||value==='notes'&&!laptopRuntime();
   $('header-billing-date').hidden=history||clinic||['patients','settings'].includes(value)||value==='notes'&&!laptopRuntime();
   $('header-billing-date').querySelector('small').textContent=value==='notes'?'Visit date':'Billing for';

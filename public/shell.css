@@ -3,7 +3,7 @@
 #workspace{padding-bottom:var(--app-utility-height)}
 @media screen {
   #workspace:has(> :is(#il-workspace,#patients-workspace,#maid-workspace,#oat-fh-workspace,#oat-purple-workspace):not([hidden])),
-  #workspace:has(#history:not([hidden])) {
+  #workspace:has(.billing-sidebar) {
     box-sizing:border-box;
     height:100dvh;
     overflow:auto;
@@ -16,6 +16,8 @@
 .app-utility button:hover,.app-utility button[aria-pressed=true]{background:#eaf3e9;color:#235b36}
 .app-utility svg{width:16px;height:16px}
 .shell{min-height:calc(100dvh - var(--billing-header-height) - var(--app-utility-height))}
+.billing-sidebar nav{margin-top:0}
+.billing-sidebar #calendar{margin-top:14px}
 @media(min-width:761px){.sidebar{height:calc(100dvh - var(--billing-header-height) - var(--app-utility-height))}.editor{max-height:calc(100dvh - var(--billing-header-height) - var(--app-utility-height) - 24px)}#billing[data-mode=routine] .roster-area{height:calc(100dvh - var(--billing-header-height) - var(--app-utility-height) - 105px)}}
 #workspace>header{display:grid;grid-template-areas:"brand sections date actions";grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;padding:6px 12px}
 #workspace>header .brand{grid-area:brand}
