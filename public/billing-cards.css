@@ -1,8 +1,12 @@
 /* Billing cards own patient tools; the editor contains only billing controls. */
-#billing .patient-row{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--paper);margin:0 0 10px;container-type:inline-size;overflow:visible}
-#billing .patient-row:has(.patient.selected){background:var(--pale);border-color:var(--green);box-shadow:inset 3px 0 var(--green)}
+#billing #roster .unit{border:0;background:transparent;overflow:visible;margin-bottom:18px}
+#billing #roster .unit-heading{border-radius:5px;margin-bottom:8px}
+#billing .patient-row{position:relative;border:1px solid #aebbad;border-radius:9px;background:var(--paper);margin:0 0 12px;box-shadow:0 2px 3px #183a2812;container-type:inline-size;overflow:visible}
+#billing .patient-row:hover{border-color:#7b967e}
+#billing .patient-row:has(.patient.selected){background:#e1ecde;border-color:var(--green);box-shadow:inset 4px 0 var(--green),0 2px 4px #183a281c}
 #billing .patient-row .patient{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;min-height:0;padding:10px 12px 6px;border:0;background:transparent;box-shadow:none}
 #billing .patient .room{grid-column:1;grid-row:1;min-width:34px;margin:0;align-self:center;padding:4px 5px}
+#billing .patient.selected .room{background:var(--green);border-color:var(--green);color:white}
 #billing .patient .billing-card-name{grid-column:2;grid-row:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:auto;min-width:0;font-size:13px}
 #billing .billing-card-name .workos-copy-field{min-width:0;flex:1}
 #billing .billing-card-name .identity-name{min-width:0;white-space:normal;overflow-wrap:anywhere}
@@ -14,7 +18,8 @@
 #billing .billing-patient-tools .contact-role{display:none}
 #billing .billing-patient-tools>.contact-missing{font-size:11px;max-width:90px;white-space:normal}
 #billing .billing-patient-tools .patient-actions-toggle{order:2;width:32px;height:32px;padding:4px;flex:none}
-#billing .billing-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-top:1px solid var(--line);margin:0 12px;padding:8px 0}
+#billing .billing-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-top:1px solid #d3dbcf;border-radius:0 0 8px 8px;background:#f0f3ec;margin:0;padding:8px 12px}
+#billing .patient-row:has(.patient.selected) .billing-card-meta{background:#d6e5d1;border-top-color:#b8cdb2;box-shadow:inset 4px 0 var(--green)}
 #billing .last-billing,#billing .next-billing,#billing .billed-today{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:12px;min-width:0}
 #billing .next-billing{margin-left:auto;text-align:right;justify-content:flex-end;color:var(--green)}
 #billing .next-billing.billing-due{color:#805615}

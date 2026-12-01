@@ -4,13 +4,11 @@ Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**Implemented, tested and deployed:** compact Billing cards and stable Billing sidebar, [PR #10](https://github.com/rmanocha85/trim-manager/pull/10), merged as `7d7810c`. Asset version `20261201-compact-cards1`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46756042762); all five changed public assets match committed bytes. The permanent checkout is back on `main`.
+**Implemented and tested locally; not deployed:** clearer Billing card separation and removal of the redundant heading/help row, branch `codex/billing-card-separation`, based on `5101f76`. Asset version `20261201-card-separation1`. Production remains PR #10 below.
 
-- Cards group room/name with the existing phone/history/full Roster menu; PHN, age, MOST and saved billed codes sit together underneath. Prior/next dates remain in the bottom strip. Desktop cards are about 120px high; narrow columns wrap tools below names. Shared copy/chart/phone/menu behaviour and billing persistence are preserved.
-- Billing navigation precedes the optional calendar in visual and keyboard order. All five sections reserve the same scrollbar space; History no longer moves the menu. The service date and History date filter remain independent. Notes launch/navigation and source were not changed.
-- Validation: 386 unit tests and syntax for 251 modules pass. Synthetic browser checks pass for compact cards, long names/empty demographics/ambiguous contacts, all five sidebar positions at 1440/1024px, dates, billing modes, long History scrolling, hospital restrictions and shared contact/Ava saves, cancellation, failure and concurrency. Desktop/laptop screenshots inspected. The shared-control focus assertion now waits for the dialog close event instead of racing it.
-- Live hosted verification passed at 1440/1024px with intercepted synthetic Google data and zero real data writes: compact cards, stable navigation across all five Billing sections, unchanged service dates, phone/history/full editor, saved indicators and retained billing drafts. Desktop/laptop screenshots inspected.
-- One broader `roster-billing` save-status assertion fails identically on unchanged `8e0d775`; tracked in the pending list alongside the six established unrelated browser failures. No claim that the full browser suite passed. No production patient data was used or modified. Durable layout decisions are in the UI plan.
+- Billing unit groups no longer form a continuous light panel. Individual cards have stronger outlines, a subtle shadow, visible gaps and a tinted date strip. The selected card has a stronger green treatment and room badge. Compact geometry, shared patient controls and stable sidebar behaviour remain.
+- Removed the repeated Concern/Routine Billing title and help row above search; the selected sidebar item identifies the mode, and the Billing section retains its accessible mode label. Search and the editor start at the top. Notes is unchanged.
+- Validation: Billing module syntax plus the existing `billing-redesign` and `billing-cards` synthetic browser checks pass, including all section positions, desktop/laptop layout, long names, missing/ambiguous contacts, copy/history/menu actions, billing draft retention and save-failure/cancel handling. Synthetic screenshots inspected. The previously recorded unrelated browser failures remain in the pending list.
 
 ## Current verified production release
 
