@@ -24,7 +24,7 @@ import {RosterRepository} from './roster-repository.mjs?v=20261127-names1';
 import {mergeRoster} from './roster-merge.mjs?v=20261127-names1';
 import {saveRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
 
-export async function patientsUI({host,onBirthDate=async()=>{},onChange=()=>{},onRoster=()=>{},onSaved=async()=>{},onUpload=()=>{},onHistory=()=>{},onBilling=()=>{}}){
+export async function patientsUI({host,onBirthDate=async()=>{},onChange=()=>{},onRoster=()=>{},onSaved=async()=>{},onUpload=()=>{},onHistory=()=>{},onBilling=()=>{},getLastBillingDate=()=>undefined}){
 
 const MAX_D=17;
 const LIST_PAGES=[['cedar','cherry','hatzic','fern'],['dewdney','deroche','silver','stave']];
@@ -704,7 +704,9 @@ function billingActions(p) {
   const message = '<button type="button" class="roster-icon roster-patient-message roster-nurse-message" aria-label="Copy nurse message" data-roster-tip="Copy message to nurse" data-click="copyPatientMessage(\''+id+'\',\'nurse\')">'+nurseMessageIcon+'</button><button type="button" class="roster-icon roster-patient-message roster-family-message" aria-label="Copy family message" data-roster-tip="Copy message to family" data-click="copyPatientMessage(\''+id+'\',\'family\')">'+familyMessageIcon+'</button>';
 
   const billing = `<button type="button" class="roster-icon" aria-label="Open billing" data-roster-tip="Open billing" data-click="openBilling('${id}')"><svg ${icon}><circle cx="12" cy="12" r="9.5"/><path d="M12 5.5v13m3-10h-4.2a2.1 2.1 0 0 0 0 4.2h2.4a2.1 2.1 0 0 1 0 4.2H9"/></svg></button>`;
-  const history = `<button type="button" class="roster-icon roster-billing-history" aria-label="Billing history" data-roster-tip="Billing history" data-click="openBillingHistory('${id}')">${billingHistoryIcon}</button>`;
+  const last = getLastBillingDate(patientKey(p));
+  const historyTip = last ? 'Last billing: '+formatDate(last) : last===null ? 'No billing recorded' : 'Billing history unavailable';
+  const history = `<button type="button" class="roster-icon roster-billing-history" aria-label="Billing history" aria-description="${esc(historyTip)}" data-roster-tip="${esc(historyTip)}" data-click="openBillingHistory('${id}')">${billingHistoryIcon}</button>`;
   return `<span class="roster-billing-actions">${inHistoryView ? '' : message+billing}${history}</span>`;
 }
 function rosterName(p,showIssue){

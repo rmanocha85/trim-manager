@@ -18,6 +18,10 @@ Use the first recorded nonempty `preferredName`, `shortName` or `nickname`, then
 
 Name copy actions receive the patient object and copy the exact displayed value. TRIM normalization and new Notes identity snapshots retain name metadata; historical records are not rewritten. General editors and intake use full stored names (`fullPatientName`/`rosterName`), never display-shortened text. An unrelated field save must retain the full name. No automatic patient-data migration is part of this display/search feature. Conversational messages retain their approved given-name-first order with the same first/preferred-name treatment.
 
+## TRIM billing history hover
+
+The final billing/history icon in TRIM My/Other Patients shows the latest recorded billing date on hover and keyboard focus, with the same information as its accessible description. Use Billing's existing history identity groups and last-billing calculation; distinguish no billing recorded from unavailable history. Clicking retains the existing Billing history navigation. Other apps retain their own billing controls.
+
 ## TRIM individual nurse messages
 
 My Patients and Other Patients use the same direct clipboard path. Only `palliativeFlag === true` selects “Patient is currently palliative. Could you please give me an update on how they’re doing?” as the body, including when an active issue also exists. Keep the patient/unit header, Thanks! and Dr Rahul Manocha signature. For this palliative header, add the floor from the confirmed `NURSING_FLOORS` mapping; omit it for unknown or conflicting unit mappings and ignore legacy roster floor metadata. Do not infer the protocol from MOST or psychiatric flags. Non-palliative messages retain their existing active-issue wording and header. Family messages and batch nurse preparation retain their separate behavior. Copying opens no editor and changes no records or save state. Other apps do not acquire TRIM-specific message behavior.

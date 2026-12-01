@@ -4,6 +4,10 @@ Updated Monday, November 30, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
+**Implemented and tested locally; not deployed:** `codex/roster-last-billing-hover` changes the final Roster billing/history icon's hover/focus hint to the latest recorded billing date, with empty/unavailable states and an accessible description. My/Other Patients share the implementation and Billing's existing identity grouping/date calculation; click handlers and patient data are unchanged. Synthetic checks passed for both roster types, same-name identity separation, empty history, keyboard focus, both billing destinations and zero data writes. The existing roster/billing browser test and syntax checks for 248 modules pass. Assets use `20261130-billing-hover1`; production remains the release below.
+
+## Previous released batch
+
 **Implemented, tested and deployed:** [PR #7](https://github.com/rmanocha85/trim-manager/pull/7) merged as `955f09f` after Rahul authorized publication. Assets `20261130-roster-edit1`; permanent checkout returned to `main`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46533334352). All 11 changed public assets match committed bytes. Live hosted checks passed for Roster startup/search focus, menu colours/Edit placement, patient form, phone panel and Ava cancellation using synthetic intercepted data with zero data writes.
 
 - Opening Work OS defaults to Roster and focuses Search patients after loading. Explicit links to other apps and recovered patient forms/dialogs retain their own destination/focus. Billing-oriented browser checks now select Billing explicitly.

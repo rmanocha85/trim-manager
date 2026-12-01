@@ -716,6 +716,11 @@ async function openLaptopWorkspace(){
       }finally{$('connect').disabled=false;$('connect').removeAttribute('aria-busy');}
     },
     render:renderAll,
+    lastBillingDate:key=>{
+      if(!ledger)return undefined;
+      const group=patientHistoryGroups(ledger,people()).find(g=>g.keys.has(key));
+      return [...(group?.keys||[key])].map(k=>lastBilling(ledger,k)).filter(Boolean).sort().at(-1)||null;
+    },
     state:()=>({adapter,ledger,roster,date:date(),people:ledger?people():[]}),
     save:async()=>{await syncSession(true);if(dirty||blocked)throw new Error('Resolve the TRIM Billing conflict before finishing this save.');},
     status:()=>({dirty,busy:saving||checking||loadingLatest,error:mergeConflicts.length>0,ready:!!ledger,mode:adapter?.mode}),
