@@ -33,7 +33,7 @@ async function setup(page){
 async function open(page,section){
  await page.goto(origin+'/?section='+section);await page.locator('#workspace').waitFor();
  if(section==='patients'){await page.locator('[data-section=patients]').click();return page.locator('#patients-workspace [data-roster-patient=one]');}
- if(section==='billing'){await page.locator('.patient').first().click();return page.locator('#editor');}
+ if(section==='billing'){await page.locator('.patient').first().click();return page.locator('.patient-row:has(.patient.selected)');}
  if(section==='notes'){await page.locator('[data-tab=rounds]').click();await page.locator('[data-detail]').first().click();return page.locator('.rounds-detail');}
  if(section.startsWith('oat-')){const host=page.locator('#'+section+'-workspace');await host.getByRole('button',{name:'Active patients',exact:true}).click();return host.locator('[data-oat-patients] tbody tr').first();}
  return page.locator(section==='maid'?'#maid-workspace tbody tr':'#il-workspace tbody tr').first();
