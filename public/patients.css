@@ -8,6 +8,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
 #removed-list{overflow-x:auto;margin-top:16px}
+.roster-ownership-heading{display:flex;align-items:baseline;gap:12px;margin:18px 0 12px;font:600 18px/1.4 var(--sans);color:var(--text)}
+.roster-ownership-heading span{font-size:12px;font-weight:400;color:var(--muted)}
+.roster-ownership-group+.roster-ownership-group{margin-top:32px;padding-top:8px;border-top:2px solid var(--border)}
 /* The quick return stays beside the admission date in both live rosters. */
 .roster-table.roster-table{min-width:1370px}
 .roster-table .col-contacts{width:104px}
