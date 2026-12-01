@@ -7,7 +7,7 @@ import {blankLedger,upsertEntry} from '../public/core.mjs';
 const dir=await mkdtemp(path.join(os.tmpdir(),'billing-redesign-')),file=n=>path.join(dir,n);
 const patient={id:'one',name:'Example, Morgan',phn:'0000000001',ava:'123456',unit:'north',room:'214',codes:'401',dateOfBirth:'1944-04-01',mostStatus:'DNACPR M2',familyContacts:[{name:'Alex Example',relationship:'Daughter',phone:'604-555-0101',primary:true}]};
 const second={...patient,id:'two',name:'Example, Avery',phn:'0000000002',ava:'123457',room:'216',familyContacts:[]};
-const other={...patient,id:'other',name:'Example, Robin',phn:'0000000003',ava:'123458',room:'218'};
+const other={...patient,id:'other',name:'Example-With-A-Long-Surname, Alexandria',phn:'0000000003',ava:'123458',room:'218',dateOfBirth:'',familyContacts:[{name:'Example, Sam',phone:'604-555-0102'},{name:'Example, Taylor',phone:'604-555-0103'}]};
 const roster={patients:[patient,second],otherPatients:[other],units:[{id:'north',name:'EXAMPLE NORTH'}],removedPatients:[],billingDates:[]};
 let ledger=blankLedger('billing-redesign');ledger.baselines['phn:'+patient.phn]={date:'2026-11-17'};ledger.baselines['phn:'+second.phn]={date:'2026-11-23'};
 ledger=upsertEntry(ledger,{...patient,key:'phn:'+patient.phn,panel:true},'2026-12-01',[{code:'00114',units:1,diagnosis:'401',reason:'Synthetic review'}]);
@@ -25,7 +25,33 @@ try{
  assert.equal(await first.locator('a[href="tel:6045550101"]').count(),1);
  await first.locator('[data-patient]').click();
  assert.equal(await page.locator('#editor .patient-document-actions,#editor .billing-history,#editor .hospital-menu,#editor .workos-identity-actions').count(),0);
- for(const width of [1440,1024]){await page.setViewportSize({width,height:1050});const row=await first.boundingBox(),due=await first.locator('.next-billing').boundingBox(),prior=await first.locator('.last-billing').boundingBox();assert.ok(Math.abs(due.y-prior.y)<4);assert.ok(row.x+row.width-due.x-due.width<20);await page.screenshot({path:'work/billing-redesign-'+width+'.png'});}
+ for(const width of [1440,1024]){
+  await page.setViewportSize({width,height:1050});
+  const row=await first.boundingBox(),due=await first.locator('.next-billing').boundingBox(),prior=await first.locator('.last-billing').boundingBox(),name=await first.locator('.billing-card-name').boundingBox(),tools=await first.locator('.billing-patient-tools').boundingBox();
+  assert.ok(Math.abs(due.y-prior.y)<4);assert.ok(row.x+row.width-due.x-due.width<20);
+  assert.ok(row.height<=(width===1440?130:180),JSON.stringify({width,row}));
+  if(width===1440)assert.ok(tools.x>=name.x+name.width-1&&tools.y<name.y+name.height,'Patient tools share the name row');
+  else assert.ok(tools.y>=name.y+name.height,'Narrow cards wrap tools below the name');
+  const longCard=card('phn:'+other.phn);
+  assert.match(await longCard.innerText(),/Age —/);assert.match(await longCard.innerText(),/Choose primary in/);
+  assert.equal(await longCard.locator('a[href^="tel:"]').count(),0,'Ambiguous family numbers must not guess a primary');
+  for(const item of await longCard.locator('.billing-card-name,.billing-patient-tools,.billing-card-details,.billing-card-meta').all()){
+   const bounds=await item.boundingBox(),parent=await longCard.boundingBox();assert.ok(bounds.x>=parent.x&&bounds.x+bounds.width<=parent.x+parent.width,JSON.stringify({width,bounds,parent}));
+  }
+  const longName=await longCard.locator('.identity-name').boundingBox(),longTools=await longCard.locator('.billing-patient-tools').boundingBox();
+  assert.ok(longName.x+longName.width<=longTools.x||longName.y+longName.height<=longTools.y,'Long chart links cannot overlap patient tools');
+  const nav=page.locator('.sidebar nav'),before=await nav.boundingBox(),serviceDate=await page.locator('#service-date').inputValue();
+  assert.ok(await nav.evaluate(el=>el===el.parentElement.firstElementChild),'Navigation precedes calendar in keyboard order');
+  for(const tab of ['history','review','reports','routine','billing']){
+   await page.locator('.sidebar [data-tab='+tab+']').click();
+   assert.equal(await page.locator('.sidebar [data-tab='+tab+']').evaluate(el=>document.activeElement===el),true,'Section navigation retains keyboard focus');
+   const after=await nav.boundingBox();
+   assert.ok(Math.abs(before.x-after.x)<1&&Math.abs(before.y-after.y)<1,JSON.stringify({width,tab,before,after}));
+   assert.equal(await page.locator('#service-date').inputValue(),serviceDate);
+   if(tab==='history'){assert.equal(await page.locator('#calendar').isVisible(),false);await page.screenshot({path:'work/billing-history-stable-'+width+'.png'});}
+  }
+  await page.screenshot({path:'work/billing-redesign-'+width+'.png'});
+ }
  await page.setViewportSize({width:1440,height:1050});
  await first.locator('[data-card-history]').click();await page.locator('#history-patient-summary h2').waitFor();assert.match(await page.locator('#history-patient-summary').innerText(),/Example, Morgan/);await page.locator('[data-tab=billing]').click();
  await next.locator('[data-patient]').click();await page.locator('#editor [data-code="00114"]').click();
@@ -40,5 +66,5 @@ try{
  const otherCard=card('phn:'+other.phn);await openMenu(otherCard);await otherCard.getByRole('button',{name:'Edit patient',exact:true}).click();await rosterRoot.locator('[data-location-edit=other]').waitFor();assert.equal(await rosterRoot.locator('#er-other').inputValue(),'218');await rosterRoot.locator('.roster-edit').getByRole('button',{name:'Cancel',exact:true}).click();await page.locator('[data-section=billing]').click();
  assert.deepEqual(JSON.parse(await readFile(file('roster.json'),'utf8')),roster);assert.deepEqual(JSON.parse(await readFile(file('billing.json'),'utf8')),ledger);
  await page.locator('#sync').click();await page.locator('#local-changes').filter({hasText:'Saved to folder'}).waitFor();await next.locator('.billed-today').waitFor();assert.match(await next.locator('.billed-today').innerText(),/114/);assert.equal(await next.locator('.next-billing').innerText(),'Dec 15, 2026');
- assert.deepEqual(errors,[]);console.log('PASS billing-only editor, left-card owner controls/history, saved billed symbol, stable dates, all five presets, draft preservation, contact failure/cancel, other-patient identity and laptop layout.');
+ assert.deepEqual(errors,[]);console.log('PASS compact desktop/laptop cards, long names and ambiguous contacts, stable sidebar across all Billing sections, billing-only editor, saved indicators, presets, draft preservation, contact failure/cancel and owner identity.');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));if(!path.resolve(dir).startsWith(path.resolve(os.tmpdir())+path.sep))throw Error('Unexpected fixture path');await rm(dir,{recursive:true,force:true});}
