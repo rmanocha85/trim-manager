@@ -29,7 +29,7 @@ try{
     await page.locator('#roster .billing-phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[1].phn);
     assert.equal(await page.locator('#editor h2').innerText(),title);assert.equal(await readFile(billingPath,'utf8'),initial);
   }
-  await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();assert.equal(await page.locator('#editor .billing-phn-copy,#billing-copy-phn').count(),1);
+  await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();assert.equal(await page.locator('#editor .billing-phn-copy,#billing-copy-phn').count(),0);
   await diagnosis().fill('250 311 V66.7');assert.doesNotMatch(await page.locator('#editor-issues').innerText(),/needs information/);
   assert.equal(await page.locator('[data-field=diagnosis]').nth(1).inputValue(),'250 311 V66.7');
   await diagnosis().fill('250 311 V66.7 401');assert.match(await page.locator('#editor-issues').innerText(),/up to 3/);

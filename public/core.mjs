@@ -30,7 +30,12 @@ export const REASON_PRESETS = [
   {reason:'Worsening chronic pain',diagnosis:'338'},
   {reason:'Influenza',diagnosis:'487'},
   {reason:'Cough and COVID',diagnosis:'C19'},
-  {reason:'Hyperglycemia and diabetes management',diagnosis:'250'}
+  {reason:'Hyperglycemia and diabetes management',diagnosis:'250'},
+  {reason:'Acute stroke',diagnosis:'436'},
+  {reason:'Electrolyte abnormalities',diagnosis:'276.1'},
+  {reason:'Aspiration/pneumonia',diagnosis:'485 507'},
+  {reason:'Peripheral edema',diagnosis:'782.3'},
+  {reason:'Acute UTI',diagnosis:'599'}
 ];
 // Only a deliberate start-time edit fills a missing end; imports and manual ends are untouched.
 export function defaultConferenceEnd(item){

@@ -24,7 +24,7 @@ const save=async()=>{await ready();await page.locator('#sync').click();await sav
 const readBilling=async()=>JSON.parse(await readFile(billingPath,'utf8'));
 try{
   await page.goto(`http://127.0.0.1:${server.address().port}/?section=billing`);await page.locator('.patient').first().waitFor();await saved();
-  assert.deepEqual(await page.locator('.app-sections button').allTextContents(),['Roster','Billing','Notes','MAID','OAT Fraser Health','OAT Purple','Carrington','Cedarbrooke','The Cedars','Pleasantview']);
+  assert.deepEqual(await page.locator('.app-sections button').allTextContents(),['Roster','Billing','MAID','OAT Fraser Health','OAT Purple','Carrington','Cedarbrooke','The Cedars','Pleasantview']);
   assert.deepEqual(await page.locator('#calendar .calendar-weekdays span').allTextContents(),['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
   for(const mode of ['billing','routine']){
     await page.locator(`[data-tab="${mode}"]`).click();
@@ -34,7 +34,7 @@ try{
     assert.match(await link.getAttribute('rel'),/noopener/);assert.equal(await link.locator('xpath=ancestor::button').count(),0);
     const popup=context.waitForEvent('page');await link.click();const chart=await popup;await chart.waitForLoadState();assert.equal(chart.url(),'https://www.avaemr.ca/patients/123456');await chart.close();
     assert.equal(await page.locator('#editor h2').innerText(),selected);assert.equal((await readBilling()).entries.length,0);
-    await page.locator('.patient').click();assert.equal(await page.locator('#editor .ava-chart-link').count(),1);
+    await page.locator('.patient').click();assert.equal(await page.locator('#editor .ava-chart-link').count(),0);
     for(const i of [1,2]){await page.locator('#search').fill(patients[i].phn);assert.equal(await page.locator('#roster .ava-chart-link').count(),0);}
   }
   await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();await page.locator('[data-code="14077"]').click();

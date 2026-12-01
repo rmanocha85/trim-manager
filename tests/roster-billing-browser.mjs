@@ -81,7 +81,7 @@ try {
   for (const label of ['Open billing','Billing history']) {
     const action = record.getByRole('button',{name:label,exact:true});
     await action.focus();
-    assert.equal(await root.locator('.roster-tip:popover-open').innerText(),label);
+    assert.equal(await root.locator('.roster-tip:popover-open').innerText(),label==='Billing history'?'No billing recorded':label);
     assert.equal(await action.locator('svg').isVisible(),true);
   }
   for(const [id,key] of [['second','roster:second'],['sample','phn:0000000001']]){

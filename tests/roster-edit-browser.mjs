@@ -20,7 +20,7 @@ try{
  for(const section of ['','patients','invalid','billing','notes','maid','oat-fh','oat-purple','carrington','cedarbrook','the-cedars','pleasantview']){
   await page.goto(origin+(section?'/?section='+section:'/'));await page.locator('#workspace').waitFor();
   const expected=['','invalid'].includes(section)?'patients':section;
-  assert.equal(await page.locator('.app-sections [aria-pressed=true]').getAttribute('data-section'),expected);
+  assert.equal(await page.locator('[data-section][aria-pressed=true]').getAttribute('data-section'),expected);
   if(expected==='patients')await focused();else assert.equal(await root.isVisible(),false);
  }
  await page.goto(origin);await focused();await page.keyboard.type('Alex');assert.equal(await root.locator('#roster-search').inputValue(),'Alex');assert.equal(await root.locator('[data-roster-patient]').count(),1);await root.locator('#roster-search').fill('');

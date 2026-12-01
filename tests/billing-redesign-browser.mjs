@@ -1,0 +1,44 @@
+// Synthetic records only; all network services blocked and all storage temporary.
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,writeFile,mkdir,rm} from 'node:fs/promises';
+import os from 'node:os';import path from 'node:path';import {chromium} from 'playwright';
+import {createServer} from './server-fixture.mjs';
+import {blankLedger,upsertEntry} from '../public/core.mjs';
+const dir=await mkdtemp(path.join(os.tmpdir(),'billing-redesign-')),file=n=>path.join(dir,n);
+const patient={id:'one',name:'Example, Morgan',phn:'0000000001',ava:'123456',unit:'north',room:'214',codes:'401',dateOfBirth:'1944-04-01',mostStatus:'DNACPR M2',familyContacts:[{name:'Alex Example',relationship:'Daughter',phone:'604-555-0101',primary:true}]};
+const second={...patient,id:'two',name:'Example, Avery',phn:'0000000002',ava:'123457',room:'216',familyContacts:[]};
+const other={...patient,id:'other',name:'Example, Robin',phn:'0000000003',ava:'123458',room:'218'};
+const roster={patients:[patient,second],otherPatients:[other],units:[{id:'north',name:'EXAMPLE NORTH'}],removedPatients:[],billingDates:[]};
+let ledger=blankLedger('billing-redesign');ledger.baselines['phn:'+patient.phn]={date:'2026-11-17'};ledger.baselines['phn:'+second.phn]={date:'2026-11-23'};
+ledger=upsertEntry(ledger,{...patient,key:'phn:'+patient.phn,panel:true},'2026-12-01',[{code:'00114',units:1,diagnosis:'401',reason:'Synthetic review'}]);
+const fixtures={'roster.json':roster,'billing.json':ledger,'maid-roster.json':{schemaVersion:1,patients:[]},'oat-fh-roster.json':{schemaVersion:1,clinic:'oat-fh',patients:[]},'oat-purple-roster.json':{schemaVersion:1,clinic:'oat-purple',patients:[]}};
+await Promise.all(Object.entries(fixtures).map(([name,value])=>writeFile(file(name),JSON.stringify(value))));await mkdir('work',{recursive:true});
+const server=createServer({rosterPath:file('roster.json'),billingPath:file('billing.json'),notesPath:file('notes'),lockPath:file('lock')});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true,channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[];
+page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-01T20:00:00Z'));await page.route('https://**/*',r=>r.abort());
+const card=key=>page.locator('.patient-row').filter({has:page.locator('[data-patient="'+key+'"]')}),first=card('phn:'+patient.phn),next=card('phn:'+second.phn),rosterRoot=page.locator('#patients-workspace');
+const openMenu=async row=>{await row.locator('[data-billing-patient-menu]').click();await row.locator('.patient-actions-menu:popover-open').waitFor();};
+try{
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await first.waitFor();
+ assert.equal(await page.locator('.app-sections [data-section=notes]').count(),0);assert.equal(await page.locator('.app-utility [data-section=notes]').innerText(),'TRIM Notes');
+ assert.equal(await first.locator('.last-billing').innerText(),'Nov 17, 2026');assert.equal(await first.locator('.next-billing').innerText(),'Dec 15, 2026');assert.equal(await first.locator('.billed-today').innerText(),'114');assert.equal(await next.locator('.billed-today').count(),0);
+ assert.equal(await first.locator('a[href="tel:6045550101"]').count(),1);
+ await first.locator('[data-patient]').click();
+ assert.equal(await page.locator('#editor .patient-document-actions,#editor .billing-history,#editor .hospital-menu,#editor .workos-identity-actions').count(),0);
+ for(const width of [1440,1024]){await page.setViewportSize({width,height:1050});const row=await first.boundingBox(),due=await first.locator('.next-billing').boundingBox(),prior=await first.locator('.last-billing').boundingBox();assert.ok(Math.abs(due.y-prior.y)<4);assert.ok(row.x+row.width-due.x-due.width<20);await page.screenshot({path:'work/billing-redesign-'+width+'.png'});}
+ await page.setViewportSize({width:1440,height:1050});
+ await first.locator('[data-card-history]').click();await page.locator('#history-patient-summary h2').waitFor();assert.match(await page.locator('#history-patient-summary').innerText(),/Example, Morgan/);await page.locator('[data-tab=billing]').click();
+ await next.locator('[data-patient]').click();await page.locator('#editor [data-code="00114"]').click();
+ const presets=[['Acute stroke','436'],['Electrolyte abnormalities','276.1'],['Aspiration/pneumonia','485 507'],['Peripheral edema','782.3'],['Acute UTI','599']];
+ for(const [reason,diagnosis] of presets){await page.locator('[data-reason-preset]').filter({hasText:reason}).click();assert.equal(await page.locator('#editor [data-field=reason]').first().inputValue(),reason);assert.equal(await page.locator('#editor [data-field=diagnosis]').first().inputValue(),diagnosis);}
+ assert.equal(await next.locator('.billed-today').count(),0);assert.equal(await next.locator('.next-billing').innerText(),'Dec 7, 2026');
+ // The same full menu and general editor; the billing draft survives navigation/cancel.
+ await openMenu(first);assert.equal(await first.locator('.patient-actions-menu button').count(),8);await first.getByRole('button',{name:'Edit patient',exact:true}).click();await rosterRoot.locator('.roster-edit').waitFor();assert.equal(await rosterRoot.locator('#en-one').inputValue(),patient.name);await rosterRoot.locator('#er-one').fill('Unfinished room');await rosterRoot.locator('.roster-edit').getByRole('button',{name:'Cancel',exact:true}).click();await page.locator('[data-section=billing]').click();assert.equal(await page.locator('#editor [data-field=reason]').first().inputValue(),'Acute UTI');
+ // Contact editor is shared; cancel and failed save preserve the billing draft.
+ await openMenu(first);await first.getByRole('button',{name:'Phone numbers',exact:true}).click();const panel=page.getByRole('dialog',{name:'Phone numbers',exact:true});await panel.getByRole('button',{name:'Edit number',exact:true}).click();const contact=page.getByRole('dialog',{name:'Family contact',exact:true});await contact.getByLabel('Phone number',{exact:true}).fill('604-555-0199');await page.route('**/api/roster/document',r=>r.request().method()==='PUT'?r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic failure'})}):r.continue());await contact.getByRole('button',{name:'Save contact'}).click();await contact.getByRole('alert').filter({hasText:'Synthetic failure'}).waitFor();assert.equal(await contact.getByLabel('Phone number',{exact:true}).inputValue(),'604-555-0199');await contact.getByRole('button',{name:'Cancel'}).click();await panel.getByRole('button',{name:'Close phone numbers'}).click();await page.unroute('**/api/roster/document');assert.equal(await page.locator('#editor [data-field=reason]').first().inputValue(),'Acute UTI');
+ // Other Patients use their existing owner editor, never a same-name record.
+ const otherCard=card('phn:'+other.phn);await openMenu(otherCard);await otherCard.getByRole('button',{name:'Edit patient',exact:true}).click();await rosterRoot.locator('[data-location-edit=other]').waitFor();assert.equal(await rosterRoot.locator('#er-other').inputValue(),'218');await rosterRoot.locator('.roster-edit').getByRole('button',{name:'Cancel',exact:true}).click();await page.locator('[data-section=billing]').click();
+ assert.deepEqual(JSON.parse(await readFile(file('roster.json'),'utf8')),roster);assert.deepEqual(JSON.parse(await readFile(file('billing.json'),'utf8')),ledger);
+ await page.locator('#sync').click();await page.locator('#local-changes').filter({hasText:'Saved to folder'}).waitFor();await next.locator('.billed-today').waitFor();assert.match(await next.locator('.billed-today').innerText(),/114/);assert.equal(await next.locator('.next-billing').innerText(),'Dec 15, 2026');
+ assert.deepEqual(errors,[]);console.log('PASS billing-only editor, left-card owner controls/history, saved billed symbol, stable dates, all five presets, draft preservation, contact failure/cancel, other-patient identity and laptop layout.');
+}finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));if(!path.resolve(dir).startsWith(path.resolve(os.tmpdir())+path.sep))throw Error('Unexpected fixture path');await rm(dir,{recursive:true,force:true});}
