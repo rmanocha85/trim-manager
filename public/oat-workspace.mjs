@@ -1,6 +1,6 @@
 import {searchMatches} from './workos-ui.mjs';
 import {patientNameSearchValues,patientName} from './patient-names.mjs?v=20261130-names2';
-import {clinicRosterUI} from './clinic-roster.mjs?v=20261130-roster-edit1';
+import {clinicRosterUI} from './clinic-roster.mjs?v=20261201-maid-numbering1';
 import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
 import {oatPhoneControls,moreIcon} from './oat-row-controls.mjs?v=20261130-names2';
 import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261130-names2';

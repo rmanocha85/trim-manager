@@ -4,13 +4,7 @@ Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**Implemented, tested and deployed:** compact Billing cards and stable Billing sidebar, [PR #10](https://github.com/rmanocha85/trim-manager/pull/10), merged as `7d7810c`. Asset version `20261201-compact-cards1`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46756042762); all five changed public assets match committed bytes. The permanent checkout is back on `main`.
-
-- Cards group room/name with the existing phone/history/full Roster menu; PHN, age, MOST and saved billed codes sit together underneath. Prior/next dates remain in the bottom strip. Desktop cards are about 120px high; narrow columns wrap tools below names. Shared copy/chart/phone/menu behaviour and billing persistence are preserved.
-- Billing navigation precedes the optional calendar in visual and keyboard order. All five sections reserve the same scrollbar space; History no longer moves the menu. The service date and History date filter remain independent. Notes launch/navigation and source were not changed.
-- Validation: 386 unit tests and syntax for 251 modules pass. Synthetic browser checks pass for compact cards, long names/empty demographics/ambiguous contacts, all five sidebar positions at 1440/1024px, dates, billing modes, long History scrolling, hospital restrictions and shared contact/Ava saves, cancellation, failure and concurrency. Desktop/laptop screenshots inspected. The shared-control focus assertion now waits for the dialog close event instead of racing it.
-- Live hosted verification passed at 1440/1024px with intercepted synthetic Google data and zero real data writes: compact cards, stable navigation across all five Billing sections, unchanged service dates, phone/history/full editor, saved indicators and retained billing drafts. Desktop/laptop screenshots inspected.
-- One broader `roster-billing` save-status assertion fails identically on unchanged `8e0d775`; tracked in the pending list alongside the six established unrelated browser failures. No claim that the full browser suite passed. No production patient data was used or modified. Durable layout decisions are in the UI plan.
+**Implemented and tested; deployment requested:** MAID-only release from production `5101f76`, porting the numbering fix from `442cd0c`. Asset version `20261201-maid-numbering1`. Active and History each start at 1; search retains selected-list numbers. Synthetic checks passed for Active/History/All, moves/reactivation, empty/search states, desktop/laptop widths and unchanged OAT FH/Purple numbering; existing MAID loading and six lifecycle/roster checks pass. Hosted verification is pending. Unreleased Billing card separation/tint changes remain on the local development branch and are excluded from this release.
 
 ## Current verified production release
 
