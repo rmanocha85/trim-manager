@@ -1,8 +1,14 @@
 # Work OS — development handover
 
-Updated Monday, November 30, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**Implemented and tested locally; deployment pending:** `codex/copy-hover-laptop` removes the shared touchscreen opacity override, so laptops with a fine primary pointer and hover reveal copies on hover/focus even when a secondary touchscreen exists. Larger touch targets and touch-only visibility remain. CSS version `20261201-copy-hover1`. This is a presentation-only change across all apps; no record or persistence code changes. Synthetic copy checks pass across all ten app views for desktop, hybrid CSS cascade, touch-only fallback, clipboard failure and unchanged records/zero record writes. Syntax checks pass for 248 modules.
+
+**Separate unreleased work preserved:** `codex/roster-last-billing-hover` at `6b1be16` remains in the permanent checkout. Its Roster last-billing-date hints are implemented/tested locally, not included in this copy-control release. Billing redesign is outside this batch.
+
+## Previous released batch
 
 **Implemented, tested and deployed:** [PR #7](https://github.com/rmanocha85/trim-manager/pull/7) merged as `955f09f` after Rahul authorized publication. Assets `20261130-roster-edit1`; permanent checkout returned to `main`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46533334352). All 11 changed public assets match committed bytes. Live hosted checks passed for Roster startup/search focus, menu colours/Edit placement, patient form, phone panel and Ava cancellation using synthetic intercepted data with zero data writes.
 
