@@ -6,7 +6,7 @@ Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 **Implemented and tested locally; not deployed:** clearer Billing card separation and removal of the redundant heading/help row, branch `codex/billing-card-separation`, based on `5101f76`. Asset version `20261201-card-separation1`. Production remains PR #10 below.
 
-- Billing unit groups no longer form a continuous light panel. Individual cards have stronger outlines, a subtle shadow, visible gaps and a tinted date strip. The selected card has a stronger green treatment and room badge. Compact geometry, shared patient controls and stable sidebar behaviour remain.
+- Billing unit groups no longer form a continuous light panel. Individual cards have stronger outlines, a subtle shadow and visible gaps. The date area uses the same background as the rest of the card, per the latest correction. The selected card has a stronger green treatment and room badge. Compact geometry, shared patient controls and stable sidebar behaviour remain.
 - Removed the repeated Concern/Routine Billing title and help row above search; the selected sidebar item identifies the mode, and the Billing section retains its accessible mode label. Search and the editor start at the top. Notes is unchanged.
 - Validation: Billing module syntax plus the existing `billing-redesign` and `billing-cards` synthetic browser checks pass, including all section positions, desktop/laptop layout, long names, missing/ambiguous contacts, copy/history/menu actions, billing draft retention and save-failure/cancel handling. Synthetic screenshots inspected. The previously recorded unrelated browser failures remain in the pending list.
 

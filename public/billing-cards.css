@@ -18,8 +18,8 @@
 #billing .billing-patient-tools .contact-role{display:none}
 #billing .billing-patient-tools>.contact-missing{font-size:11px;max-width:90px;white-space:normal}
 #billing .billing-patient-tools .patient-actions-toggle{order:2;width:32px;height:32px;padding:4px;flex:none}
-#billing .billing-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-top:1px solid #d3dbcf;border-radius:0 0 8px 8px;background:#f0f3ec;margin:0;padding:8px 12px}
-#billing .patient-row:has(.patient.selected) .billing-card-meta{background:#d6e5d1;border-top-color:#b8cdb2;box-shadow:inset 4px 0 var(--green)}
+#billing .billing-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-top:1px solid #d3dbcf;border-radius:0 0 8px 8px;background:transparent;margin:0;padding:8px 12px}
+#billing .patient-row:has(.patient.selected) .billing-card-meta{border-top-color:#b8cdb2}
 #billing .last-billing,#billing .next-billing,#billing .billed-today{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:12px;min-width:0}
 #billing .next-billing{margin-left:auto;text-align:right;justify-content:flex-end;color:var(--green)}
 #billing .next-billing.billing-due{color:#805615}
