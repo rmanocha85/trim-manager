@@ -230,7 +230,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
     loadStatus.textContent=loadState==='error'?loadMessage+(loaded?(maid?' Showing the last loaded list; changes are disabled until reload succeeds.':' Showing the last loaded list.'): ''):loaded?`Refreshing ${title} patients…`:`Loading ${title} patients…`;
     const showPlanning=maid;
     const appPatients=maid?maidAppPatients(patients):patients.filter(p=>p.status===view);
-    const inView=appPatients.map((patient,index)=>({patient,index})).filter(({patient})=>!maid||view==='all'||(isProvisionPending(patient)?'active':patient.status)===view);
+    const inView=appPatients.filter(patient=>!maid||view==='all'||(isProvisionPending(patient)?'active':patient.status)===view).map((patient,index)=>({patient,index}));
     const visible=inView.filter(({patient:p})=>maid?searchMatches(query,[...patientNameSearchValues(p),p.phn,p.ava,patientLocation(p),p.plannedProvision?.location,p.plannedProvision?.address,...appContacts(p.contacts).map(c=>c.name)]):oatPatientMatches(p,query));
     count.textContent=!loaded?(loadState==='loading'?'Loading patients…':loadState==='error'?'Patient list unavailable':'Patient list not loaded'):`${visible.length} of ${inView.length} patients`;
     empty.hidden=visible.length>0;

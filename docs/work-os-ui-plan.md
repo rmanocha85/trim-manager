@@ -19,6 +19,8 @@ Rahul confirmed on November 30 that Work OS is used exclusively on computers. Fu
 | Notes | Matched current roster owner actions; normalized search; responsive Rounds/Output layout | Unfinished clinical text and reviewed-note lifecycle; identity is not owned by Notes |
 | All four facility rosters | Guarded contact/Ava editing, primary/menu contacts, search/hints | Facility/group placement, legacy Pleasantview identifier field and conditional saves |
 
+MAID row numbers belong to the selected list: Active and History each start at 1, while All numbers the combined list. Moving a patient between lists renumbers each list. Search preserves the patient's number within that selected list; these display numbers never change stored identifiers. OAT retains its existing separate Active/History numbering.
+
 ## Shared interaction rules
 
 Patient names share `public/patient-names.mjs` across TRIM Roster/Billing, Notes, MAID, OAT FH/Purple, and facilities. Display and copy use Last, First (Preferred) with consistent capitalization; source identities and clinical narrative text remain intact. Preserve mixed-case spelling, accents and punctuation; do not infer surname boundaries.
