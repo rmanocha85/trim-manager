@@ -16,6 +16,7 @@ await Promise.all(Object.entries(fixtures).map(([name,value])=>writeFile(file(na
 const server=createServer({rosterPath:file('roster.json'),billingPath:file('billing.json'),notesPath:file('notes'),lockPath:file('lock')});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[];
 page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-01T20:00:00Z'));await page.route('https://**/*',r=>r.abort());
+await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copiedPhone=value;}}}));
 const card=key=>page.locator('.patient-row').filter({has:page.locator('[data-patient="'+key+'"]')}),first=card('phn:'+patient.phn),next=card('phn:'+second.phn),rosterRoot=page.locator('#patients-workspace');
 const openMenu=async row=>{await row.locator('[data-billing-patient-menu]').click();await row.locator('.patient-actions-menu:popover-open').waitFor();};
 try{
@@ -32,6 +33,22 @@ try{
   assert.ok(row.height<=(width===1440?130:180),JSON.stringify({width,row}));
   if(width===1440)assert.ok(tools.x>=name.x+name.width-1&&tools.y<name.y+name.height,'Patient tools share the name row');
   else assert.ok(tools.y>=name.y+name.height,'Narrow cards wrap tools below the name');
+  const phone=first.locator('.billing-card-phone a[href^="tel:"]'),copy=first.locator('.billing-card-phone [data-copy-value]'),history=first.locator('[data-card-history]');
+  const phoneBefore=await phone.boundingBox(),historyBox=await history.boundingBox();
+  assert.ok(phoneBefore.y>=historyBox.y+historyBox.height&&Math.abs(phoneBefore.x+phoneBefore.width/2-historyBox.x-historyBox.width/2)<1,'Phone sits directly below History');
+  await page.locator('#search').hover();
+  assert.equal(await copy.evaluate(el=>getComputedStyle(el).opacity),'0');
+  await phone.hover();
+  await page.waitForFunction(el=>getComputedStyle(el).opacity==='1',await copy.elementHandle());
+  assert.deepEqual(await phone.boundingBox(),phoneBefore,'Hover reveals Copy without moving the phone');
+  await history.focus();await page.keyboard.press('Tab');
+  assert.equal(await first.locator('[data-billing-patient-menu]').evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Tab');assert.equal(await phone.evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Tab');assert.equal(await copy.evaluate(el=>el===document.activeElement),true);
+  await next.locator('[data-patient]').click();await phone.hover();await copy.click();
+  assert.equal(await page.evaluate(()=>window.copiedPhone),patient.familyContacts[0].phone);
+  assert.equal(await next.locator('[data-patient]').getAttribute('aria-pressed'),'true','Phone copy must not change the selected patient');
+  await first.locator('[data-patient]').click();
   const longCard=card('phn:'+other.phn);
   assert.match(await longCard.innerText(),/Age —/);assert.match(await longCard.innerText(),/Choose primary in/);
   assert.equal(await longCard.locator('a[href^="tel:"]').count(),0,'Ambiguous family numbers must not guess a primary');
