@@ -81,6 +81,28 @@ try{
   }
   console.log('PASS desktop clipboard, layout and failure recovery: '+section);
  }
+ // Simulate an additional coarse pointer while retaining the real desktop hover/fine
+ // queries. Playwright's hasTouch alone replaces the primary pointer with coarse.
+ for(const section of sections){
+  const scope=await open(page,section);await scope.locator('.name-copy').waitFor();
+  await page.evaluate(()=>{
+   if(!matchMedia('(hover:hover) and (pointer:fine)').matches)throw Error('Expected desktop primary pointer');
+   const sheet=[...document.styleSheets].find(s=>s.href?.includes('roster-phone.css'));
+   const rule=[...sheet.cssRules].find(r=>r.conditionText==='(any-pointer: coarse)'&&r.cssText.includes('button.workos-copy'));
+   if(!rule)throw Error('Missing additional coarse pointer rule');
+   rule.media.mediaText='all';
+  });
+  for(const button of await scope.locator('.workos-copy').all()){
+   await page.mouse.move(0,0);await button.evaluate(el=>el.getRootNode().activeElement?.blur());
+   assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'0',section+' hybrid hides at rest');
+   const before=await button.boundingBox();await button.locator('..').hover();
+   assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'1',section+' hybrid reveals on hover');
+   assert.deepEqual(await button.boundingBox(),before,'Hybrid hover preserves layout');
+   await page.mouse.move(0,0);await button.focus();
+   assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'1',section+' hybrid reveals on focus');
+  }
+ }
+ console.log('PASS hybrid additional-coarse-pointer cascade across every app.');
  const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),mobile=await touch.newPage();await setup(mobile);
  for(const section of sections){const scope=await open(mobile,section);await scope.locator('.name-copy').waitFor();for(const button of await scope.locator('.workos-copy').all()){assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'1');const b=await button.boundingBox();assert.ok(b.width>=44&&b.height>=44,section+' touch target');}if(section==='maid')await mobile.screenshot({path:'work/shared-copy-maid-touch.png'});}
  await touch.close();
