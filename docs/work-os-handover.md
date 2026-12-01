@@ -4,6 +4,10 @@ Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
+**Roster release prepared; deployment pending:** `codex/roster-layout-release` puts **My Patients** first and **Other Patients** below the entire panel in the combined Roster. Each group keeps its own priority/unit sections, counts, search results, doctor/ICD columns and collapse controls. Ownership, patient records and Billing/Notes scope are unchanged. Asset version `20261201-roster-ownership1`. Release-branch synthetic roster ownership checks passed at 1440/1024 widths, as did the existing roster editor checks (empty roster, search, save failure/retry, cancellation and draft preservation).
+
+This release starts from `405fb5f` and preserves the Billing and MAID releases below. The separate local intake-display shutdown fix remains in the permanent checkout on `codex/intake-display-refresh` (`5e02f80`); it is not part of this website-only release. Keep the concurrent Billing phone-placement work separate.
+
 **Implemented, tested and deployed:** clearer Billing card separation, untinted dates and removal of the redundant heading/help row, [PR #12](https://github.com/rmanocha85/trim-manager/pull/12), merged as `b1fba04`. Billing CSS/shell asset version `20261201-card-separation2`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46758905370); all four changed public assets plus the two preserved MAID/OAT modules match committed bytes.
 
 - Billing unit groups no longer form a continuous light panel. Individual cards have stronger outlines, a subtle shadow and visible gaps. The date area uses the same background as the rest of the card, per the latest correction. The selected card has a stronger green treatment and room badge. Compact geometry, shared patient controls and stable sidebar behaviour remain.
