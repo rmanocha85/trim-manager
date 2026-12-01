@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Monday, November 30, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**Added locally; not deployed:** the physician-requested 114 preset **Acute stroke — 436** is now the eleventh reason preset. Billing asset references use `20261201-stroke-preset1`; all five existing conference/reason checks pass. Saved billing history was reviewed read-only for possible additional presets; no history was changed and no patient-level findings were saved to the repository. The Billing redesign remains a separate mockup, not an implemented release.
 
 **Implemented and tested locally; not deployed:** `codex/roster-last-billing-hover` changes the final Roster billing/history icon's hover/focus hint to the latest recorded billing date, with empty/unavailable states and an accessible description. My/Other Patients share the implementation and Billing's existing identity grouping/date calculation; click handlers and patient data are unchanged. Synthetic checks passed for both roster types, same-name identity separation, empty history, keyboard focus, both billing destinations and zero data writes. The existing roster/billing browser test and syntax checks for 248 modules pass. Assets use `20261130-billing-hover1`; production remains the release below.
 
