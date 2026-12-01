@@ -4,14 +4,10 @@ Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**Implemented, tested and deployed:** clearer Billing card separation, untinted dates and removal of the redundant heading/help row, [PR #12](https://github.com/rmanocha85/trim-manager/pull/12), merged as `b1fba04`. Billing CSS/shell asset version `20261201-card-separation2`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46758905370); all four changed public assets plus the two preserved MAID/OAT modules match committed bytes.
+**Implemented and tested locally; not deployed:** Billing phone placement (`codex/billing-phone-placement`). The primary-family phone sits directly below Billing History, with Copy immediately to its right on hover/focus. History and the three-dot menu share the top row. Shared phone/copy handlers and other app layouts are unchanged; guardian/trustee labels remain visible. CSS/shell/Billing module cache version: `20261201-phone-placement1`.
 
-- Billing unit groups no longer form a continuous light panel. Individual cards have stronger outlines, a subtle shadow and visible gaps. The date area uses the same background as the rest of the card, per the latest correction. The selected card has a stronger green treatment and room badge. Compact geometry, shared patient controls and stable sidebar behaviour remain.
-- Removed the repeated Concern/Routine Billing title and help row above search; the selected sidebar item identifies the mode, and the Billing section retains its accessible mode label. Search and the editor start at the top. Notes is unchanged.
-- Live verification passed at 1440/1024px with intercepted synthetic Google data and zero real data writes: separated cards, transparent date backgrounds in both selection states, removed heading, stable navigation across all five Billing sections, phone/history/full editor, saved indicators and draft retention. Synthetic screenshots inspected.
-- Validation: Billing module syntax plus the existing `billing-redesign` and `billing-cards` synthetic browser checks pass, including all section positions, desktop/laptop layout, long names, missing/ambiguous contacts, copy/history/menu actions, billing draft retention and save-failure/cancel handling. Synthetic screenshots inspected. The previously recorded unrelated browser failures remain in the pending list.
-
-MAID integration: [PR #11](https://github.com/rmanocha85/trim-manager/pull/11) (`3206753`) is deployed and verified, including all four changed assets and synthetic hosted numbering checks. [Pages run](https://github.com/rmanocha85/trim-manager/actions/runs/46758577640) succeeded. This Billing release preserves its per-list numbering, MAID/OAT assets and cache versions unchanged.
+- Synthetic desktop/laptop checks verify exact icon alignment, stationary hover-copy, keyboard order, copied value without patient selection, missing/ambiguous contacts, full menu/history actions, stable sidebar and draft preservation through failed contact saves/cancellation. Existing Billing card browser checks and module syntax pass; synthetic screenshots inspected. Known unrelated checks remain in the pending list.
+- The prior card separation, untinted dates and heading removal remain deployed through PR #12. MAID numbering from PR #11 is preserved. This batch changes Billing layout only; Notes and the separate MAID checkout are untouched.
 
 ## Current verified production release
 
