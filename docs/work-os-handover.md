@@ -4,7 +4,7 @@ Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**Implemented and tested locally; deployment pending:** `codex/copy-hover-laptop` removes the shared touchscreen opacity override, so laptops with a fine primary pointer and hover reveal copies on hover/focus even when a secondary touchscreen exists. Larger touch targets and touch-only visibility remain. CSS version `20261201-copy-hover1`. This is a presentation-only change across all apps; no record or persistence code changes. Synthetic copy checks pass across all ten app views for desktop, hybrid CSS cascade, touch-only fallback, clipboard failure and unchanged records/zero record writes. Syntax checks pass for 248 modules.
+**Implemented, tested and deployed:** [PR #8](https://github.com/rmanocha85/trim-manager/pull/8), merged as `2a2b584`, removes the touchscreen opacity override so a laptop's secondary touchscreen no longer defeats mouse/trackpad hover. Copies reveal on field hover or keyboard focus; larger touch targets and touch-only visibility remain. CSS version `20261201-copy-hover1`. [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46679341565); both changed public assets match committed bytes. Synthetic copy checks pass locally and against hosted assets across all ten app views, including hybrid cascade, clipboard failure and zero record writes; syntax passes for 248 modules. The actual laptop Chrome also passed hover, focus and reload checks using the published CSS and a synthetic field (fine primary pointer, secondary coarse pointer, 10 touch points). No patient data, persistence code or browser storage changed.
 
 **Separate unreleased work preserved:** `codex/roster-last-billing-hover` at `6b1be16` remains in the permanent checkout. Its Roster last-billing-date hints are implemented/tested locally, not included in this copy-control release. Billing redesign is outside this batch.
 
@@ -21,7 +21,7 @@ Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current verified production release
 
-- Deployed application: `955f09f`, release `20261130-roster-edit1`, [PR #7](https://github.com/rmanocha85/trim-manager/pull/7). Production: https://rmanocha85.github.io/trim-manager/public/ . Previous names release `a2f9c51` (`20261130-names3`, PRs #5 and #6) is included.
+- Deployed application: `2a2b584`, copy CSS `20261201-copy-hover1`, [PR #8](https://github.com/rmanocha85/trim-manager/pull/8). Other assets retain their prior release versions; the roster editor release `955f09f` (PR #7) is included. Production: https://rmanocha85.github.io/trim-manager/public/ . Previous names release `a2f9c51` (`20261130-names3`, PRs #5 and #6) is included.
 - Shared names display/copy Last, First (Preferred), omit middle names only where boundaries are known, and keep full source identities and all recorded names searchable. Shared copy, compact phone controls, guarded Ava editing and prior menu fixes are included. Prior release evidence: [PR #4](https://github.com/rmanocha85/trim-manager/pull/4) (`24b4069`, copy1), [PR #3](https://github.com/rmanocha85/trim-manager/pull/3) (`e8404d6`), [PR #2](https://github.com/rmanocha85/trim-manager/pull/2) (`ed5b996`, patient-edit1).
 - Notes retains unit rounds, focus problems, background-job safeguards, approval/handoff, protected pending reset, PDF forms, session renewal and deferred import results. Development does not authorize clinical writes beyond a specifically requested, verified correction.
 
