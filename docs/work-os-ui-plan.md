@@ -66,6 +66,8 @@ Palliative protocol exception: individual nurse copy uses the requested palliati
 
 ## Definition of done for future features
 
+TRIM combined Roster ownership: My Patients precedes a separately labelled Other Patients section at the bottom. Priority groups stay within their ownership section. See the shared-controls contract for tab/search behavior and the deliberate Billing/Notes scope differences; implementation and deployment status are recorded in the handover.
+
 Identify the owning record, applicable apps, existing shared component, save meaning, concurrency guard and empty/error states before implementation. Test the common component and each changed adapter. Verify no unrelated data or billing history changes, label local/cloud save status accurately, inspect synthetic desktop/laptop screenshots, and separately verify production deployment before calling a feature live. Remove completed tasks from the pending list.
 
 

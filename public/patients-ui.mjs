@@ -47,7 +47,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261130-roster-edit1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261201-roster-ownership1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261115-roster1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
@@ -372,13 +372,13 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   const activeIssueIcon='<svg class="active-issue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3m0 1c4-3 9 3 14 0v10c-5 3-10-3-14 0" /></svg>';
   function issueDescriptionsIcon(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>${issueDescriptionsExpanded?'<path d="M3 3l18 18"/>':''}</svg>`;}
   function issueDescriptionsLabel(){return `${issueDescriptionsExpanded?'Hide':'Show'} all active-issue descriptions`;}
-  function issueDescriptionsToggle(){return `<button type="button" class="issue-descriptions-toggle" aria-label="${issueDescriptionsLabel()}" data-roster-tip="${issueDescriptionsLabel()}" aria-expanded="${issueDescriptionsExpanded}" aria-controls="ub-active-issues" data-click="toggleIssueDescriptions(this)">${issueDescriptionsIcon()}</button>`;}
+  function issueDescriptionsToggle(key='active-issues'){return `<button type="button" class="issue-descriptions-toggle" aria-label="${issueDescriptionsLabel()}" data-roster-tip="${issueDescriptionsLabel()}" aria-expanded="${issueDescriptionsExpanded}" aria-controls="ub-${key}" data-click="toggleIssueDescriptions(this)">${issueDescriptionsIcon()}</button>`;}
   function toggleIssueDescriptions(button){
     issueDescriptionsExpanded=!issueDescriptionsExpanded;hideRosterTip();
     root.querySelectorAll('.active-issue-description').forEach(description=>description.hidden=!issueDescriptionsExpanded);
-    button.setAttribute('aria-expanded',String(issueDescriptionsExpanded));button.setAttribute('aria-label',issueDescriptionsLabel());button.dataset.rosterTip=issueDescriptionsLabel();button.innerHTML=issueDescriptionsIcon();
+    root.querySelectorAll('.issue-descriptions-toggle').forEach(toggle=>{toggle.setAttribute('aria-expanded',String(issueDescriptionsExpanded));toggle.setAttribute('aria-label',issueDescriptionsLabel());toggle.dataset.rosterTip=issueDescriptionsLabel();toggle.innerHTML=issueDescriptionsIcon();});
     // Opening descriptions also reveals a collapsed section without changing patient data.
-    if(issueDescriptionsExpanded){g('ub-active-issues').style.display='';g('chev-active-issues').classList.add('open');}
+    if(issueDescriptionsExpanded)root.querySelectorAll('.issue-descriptions-toggle').forEach(toggle=>{const id=toggle.getAttribute('aria-controls');g(id).style.display='';g(id.replace(/^ub-/,'chev-')).classList.add('open');});
   }
   function activeIssueSummary(p){
     if(!TrimRoster.hasActiveIssue(p))return '';
@@ -723,7 +723,7 @@ function showPatientActions(id,button){
 function rosterDemographics(p){
  return demographicsHTML(p)+((newPatient(p)||newPatientTasksPending(p))?[['medReconciliationDate','med-reconciliation','toggleMedReconciliation','Med reconciliation done']].map(([field,attr,action,label])=>`<label class="med-reconciliation" title="${p[field]?'Completed '+esc(formatDate(p[field])):'Not yet marked complete'}"><input type="checkbox" data-${attr}="${esc(p.id)}" data-change="${action}('${esc(p.id)}')" aria-label="${label} for ${esc(patientName(p))}" ${p[field]?'checked':''} ${hospitalEditable()?'':'disabled'}><span>${label}</span></label>`).join('')+pmhxUploadedHTML(p,hospitalEditable()):'');
 }
-function rosterColumns(other=false){return `<colgroup><col class="col-room"><col class="col-name"><col class="col-contacts"><col class="col-phn"><col class="col-issue"><col class="col-hospital"><col class="col-code"><col class="col-profile"><col class="col-actions"></colgroup><thead><tr><th>Room</th><th>Name</th><th>Family contacts</th><th>PHN</th><th>Active issue</th><th>Hospital status</th><th>${activeRosterTab==='all-patients'?'ICD / Doctor':other?'Doctor':'ICD codes'}</th><th><span class="roster-demographic-head"><span>Age</span><span>MOST</span></span></th><th aria-label="Actions"></th></tr></thead>`;}
+function rosterColumns(other=false){return `<colgroup><col class="col-room"><col class="col-name"><col class="col-contacts"><col class="col-phn"><col class="col-issue"><col class="col-hospital"><col class="col-code"><col class="col-profile"><col class="col-actions"></colgroup><thead><tr><th>Room</th><th>Name</th><th>Family contacts</th><th>PHN</th><th>Active issue</th><th>Hospital status</th><th>${other?'Doctor':'ICD codes'}</th><th><span class="roster-demographic-head"><span>Age</span><span>MOST</span></span></th><th aria-label="Actions"></th></tr></thead>`;}
 function issueActions(p){
   const icon='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"',id=esc(p.id);
   const resolve=inHistoryView?'':TrimRoster.hasActiveIssue(p)?`<button type="button" class="roster-icon resolve-issue" data-active-issue-action aria-label="Resolve active issue" data-roster-tip="Resolve active issue: ${esc(p.activeIssue.description)}" data-click="resolveIssueFromRow('${id}')" ${hospitalEditable()?'':'disabled'}><svg ${icon}><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></svg></button>`:issueUndo.has(String(p.id))?`<button class="roster-icon undo-issue" data-active-issue-action aria-label="Undo issue resolution" data-roster-tip="Undo issue resolution" data-click="undoIssueFromRow('${id}')">↶</button>`:'';
@@ -809,16 +809,25 @@ function renderUList(){
     const patientRow=editId===p.id&&(!dual||secondary===editSecondary)?rosterEditRow(p,otherIds.has(p.id)):rosterRow(p,otherIds.has(p.id),pinned,secondary,key==='active-issues');
     return patientRow;
   };
-  const section=(rows,title,key,pinned=false)=>!rows.length?'':`<section class="usec ${key==='active-issues'?'active-issue-priority':key==='reconciliation'?'reconciliation-priority':key==='palliative'?'palliative-section':''}" aria-label="${esc(title)}"><div class="uhdr" data-click="toggleU('${key}')"><div class="uhdr-l"><span class="unm">${esc(title)}</span><span class="ucnt">${rows.length} patients</span>${key==='active-issues'?issueDescriptionsToggle():''}</div><span class="uchev open" id="chev-${key}">▶</span></div><div id="ub-${key}" style="overflow-x:auto"><table class="ptbl roster-table">${rosterColumns(otherOnly)}<tbody>${rows.sort(sort).map(p=>row(p,pinned,key)).join('')}</tbody></table></div></section>`;
+  const section=(rows,title,kind,pinned=false,other=otherOnly,prefix='')=>{
+    const key=prefix+kind;
+    return !rows.length?'':`<section class="usec ${kind==='active-issues'?'active-issue-priority':kind==='reconciliation'?'reconciliation-priority':kind==='palliative'?'palliative-section':''}" aria-label="${esc(title)}"><div class="uhdr" data-click="toggleU('${key}')"><div class="uhdr-l"><span class="unm">${esc(title)}</span><span class="ucnt">${rows.length} patients</span>${kind==='active-issues'?issueDescriptionsToggle(key):''}</div><span class="uchev open" id="chev-${key}">▶</span></div><div id="ub-${key}" style="overflow-x:auto"><table class="ptbl roster-table">${rosterColumns(other)}<tbody>${rows.sort(sort).map(p=>row(p,pinned,kind)).join('')}</tbody></table></div></section>`;
+  };
   const active=TrimRoster.hasActiveIssue;
-  let html=section(visible.filter(active),'Active issues','active-issues',true);
-  html+=section(visible.filter(p=>!active(p)&&priority(p)),'New patient tasks outstanding','reconciliation',true);
-  html+=section(visible.filter(p=>p.palliativeFlag&&(active(p)||!priority(p))),'Palliative patients','palliative',true);
   const known=new Set(state.units.map(u=>u.id));
-  for(const [index,unit] of [...state.units,{id:'__unknown',name:'Unit not recorded'}].entries()){
-    const pts=visible.filter(p=>!active(p)&&!priority(p)&&!p.palliativeFlag&&(unit.id==='__unknown'?!known.has(p.unit):p.unit===unit.id));
-    html+=section(pts,unit.name,otherOnly?'other-'+index:unit.id);
-  }
+  const groups=(records,other=false,prefix='')=>{
+    const group=(rows,title,key,pinned=false)=>section(rows,title,key,pinned,other,prefix);
+    let html=group(records.filter(active),'Active issues','active-issues',true);
+    html+=group(records.filter(p=>!active(p)&&priority(p)),'New patient tasks outstanding','reconciliation',true);
+    html+=group(records.filter(p=>p.palliativeFlag&&(active(p)||!priority(p))),'Palliative patients','palliative',true);
+    for(const unit of [...state.units,{id:'__unknown',name:'Unit not recorded'}]){
+      const pts=records.filter(p=>!active(p)&&!priority(p)&&!p.palliativeFlag&&(unit.id==='__unknown'?!known.has(p.unit):p.unit===unit.id));
+      html+=group(pts,unit.name,unit.id);
+    }
+    return html;
+  };
+  const ownership=(records,other)=>!records.length?'':`<section class="roster-ownership-group" data-roster-owner="${other?'other':'mine'}" aria-label="${other?'Other Patients':'My Patients'}"><h2 class="roster-ownership-heading">${other?'Other Patients':'My Patients'} <span>${records.length} patients</span></h2>${groups(records,other,other?'other-':'')}</section>`;
+  const html=all?ownership(visible.filter(p=>!otherIds.has(p.id)),false)+ownership(visible.filter(p=>otherIds.has(p.id)),true):groups(visible,otherOnly,otherOnly?'other-':'');
   const target=g(otherOnly?'other-list':'ulist'),unused=g(otherOnly?'ulist':'other-list');unused.innerHTML='';unused.hidden=true;target.hidden=false;
   target.innerHTML=html||'<div class="banner b-info">No patients match this search.</div>';
   target.querySelectorAll('[data-other-doctor]').forEach(el=>el.addEventListener('change',()=>setOtherDoctor(el.dataset.otherDoctor,el.value)));

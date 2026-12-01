@@ -10,6 +10,8 @@ The goal is consistent placement, symbols, hover labels, keyboard behaviour, val
 
 The default Work OS entry opens TRIM Roster (All patients). After connection and recovery finish, focus Search patients without scrolling. Preserve explicit links to Billing, Notes, MAID, OAT and facilities; never redirect them to Roster. Recovered patient forms and open dialogs take priority over search focus. Other apps keep their own search and navigation behaviour.
 
+In the combined TRIM Roster, render **My Patients** first and **Other Patients** in a separate section below the entire panel. Each ownership group retains its own active-issue, new-patient, palliative and unit sections; search preserves these boundaries. Use ICD codes for the panel and Doctor for other patients. The owning roster collection determines membership, never the name, unit, prior billing or presence of a clinical profile. My/Other tabs remain scoped. Concern Billing intentionally remains a coverage search; Routine Billing and routine Notes retain their existing panel scope. Other clinic rosters are independent and do not inherit TRIM ownership.
+
 ## Patient names
 
 Patient-name presentation across all rosters, Billing, Notes, MAID and OAT schedules/history uses `public/patient-names.mjs`: **Last, First (Preferred)**. Upper/lowercase words receive normal capitalization; established mixed case, accents, hyphens, apostrophes and the complete surname remain intact. For comma-delimited unstructured names, show the first given-name token and omit subsequent middle names. Explicit `lastName`/`firstName` fields take precedence, preserving a verified compound first name. Do not split ambiguous names without a known surname boundary.
