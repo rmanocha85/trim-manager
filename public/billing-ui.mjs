@@ -31,6 +31,22 @@ import {hospitalFlag} from './hospital-ui.mjs?v=20261024-hospital2';
 
 export function billingUI({notes,patients,onStatus=()=>{},onNavigate=()=>{},onConnected=()=>{},onPatientConflict=()=>{},saveSession}){
 const $=id=>document.getElementById(id);
+// Align the editor with the first card, below search/counts and the unit heading.
+// Keep that anchor stable while the list scrolls or a different patient is selected.
+const billingGrid=$('billing').querySelector('.billing-grid');
+let alignmentFrame;
+function alignBillingEditor(){
+  cancelAnimationFrame(alignmentFrame);
+  alignmentFrame=requestAnimationFrame(()=>{
+    if(!billingGrid.getClientRects().length)return;
+    const list=$('roster'),first=list.querySelector('.patient-row');
+    const offset=matchMedia('(max-width:760px)').matches?0:Math.max(0,(first||list).getBoundingClientRect().top-billingGrid.getBoundingClientRect().top+(first?list.scrollTop:0));
+    const value=Math.round(offset*100)/100+'px';
+    if(billingGrid.style.getPropertyValue('--billing-editor-offset')!==value)billingGrid.style.setProperty('--billing-editor-offset',value);
+  });
+}
+const alignmentObserver=new ResizeObserver(alignBillingEditor);
+for(const element of [billingGrid.querySelector('.roster-area'),$('roster'),$('day-summary'),billingGrid.querySelector('.toolbar'),$('routine-filters')])alignmentObserver.observe(element);
 const laptopStartup=['127.0.0.1','localhost'].includes(location.hostname)&&['/','/index.html'].includes(location.pathname)&&!['manual','cloud'].includes(new URLSearchParams(location.search).get('connection'));
 const laptopLockKey='trim-billing:laptop-locked';
 const laptopCloudKey='trim-billing:laptop-verified-cloud';
@@ -235,6 +251,7 @@ function renderRoster(){
       return `<div class="patient-row${avaChartUrl(p)?' has-chart-link':''}"><div role="button" tabindex="0" aria-pressed="${selected===p.key}" class="patient ${selected===p.key?'selected':''}" data-patient="${esc(p.key)}"><span class="room">${esc(p.room||'—')}</span><span class="patient-name billing-card-name">${nameHTML(p)}</span><span class="billing-patient-tools" data-roster-owner-key="${esc(p.key)}"><button type="button" class="roster-icon patient-card-history" data-card-history="${esc(p.key)}" data-roster-tip="Billing history" aria-label="Billing history for ${esc(patientName(p))}">${billingHistoryIcon}</button>${tools}</span><span class="billing-card-details">${phnHTML(p)}${demographicsHTML(p)}${hospitalFlag(p,date())}${billed}</span></div><div class="billing-card-meta"><span class="patient-detail last-billing">${previous}</span><span class="next-billing ${d.kind==='due'?'billing-due':''}">${next}</span></div></div>`;
     }).join('')}</section>`;
   }).join('')||'<div class="empty">No patients match these filters.</div>';
+  alignBillingEditor();
   $('roster').querySelectorAll('[data-patient]').forEach(b=>{b.onclick=event=>{if(event.target.closest('a,button,[data-tooltip]')||saving||checking)return;selected=b.dataset.patient;editingId=null;renderRoster();renderEditor();};b.onkeydown=event=>{if(event.target===b&&['Enter',' '].includes(event.key)){event.preventDefault();b.click();}};});$('roster').querySelectorAll('[data-card-history]').forEach(b=>b.onclick=()=>{if(!saving&&!checking)showPatientHistory(b.dataset.cardHistory,true);});bindIdentity(document);updateWriteLock();
 }
 function chartLink(p,className=''){

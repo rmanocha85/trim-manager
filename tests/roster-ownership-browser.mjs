@@ -31,6 +31,13 @@ const r=selector=>page.locator('#patients-workspace').locator(selector);
 const tab=name=>r(`[data-click="showTab('${name}',this)"]`).click();
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');await r('[data-roster-owner=other]').waitFor();
+ for(const table of await r('.roster-table').all()){
+  assert.deepEqual((await table.locator('thead th').allTextContents()).slice(0,4),['Room','Name','PHN','Family contacts']);
+  for(const row of await table.locator('tbody [data-roster-patient]').all()){
+   assert.equal(await row.locator('.pphn').evaluate(e=>e.closest('td').cellIndex),2);
+   assert.equal(await row.locator('.family-contacts').evaluate(e=>e.cellIndex),3);
+  }
+ }
  const ids=selector=>r(selector).evaluateAll(elements=>elements.map(e=>e.dataset.rosterPatient));
  assert.deepEqual(await ids('[data-roster-owner=mine] [data-roster-patient]'),['own-two','own-one']);
  assert.deepEqual(await ids('[data-roster-owner=other] [data-roster-patient]'),['other-two','other-two','other-one']);

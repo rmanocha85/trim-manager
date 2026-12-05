@@ -1,4 +1,5 @@
 /* Billing cards own patient tools; the editor contains only billing controls. */
+#billing #editor{margin-top:var(--billing-editor-offset,0px);max-height:calc(100dvh - var(--billing-header-height) - var(--app-utility-height) - 24px - var(--billing-editor-offset,0px))}
 #billing #roster .unit{border:0;background:transparent;overflow:visible;margin-bottom:18px}
 #billing #roster .unit-heading{border-radius:5px;margin-bottom:8px}
 #billing .patient-row{--billing-tools-width:67px;position:relative;border:1px solid #aebbad;border-radius:9px;background:var(--paper);margin:0 0 12px;box-shadow:0 2px 3px #183a2812;container-type:inline-size;overflow:visible}
@@ -52,7 +53,7 @@
 #workspace>header .save-summary{position:relative}
 #drive-feedback{position:absolute;top:calc(100% + 8px);right:0;z-index:20;max-width:min(300px,calc(100vw - 28px));width:max-content;padding:8px 12px;border:1px solid #cbd8cd;border-radius:7px;background:#f1f7ef;color:#28583b;box-shadow:0 3px 12px #183a2812;font-size:12px;line-height:1.4}
 #drive-feedback[hidden]{display:none}
-@media(max-width:760px){#billing .billing-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#billing .billing-grid{grid-template-columns:minmax(0,1fr)}#billing #editor{margin-top:0;max-height:none}}
 @media(any-pointer:coarse){#billing .patient-row{--billing-tools-width:91px}#billing .billing-patient-tools{grid-template-columns:repeat(2,44px)}#billing .patient-card-history,#billing .billing-card-phone .roster-icon,#billing .billing-patient-tools .patient-actions-toggle{width:44px;height:44px}}
 /* The original list/editor column proportions come from balanced.css. */
 @container (max-width:360px){#billing .patient-row .patient{grid-template-columns:auto minmax(0,1fr);gap:5px 8px}#billing .billing-patient-tools{grid-column:1/-1;grid-row:2;justify-self:end}#billing .billing-card-details{grid-column:1/-1;grid-row:2;margin-right:calc(var(--billing-tools-width) + 10px);gap:4px;align-self:center}}
