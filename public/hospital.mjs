@@ -8,6 +8,10 @@ export function validateHospitalStays(patient){
   const ids=new Set();
   for(const s of stays){
     if(!s||typeof s.id!=='string'||!s.id||ids.has(s.id)||!validDate(s.admittedDate)||(s.returnedDate!==null&&(!validDate(s.returnedDate)||s.returnedDate<s.admittedDate)))throw new Error('Invalid hospital stay: check identity, admission and return dates.');
+    if(s.returnReconciliation!==undefined){
+      const task=s.returnReconciliation;
+      if(!s.returnedDate||!task||typeof task!=='object'||Array.isArray(task)||(task.completedDate!==null&&(!validDate(task.completedDate)||task.completedDate<s.returnedDate)))throw new Error('Invalid hospital-return medication reconciliation.');
+    }
     ids.add(s.id);
   }
   const sorted=[...stays].sort((a,b)=>a.admittedDate.localeCompare(b.admittedDate));
@@ -26,6 +30,10 @@ export function updateHospitalStay(raw,key,{id=null,admittedDate,returnedDate=nu
   const p=matches[0],stays=validateHospitalStays(p),old=id?stays.find(s=>s.id===id):null;
   if(id&&!old)throw new Error('Hospital stay changed. Reload before editing.');
   const stay={...old,id:old?.id||crypto.randomUUID(),admittedDate,returnedDate:returnedDate||null,updatedAt:new Date().toISOString()};
+  // Only newly recorded/corrected returns create a task; loading historical stays does not.
+  // Store completion on this stay, independently of the new-admission checklist.
+  if(!stay.returnedDate)delete stay.returnReconciliation;
+  else if(stay.returnedDate!==old?.returnedDate)stay.returnReconciliation={completedDate:null};
   p.hospitalStays=old?stays.map(s=>s.id===id?stay:s):[...stays,stay];
   validateHospitalStays(p);return next;
 }
@@ -37,6 +45,22 @@ function patient(raw,key){
  return matches[0];
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+export function pendingReturnReconciliations(p,asOf){
+ if(!validDate(asOf))throw new Error('Enter a valid reconciliation date.');
+ return validateHospitalStays(p).filter(s=>s.returnedDate&&s.returnedDate<=asOf&&s.returnReconciliation?.completedDate===null).map(s=>{
+  const due=new Date(s.returnedDate+'T12:00:00Z');due.setUTCDate(due.getUTCDate()+14);
+  const dueDate=due.toISOString().slice(0,10);
+  return {stayId:s.id,returnedDate:s.returnedDate,dueDate,overdue:asOf>dueDate};
+ }).sort((a,b)=>a.returnedDate.localeCompare(b.returnedDate));
+}
+export function completeReturnReconciliation(raw,key,stayId,expectedReturnDate,asOf){
+ if(!validDate(asOf))throw new Error('Enter a valid reconciliation date.');
+ const roster=structuredClone(raw),p=patient(roster,key),stay=validateHospitalStays(p).find(s=>s.id===stayId);
+ if(!stay||stay.returnedDate!==expectedReturnDate||!stay.returnReconciliation||stay.returnedDate>asOf)throw new Error('Hospital return changed. Review the current reminder before completing it.');
+ if(stay.returnReconciliation.completedDate)return roster;
+ stay.returnReconciliation={...stay.returnReconciliation,completedDate:asOf};
+ validateHospitalStays(p);return roster;
+}
 export function returnFromHospitalToday(raw,key,date){
  const p=patient(raw,key),before=hospitalAt(p,date);
  if(!before||before.returnedDate)throw new Error('This patient is no longer awaiting a hospital return.');

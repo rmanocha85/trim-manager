@@ -5,6 +5,7 @@ import os from 'node:os';import path from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from './server-fixture.mjs';
 import {blankLedger,normalizeRoster,rosterView,upsertEntry} from '../public/core.mjs';
+import {updateHospitalStay} from '../public/hospital.mjs';
 const date='2026-11-05',dir=await mkdtemp(path.join(os.tmpdir(),'trim-roster-return-'));
 const people=[1,2].map(n=>({id:'sample-'+n,name:'Example, '+n,phn:String(n).padStart(10,'0'),ava:String(123456+n),unit:'cedar',room:String(1500+n),codes:'401',hospitalStays:[{id:'stay-'+n,admittedDate:'2026-10-19',returnedDate:null,updatedAt:'2026-10-19T12:00:00Z'}]}));
 const roster={patients:[people[0]],otherPatients:[{...people[1],doctor:'Dr. Adam Siemens'}],units:[{id:'cedar',name:'CEDAR'}],removedPatients:[],billingDates:[]};
@@ -62,7 +63,7 @@ try{
  for(const width of [1440,1024,390]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
  // A competing hospital-date correction must require review, never be overwritten.
  await page.setViewportSize({width:1440,height:1000});
- const reopened=await readRoster();reopened.patients[0].hospitalStays[0].returnedDate=null;await writeFile(rosterPath,JSON.stringify(reopened));
+ const reopened=updateHospitalStay(await readRoster(),'phn:'+people[0].phn,{id:'stay-1',admittedDate:'2026-10-19',returnedDate:null},date);await writeFile(rosterPath,JSON.stringify(reopened));
  await page.locator('#workspace-more').click();await page.locator('#load-latest').click();await p('.roster-return:not(.returned):visible').waitFor();await saved();await returnPatient();await ready();
  const competing=structuredClone(reopened);competing.patients[0].hospitalStays[0].returnedDate='2026-11-03';competing.patients[0].hospitalStays[0].updatedAt='2026-11-05T12:00:00Z';await writeFile(rosterPath,JSON.stringify(competing));
  await page.locator('#sync').click();await p('#roster-conflict-dialog').waitFor();assert.deepEqual(await readRoster(),competing);assert.deepEqual(await readBilling(),billed);

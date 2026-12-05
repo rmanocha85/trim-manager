@@ -18,6 +18,10 @@ const browser=await chromium.launch({headless:true,channel:'chrome'}),page=await
 page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-01T20:00:00Z'));await page.route('https://**/*',r=>r.abort());
 await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copiedPhone=value;}}}));
 const card=key=>page.locator('.patient-row').filter({has:page.locator('[data-patient="'+key+'"]')}),first=card('phn:'+patient.phn),next=card('phn:'+second.phn),rosterRoot=page.locator('#patients-workspace');
+const alignedEditor=()=>page.waitForFunction(()=>{
+ const grid=document.querySelector('#billing .billing-grid'),list=document.querySelector('#roster'),card=list.querySelector('.patient-row'),editor=document.querySelector('#editor');
+ return Math.abs(editor.getBoundingClientRect().top-((card||list).getBoundingClientRect().top+(card?list.scrollTop:0)))<1;
+});
 const openMenu=async row=>{await row.locator('[data-billing-patient-menu]').click();await row.locator('.patient-actions-menu:popover-open').waitFor();};
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await first.waitFor();
@@ -27,7 +31,7 @@ try{
  await first.locator('[data-patient]').click();
  assert.equal(await page.locator('#editor .patient-document-actions,#editor .billing-history,#editor .hospital-menu,#editor .workos-identity-actions').count(),0);
  for(const width of [1440,1024]){
-  await page.setViewportSize({width,height:1050});
+  await page.setViewportSize({width,height:1050});await alignedEditor();
   const row=await first.boundingBox(),due=await first.locator('.next-billing').boundingBox(),prior=await first.locator('.last-billing').boundingBox(),name=await first.locator('.billing-card-name').boundingBox(),tools=await first.locator('.billing-patient-tools').boundingBox();
   assert.ok(Math.abs(due.y-prior.y)<4);assert.ok(row.x+row.width-due.x-due.width<20);
   assert.ok(row.height<=(width===1440?130:180),JSON.stringify({width,row}));
@@ -65,11 +69,20 @@ try{
    const after=await nav.boundingBox();
    assert.ok(Math.abs(before.x-after.x)<1&&Math.abs(before.y-after.y)<1,JSON.stringify({width,tab,before,after}));
    assert.equal(await page.locator('#service-date').inputValue(),serviceDate);
+   if(['billing','routine'].includes(tab))await alignedEditor();
    if(tab==='history'){assert.equal(await page.locator('#calendar').isVisible(),false);await page.screenshot({path:'work/billing-history-stable-'+width+'.png'});}
   }
   await page.screenshot({path:'work/billing-redesign-'+width+'.png'});
  }
  await page.setViewportSize({width:1440,height:1050});
+ // Search and empty results recalculate the top alignment without changing patient data.
+ for(const query of [second.phn,'No matching synthetic patient','']){await page.locator('#search').fill(query);await alignedEditor();}
+ // Scrolling the left list must not pull the editor away from its starting anchor.
+ await page.setViewportSize({width:1440,height:640});await alignedEditor();
+ const editorTop=(await page.locator('#editor').boundingBox()).y;
+ await page.locator('#roster').evaluate(e=>{e.scrollTop=80;});assert.ok(await page.locator('#roster').evaluate(e=>e.scrollTop>0));await next.locator('[data-patient]').click();await alignedEditor();
+ assert.ok(Math.abs((await page.locator('#editor').boundingBox()).y-editorTop)<1);
+ await page.locator('#roster').evaluate(e=>{e.scrollTop=0;});await page.setViewportSize({width:1440,height:1050});await alignedEditor();
  await first.locator('[data-card-history]').click();await page.locator('#history-patient-summary h2').waitFor();assert.match(await page.locator('#history-patient-summary').innerText(),/Example, Morgan/);await page.locator('[data-tab=billing]').click();
  await next.locator('[data-patient]').click();await page.locator('#editor [data-code="00114"]').click();
  const presets=[['Acute stroke','436'],['Electrolyte abnormalities','276.1'],['Aspiration/pneumonia','485 507'],['Peripheral edema','782.3'],['Acute UTI','599']];
