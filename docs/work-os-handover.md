@@ -1,17 +1,13 @@
 # Work OS — development handover
 
-Updated Tuesday, December 1, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Saturday, December 5, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
 
-**Implemented, tested and deployed:** Billing phone placement, [PR #14](https://github.com/rmanocha85/trim-manager/pull/14), merged as `24eac8d`. The primary-family phone sits directly below Billing History, with Copy immediately to its right on hover/focus. History and the three-dot menu share the top row. Shared phone/copy handlers and other app layouts are unchanged; guardian/trustee labels remain visible. CSS/shell/Billing module cache version: `20261201-phone-placement1`.
+**Implemented and tested locally; not deployed:** TRIM hospital-return medication reconciliation, branch `codex/return-medrec-reminder`. Newly recorded/corrected returns create a per-stay reminder due in 14 calendar days. My/Other/combined Roster groups pending returns, retains overdue reminders, and clears only the chosen task on completion. Admission tasks, unrelated active issues, billing and Notes remain intact. Existing historical returns are not backfilled. Contact/MOST controls and patient records were not changed. Asset version: `20261205-return-medrec1`.
 
-- [Pages deployment succeeded](https://github.com/rmanocha85/trim-manager/actions/runs/46769365001). Eight changed/preserved public assets match committed bytes. Hosted synthetic checks pass at 1440/1024px: phone directly below History, stationary hover-copy, keyboard order, correct copied number, stable sidebar, full menu/history and preserved billing draft; zero real data writes. Synthetic screenshots inspected.
-- Synthetic desktop/laptop checks verify exact icon alignment, stationary hover-copy, keyboard order, copied value without patient selection, missing/ambiguous contacts, full menu/history actions, stable sidebar and draft preservation through failed contact saves/cancellation. Existing Billing card browser checks and module syntax pass; synthetic screenshots inspected. Known unrelated checks remain in the pending list.
-- The prior card separation, untinted dates and heading removal remain deployed through PR #12. MAID numbering from PR #11 is preserved. This batch changes Billing layout only; Notes and the separate MAID checkout are untouched.
-
-- Preserves the deployed Roster ownership separation from [PR #13](https://github.com/rmanocha85/trim-manager/pull/13), `3ad3267`, including its module/cache versions.
-- **Local service fix retained separately:** `codex/intake-display-refresh` (`5e02f80`) in the permanent checkout refreshes the private intake display before on-demand shutdown. It passed 24 focused intake/MOST/lifecycle tests, the lifecycle browser check and a completed local processing run with verified cloud display read-back. It was excluded from this website-only release; no patient details belong here.
+- Validation: 392 unit tests and 255 module syntax checks pass. Synthetic return-reconciliation, roster-return, admission/workflow-refinements and hospital browser checks pass, including cancellation/undo, save failure/retry, reload, both roster groups, repeat-stay logic, date correction, conflict protection and preservation of other work. New desktop/laptop screenshots reviewed at 1440/1024px. Existing external-correction fixtures now clear return tasks through the owning hospital helper.
+- Latest published Billing placement and Roster ownership changes were merged into this clean feature branch before development. The local intake shutdown/display fix remains present and must stay out of a website-only PR. No separate Notes files or protected checkout were edited.
 
 ## Current verified production release
 

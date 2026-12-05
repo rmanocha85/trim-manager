@@ -12,8 +12,8 @@ import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {patientKey} from './core.mjs?v=20261130-names2';
 import {pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261130-names2';
-import {updateHospitalStay,hospitalAt,latestHospitalStay} from './hospital.mjs?v=20261105-return1';
-import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from './hospital.mjs?v=20261105-return1';
+import {updateHospitalStay,hospitalAt,latestHospitalStay,pendingReturnReconciliations,completeReturnReconciliation} from './hospital.mjs?v=20261205-return-medrec1';
+import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from './hospital.mjs?v=20261205-return-medrec1';
 import {hospitalEditor} from './hospital-entry.mjs?v=20261130-names2';
 import {formatDate,formatTimestamp} from './dates.mjs?v=20261119-export1';
 import {hospitalFlag,hospitalSummary} from './hospital-ui.mjs?v=20261024-hospital2';
@@ -47,7 +47,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261201-roster-ownership1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261205-return-medrec1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261115-roster1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
@@ -278,7 +278,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261130-roster-edit1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
     dialog.showModal();
   }
-  const actions={toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,changeUnitFloor,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,showTab,addPatient,addUnit,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,delUnit,editSeen,exitHistoryView,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,viewSnapshot,renderOtherPatients};
+  const actions={completeHospitalReconciliation,toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,changeUnitFloor,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,showTab,addPatient,addUnit,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,delUnit,editSeen,exitHistoryView,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,viewSnapshot,renderOtherPatients};
   function argumentsFor(text,element){
     if(!text.trim())return [];const parts=text.match(/'(?:[^']*)'|\bthis\b|\d+/g)||[];
     if(parts.join(',').replace(/\s/g,'')!==text.replace(/\s/g,''))throw new Error('Invalid patient action.');
@@ -411,6 +411,14 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(!hospitalEditable())throw new Error('Finish or resolve the current roster edit first.');
     const p=hospitalPatient(id);
     applyRoster(TrimRoster.setMedReconciliation(liveRoster(),id,!p.medReconciliationDate));
+    await stagePatientChange();
+  }
+  async function completeHospitalReconciliation(id,stayId,returnedDate){
+    if(!hospitalEditable())throw new Error('Finish or resolve the current roster edit first.');
+    await serial;
+    if(!hospitalEditable())throw new Error('Finish or resolve the current roster edit first.');
+    const p=hospitalPatient(id);
+    applyRoster(completeReturnReconciliation(liveRoster(),hospitalKey(p),stayId,returnedDate,TrimRoster.today()));
     await stagePatientChange();
   }
   async function togglePmhxUploaded(id){
@@ -720,8 +728,16 @@ function updateToolbar(){
 function showPatientActions(id,button){
  const menu=button.parentElement.querySelector('.patient-actions-menu');prepareMenuToggle(menu,button);
 }
+function returnReconciliationHTML(p){
+ const tasks=pendingReturnReconciliations(p,TrimRoster.today());
+ return tasks.map(task=>{
+  const due=(task.overdue?'Overdue since ':'Due ')+formatDate(task.dueDate);
+  const label='Med reconciliation after hospital return '+formatDate(task.returnedDate)+' done for '+patientName(p);
+  return `<div class="return-reconciliation${task.overdue?' overdue':''}"><span class="return-reconciliation-flag">Hospital return · Med reconciliation</span><small>Returned ${esc(formatDate(task.returnedDate))} · ${esc(due)}</small><label><input type="checkbox" data-return-reconciliation="${esc(task.stayId)}" data-change="completeHospitalReconciliation('${esc(p.id)}','${esc(task.stayId)}','${esc(task.returnedDate)}')" aria-label="${esc(label)}" ${hospitalEditable()?'':'disabled'}><span>Med reconciliation done</span></label></div>`;
+ }).join('');
+}
 function rosterDemographics(p){
- return demographicsHTML(p)+((newPatient(p)||newPatientTasksPending(p))?[['medReconciliationDate','med-reconciliation','toggleMedReconciliation','Med reconciliation done']].map(([field,attr,action,label])=>`<label class="med-reconciliation" title="${p[field]?'Completed '+esc(formatDate(p[field])):'Not yet marked complete'}"><input type="checkbox" data-${attr}="${esc(p.id)}" data-change="${action}('${esc(p.id)}')" aria-label="${label} for ${esc(patientName(p))}" ${p[field]?'checked':''} ${hospitalEditable()?'':'disabled'}><span>${label}</span></label>`).join('')+pmhxUploadedHTML(p,hospitalEditable()):'');
+ return demographicsHTML(p)+returnReconciliationHTML(p)+((newPatient(p)||newPatientTasksPending(p))?[['medReconciliationDate','med-reconciliation','toggleMedReconciliation','Med reconciliation done']].map(([field,attr,action,label])=>`<label class="med-reconciliation" title="${p[field]?'Completed '+esc(formatDate(p[field])):'Not yet marked complete'}"><input type="checkbox" data-${attr}="${esc(p.id)}" data-change="${action}('${esc(p.id)}')" aria-label="${label} for ${esc(patientName(p))}" ${p[field]?'checked':''} ${hospitalEditable()?'':'disabled'}><span>${label}</span></label>`).join('')+pmhxUploadedHTML(p,hospitalEditable()):'');
 }
 function rosterColumns(other=false){return `<colgroup><col class="col-room"><col class="col-name"><col class="col-contacts"><col class="col-phn"><col class="col-issue"><col class="col-hospital"><col class="col-code"><col class="col-profile"><col class="col-actions"></colgroup><thead><tr><th>Room</th><th>Name</th><th>Family contacts</th><th>PHN</th><th>Active issue</th><th>Hospital status</th><th>${other?'Doctor':'ICD codes'}</th><th><span class="roster-demographic-head"><span>Age</span><span>MOST</span></span></th><th aria-label="Actions"></th></tr></thead>`;}
 function issueActions(p){
@@ -801,7 +817,8 @@ function renderUList(){
   const otherIds=new Set(otherPatients().map(p=>p.id));
   const source=otherOnly?otherPatients():all?[...state.patients,...otherPatients()]:state.patients;
   const visible=source.filter(p=>searchMatches(query,[...patientNameSearchValues(p),p.phn,p.room,p.ava,p.doctor,p.mostStatus,newPatient(p)?'new patient':'',p.palliativeFlag?'palliative':'',TrimRoster.hasActiveIssue(p)?'active issue '+p.activeIssue.description:'',p.pFlag?'psychiatric':'',state.units.find(u=>u.id===p.unit)?.name])&&(!otherOnly||!selectedDoctor||(selectedDoctor==='__unassigned'?!p.doctor:p.doctor===selectedDoctor)));
-  const priority=p=>newPatientTasksPending(p);
+  const returnPending=p=>pendingReturnReconciliations(p,TrimRoster.today()).length>0;
+  const priority=p=>newPatientTasksPending(p)||returnPending(p);
   const sort=(a,b)=>String(a.room||'').localeCompare(String(b.room||''),undefined,{numeric:true})||a.name.localeCompare(b.name);
   const row=(p,pinned,key)=>{
     const dual=Boolean(TrimRoster.hasActiveIssue(p)&&p.palliativeFlag);
@@ -811,14 +828,15 @@ function renderUList(){
   };
   const section=(rows,title,kind,pinned=false,other=otherOnly,prefix='')=>{
     const key=prefix+kind;
-    return !rows.length?'':`<section class="usec ${kind==='active-issues'?'active-issue-priority':kind==='reconciliation'?'reconciliation-priority':kind==='palliative'?'palliative-section':''}" aria-label="${esc(title)}"><div class="uhdr" data-click="toggleU('${key}')"><div class="uhdr-l"><span class="unm">${esc(title)}</span><span class="ucnt">${rows.length} patients</span>${kind==='active-issues'?issueDescriptionsToggle(key):''}</div><span class="uchev open" id="chev-${key}">▶</span></div><div id="ub-${key}" style="overflow-x:auto"><table class="ptbl roster-table">${rosterColumns(other)}<tbody>${rows.sort(sort).map(p=>row(p,pinned,kind)).join('')}</tbody></table></div></section>`;
+    return !rows.length?'':`<section class="usec ${kind==='active-issues'?'active-issue-priority':['reconciliation','return-reconciliation'].includes(kind)?'reconciliation-priority':kind==='palliative'?'palliative-section':''}" aria-label="${esc(title)}"><div class="uhdr" data-click="toggleU('${key}')"><div class="uhdr-l"><span class="unm">${esc(title)}</span><span class="ucnt">${rows.length} patients</span>${kind==='active-issues'?issueDescriptionsToggle(key):''}</div><span class="uchev open" id="chev-${key}">▶</span></div><div id="ub-${key}" style="overflow-x:auto"><table class="ptbl roster-table">${rosterColumns(other)}<tbody>${rows.sort(sort).map(p=>row(p,pinned,kind)).join('')}</tbody></table></div></section>`;
   };
   const active=TrimRoster.hasActiveIssue;
   const known=new Set(state.units.map(u=>u.id));
   const groups=(records,other=false,prefix='')=>{
     const group=(rows,title,key,pinned=false)=>section(rows,title,key,pinned,other,prefix);
     let html=group(records.filter(active),'Active issues','active-issues',true);
-    html+=group(records.filter(p=>!active(p)&&priority(p)),'New patient tasks outstanding','reconciliation',true);
+    html+=group(records.filter(p=>!active(p)&&returnPending(p)),'Hospital return tasks outstanding','return-reconciliation',true);
+    html+=group(records.filter(p=>!active(p)&&!returnPending(p)&&newPatientTasksPending(p)),'New patient tasks outstanding','reconciliation',true);
     html+=group(records.filter(p=>p.palliativeFlag&&(active(p)||!priority(p))),'Palliative patients','palliative',true);
     for(const unit of [...state.units,{id:'__unknown',name:'Unit not recorded'}]){
       const pts=records.filter(p=>!active(p)&&!priority(p)&&!p.palliativeFlag&&(unit.id==='__unknown'?!known.has(p.unit):p.unit===unit.id));

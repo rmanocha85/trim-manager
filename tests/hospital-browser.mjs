@@ -6,6 +6,7 @@ import path from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from './server-fixture.mjs';
 import {blankLedger,today,addDays} from '../public/core.mjs';
+import {updateHospitalStay} from '../public/hospital.mjs';
 const dir=await mkdtemp(path.join(os.tmpdir(),'trim-hospital-'));
 const date=today(),p={id:'synthetic-hospital',key:'phn:0000000001',phn:'0000000001',name:'SYNTHETIC, Hospital',unit:'a',room:'101',codes:'401',ava:'123456',panel:true};
 const roster={patients:[p],units:[{id:'a',name:'Synthetic unit'}]},ledger=blankLedger('synthetic-hospital-ui');ledger.patients[p.key]=p;ledger.baselines[p.key]={date:addDays(date,-5)};
@@ -39,7 +40,7 @@ try{
   await page.reload();await page.locator('.patient').waitFor();await saved();await page.locator('[data-section=notes]').click();if(await page.locator('[data-add-round]').count())await page.locator('[data-add-round]').first().click();await page.locator('[data-detail]').first().click();await page.locator('.post-hospital-title').first().waitFor();assert.equal(await page.locator('#notes-input').inputValue(),'Synthetic discharge review draft only.');assert.equal(await page.locator('#notes-confirm').innerText(),'Confirm visit input');
   await page.locator('[data-section=billing]').click();await page.locator('[data-tab=routine]').click();await page.locator('.patient').click();await page.locator('[data-code="00114"]').click();assert.doesNotMatch(await page.locator('#editor-issues').innerText(),/within 14 days|in hospital/);await save();
   // External JSON correction must be picked up by Load latest changes.
-  stored=JSON.parse(await readFile(rosterPath,'utf8'));stored.patients[0].hospitalStays[0].returnedDate=null;await writeFile(rosterPath,JSON.stringify(stored));await page.locator('#workspace-more').click();await page.locator('#drive-connection').click();await page.locator('#roster .hospital-flag').waitFor();await page.locator('[data-tab=review]').click();assert.match(await page.locator('#review').innerText(),/in hospital/);
+  stored=JSON.parse(await readFile(rosterPath,'utf8'));stored=updateHospitalStay(stored,p.key,{...stored.patients[0].hospitalStays[0],returnedDate:null},date);await writeFile(rosterPath,JSON.stringify(stored));await page.locator('#workspace-more').click();await page.locator('#drive-connection').click();await page.locator('#roster .hospital-flag').waitFor();await page.locator('[data-tab=review]').click();assert.match(await page.locator('#review').innerText(),/in hospital/);
   await page.locator('[data-tab=billing]').click();for(const width of [1440,1024,390]){await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'work/hospital-'+width+'.png',fullPage:true});}
   assert.deepEqual(errors,[]);console.log('PASS hospital entry/save/reload, shared H flags, 114 blocking, 14077 entry, routine exclusion, return reset, Post hospital review draft, external JSON refresh and responsive layout.');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));assert.equal(path.dirname(dir),path.resolve(os.tmpdir()));await rm(dir,{recursive:true,force:true});}

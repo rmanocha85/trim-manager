@@ -12,6 +12,14 @@ The default Work OS entry opens TRIM Roster (All patients). After connection and
 
 In the combined TRIM Roster, render **My Patients** first and **Other Patients** in a separate section below the entire panel. Each ownership group retains its own active-issue, new-patient, palliative and unit sections; search preserves these boundaries. Use ICD codes for the panel and Doctor for other patients. The owning roster collection determines membership, never the name, unit, prior billing or presence of a clinical profile. My/Other tabs remain scoped. Concern Billing intentionally remains a coverage search; Routine Billing and routine Notes retain their existing panel scope. Other clinic rosters are independent and do not inherit TRIM ownership.
 
+## TRIM hospital-return medication reconciliation
+
+Recording a new hospital return creates a separate medication reconciliation task on that hospital stay (`returnReconciliation.completedDate`, initially `null`). The due date is the recorded return date plus 14 calendar days. TRIM Roster alone shows the reminder and completion checkbox in My Patients, Other Patients and their combined view. Pending returns appear in **Hospital return tasks outstanding** unless the patient already appears under Active issues. The reminder remains visible in either case; overdue tasks never expire automatically.
+
+Marking **Med reconciliation done** records the completion date and removes that stay's reminder. It does not complete admission medication reconciliation/PMHx tasks, resolve another active issue, or create billing or clinical notes. Each later hospital stay gets its own task. Existing historical returns are not backfilled merely by loading the app. Changing a return date starts a fresh reminder; clearing the return date removes that stay's task. Undoing an unsaved return restores its exact previous state and is refused once reconciliation or hospital dates have changed.
+
+Hospital dates remain owned by the TRIM roster, including when opened through Billing's existing roster menu. This task is deliberately absent from Billing/Notes screens and independent OAT, MAID and facility rosters. Return and completion use the existing staged roster save/Save to Drive contract, recovery, conditional writes and hospital-history conflict detection. Contact and MOST controls are unchanged.
+
 ## Patient names
 
 Patient-name presentation across all rosters, Billing, Notes, MAID and OAT schedules/history uses `public/patient-names.mjs`: **Last, First (Preferred)**. Upper/lowercase words receive normal capitalization; established mixed case, accents, hyphens, apostrophes and the complete surname remain intact. For comma-delimited unstructured names, show the first given-name token and omit subsequent middle names. Explicit `lastName`/`firstName` fields take precedence, preserving a verified compound first name. Do not split ambiguous names without a known surname boundary.
