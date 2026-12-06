@@ -4,13 +4,13 @@ import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import path from 'node:path';import os from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from './server-fixture.mjs';
-import {blankLedger} from '../public/core.mjs';
+import {blankLedger,today} from '../public/core.mjs';
 import {LocalNotesStore} from '../notes-local.mjs';
 import {contextRecord,snapshotPatient} from '../public/notes-core.mjs';
 const dir=await mkdtemp(path.join(os.tmpdir(),'trim-roster-ownership-'));
 const person=(id,n,name,extra={})=>({id,name,phn:String(n).padStart(10,'0'),ava:String(123450+n),unit:'cedar',room:String(100+n),codes:'401',...extra});
 const activeIssue={status:'active',description:'Synthetic follow-up',openedAt:'2026-11-01T12:00:00Z',updatedAt:'2026-11-01T12:00:00Z',resolvedAt:null,history:[]};
-const roster={patients:[person('own-one',1,'Panel, Alex'),person('own-two',2,'Panel, Blair',{activeIssue})],otherPatients:[person('other-one',3,'Coverage, Casey',{doctor:'Dr. Adam Siemens',room:''}),person('other-two',4,'Coverage, Drew',{doctor:'Dr. Adam Siemens',activeIssue,palliativeFlag:true})],removedPatients:[],units:[{id:'cedar',name:'CEDAR'}],billingDates:[]};
+const roster={patients:[person('own-one',1,'Panel, Alex'),person('own-two',2,'Panel, Blair',{activeIssue}),person('own-three',5,'Panel-Montgomery-Synthetic, Avery',{palliativeFlag:true,newPanelPatient:true,panelAddedDate:today(),hospitalStays:[{id:'synthetic-return',admittedDate:today(),returnedDate:today(),returnReconciliation:{completedDate:null}}]})],otherPatients:[person('other-one',3,'Coverage, Casey',{doctor:'Dr. Adam Siemens',room:''}),person('other-two',4,'Coverage, Drew',{doctor:'Dr. Adam Siemens',activeIssue,palliativeFlag:true})],removedPatients:[],units:[{id:'cedar',name:'CEDAR'}],billingDates:[]};
 const rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing.json');
 const originalRoster=JSON.stringify(roster),originalBilling=JSON.stringify(blankLedger('synthetic-ownership'));
 await writeFile(rosterPath,originalRoster);await writeFile(billingPath,originalBilling);await mkdir('work',{recursive:true});
@@ -39,12 +39,14 @@ try{
   }
  }
  const ids=selector=>r(selector).evaluateAll(elements=>elements.map(e=>e.dataset.rosterPatient));
- assert.deepEqual(await ids('[data-roster-owner=mine] [data-roster-patient]'),['own-two','own-one']);
+ assert.deepEqual(await ids('[data-roster-owner=mine] [data-roster-patient]'),['own-three','own-two','own-one']);
  assert.deepEqual(await ids('[data-roster-owner=other] [data-roster-patient]'),['other-two','other-two','other-one']);
  assert.ok(await r('[data-roster-owner=other]').evaluate(e=>e.previousElementSibling?.dataset.rosterOwner==='mine'));
  assert.equal(await r('[data-roster-owner=mine] [data-other-doctor]').count(),0);
  assert.ok((await r('[data-roster-owner=mine] thead').first().innerText()).includes('ICD CODES'));
  assert.equal(await r('[data-roster-owner=other] [data-other-doctor="other-one"]').inputValue(),'Dr. Adam Siemens');
+ for(const owner of ['mine','other'])assert.equal(await r('[data-roster-owner='+owner+'] .usec').first().getAttribute('aria-label'),'Palliative patients');
+ assert.equal(await r('[data-roster-patient=own-three]').count(),1);assert.equal(await r('[data-roster-patient=own-three] .roster-task').count(),2);
  // Both priority groups have distinct collapse IDs and synchronized description controls.
  const idsInDOM=await r('#ulist [id]').evaluateAll(elements=>elements.map(e=>e.id));assert.equal(new Set(idsInDOM).size,idsInDOM.length);
  await r('[data-roster-owner=other] .issue-descriptions-toggle').click();
@@ -55,13 +57,16 @@ try{
  for(const width of [1440,1024]){
   await page.setViewportSize({width,height:1000});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const positions=await r('[data-roster-patient=own-three]').evaluate(row=>{const name=row.querySelector('.identity-name').getBoundingClientRect(),phn=row.querySelector('.pphn').getBoundingClientRect();const column=row.closest('table').querySelector('.col-name');column.style.width='220px';const oldLeft=row.querySelector('.pphn').getBoundingClientRect().left;column.style.width='';return {nameRight:name.right,phnLeft:phn.left,shift:oldLeft-phn.left};});assert.ok(positions.shift>=20);assert.ok(positions.nameRight<positions.phnLeft);
+  await page.locator('#workspace').evaluate(e=>e.scrollTop=0);
   await page.screenshot({path:'work/roster-ownership-'+width+'.png',fullPage:true});
  }
  // Search retains ownership boundaries even when just one group matches.
  await r('#roster-search').fill('Casey');assert.equal(await r('[data-roster-owner=mine]').count(),0);assert.deepEqual(await ids('[data-roster-owner=other] [data-roster-patient]'),['other-one']);
+ await r('#roster-search').fill('palliative');assert.equal(await r('[data-roster-owner=mine] .usec').first().getAttribute('aria-label'),'Palliative patients');assert.equal(await r('[data-roster-owner=other] .usec').first().getAttribute('aria-label'),'Palliative patients');
  await r('#roster-search').fill('Alex');assert.equal(await r('[data-roster-owner=other]').count(),0);
  await r('#roster-search').fill('No such synthetic patient');assert.match(await r('#ulist').innerText(),/No patients match/);
- await r('#roster-search').fill('');await tab('patients');assert.deepEqual(await ids('#ulist [data-roster-patient]'),['own-two','own-one']);
+ await r('#roster-search').fill('');await tab('patients');assert.deepEqual(await ids('#ulist [data-roster-patient]'),['own-three','own-two','own-one']);
  await tab('other-patients');assert.deepEqual(await ids('#other-list [data-roster-patient]'),['other-two','other-two','other-one']);
  await r('.issue-descriptions-toggle').click();await r('.issue-descriptions-toggle').click();
  await tab('all-patients');

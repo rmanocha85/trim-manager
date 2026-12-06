@@ -20,6 +20,8 @@ const card=code=>page.locator('.code-details').filter({has:page.locator('[data-r
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();
  await tab('patients');assert.equal(await box('new').isChecked(),false);assert.equal(await box('old').count(),1);assert.equal(await box('old').isChecked(),true);
+ const taskIcons=p('[data-roster-patient=new] .roster-tasks');assert.equal(await taskIcons.innerText(),'');assert.equal(await taskIcons.locator('.roster-task-symbol svg').count(),2);assert.match(await p('[data-pmhx-uploaded=new]').getAttribute('aria-label'),/Admission note/);
+ await box('new').focus();await p('.roster-tip').filter({hasText:/Admission · Medication reconciliation/}).waitFor();
  const before=await page.locator('#patients-workspace').boundingBox();
  assert.equal(await pinned('old').count(),1);assert.equal(await pinned('new').count(),1);
  await box('new').check();await ready();assert.equal(await pinned('new').count(),1);assert.equal((await read()).patients[0].medReconciliationDate,undefined);
@@ -29,7 +31,7 @@ try{
  await page.screenshot({path:'work/nov7-med-reconciliation.png',fullPage:true});
  await tab('other-patients');assert.equal(await box('other').count(),1);await box('other').check();await save();assert.equal((await read()).otherPatients[0].doctor,'Example doctor');assert.equal((await read()).otherPatients[0].medReconciliationDate,today());
  await box('other').uncheck();await save();assert.equal((await read()).otherPatients[0].medReconciliationDate,'');
- await p('[data-pmhx-uploaded=other]').check();await save();assert.equal(await pinned('other').count(),1);
+ await p('[data-pmhx-uploaded=other]').check();await save();assert.equal(await pinned('other').count(),0);assert.equal(await p('.palliative-section [data-roster-patient=other]').count(),1);
  await box('other').check();await save();assert.equal(await pinned('other').count(),0);assert.equal(await p('.palliative-section [data-roster-patient=other]').count(),1);
  await page.reload();await page.locator('.patient').first().waitFor();await tab('other-patients');assert.equal(await pinned('other').count(),0);
  assert.equal((await read()).patients[1].medReconciliationDate,roster.patients[1].medReconciliationDate);

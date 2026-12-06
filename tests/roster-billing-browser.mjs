@@ -70,7 +70,9 @@ try {
   await enter(row('second'),'Add contact','Robin Example','Spouse','604-555-0168');
   await enter(row('second'),'Edit','Robin Example','Partner','604-555-0188');
   assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).otherPatients[0].familyContacts[0].phone,'604-555-0188');
-  await page.waitForFunction(()=>document.querySelector('#local-changes').dataset.state!=='busy');
+  // Closing the contacts panel dispatches its close event asynchronously; wait for
+  // the header to finish reflecting the verified scoped save, not merely stop saving.
+  await page.locator('#local-changes').filter({hasText:'Saved to folder'}).waitFor();
   assert.match(await page.locator('#local-changes').innerText(),/Saved to folder/,await page.locator('#session-status').textContent());
   await page.reload();await page.locator('.patient').first().waitFor();await tab.click();
   assert.match(await row('second').locator('.family-contacts .roster-phone').getAttribute('data-roster-tip'),/Partner/);

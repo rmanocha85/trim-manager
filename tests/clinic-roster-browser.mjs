@@ -50,7 +50,7 @@ try{
  assert.doesNotMatch(await first.textContent(),/Hidden Doctor Synthetic|Hidden Social Synthetic/);
  assert.equal(await family.getByRole('link').getAttribute('href'),'tel:6045550102');
  const ownTop=await own.locator('.roster-icon').first().boundingBox(),familyTop=await family.locator('.roster-icon').first().boundingBox();assert.ok(Math.abs(ownTop.y-familyTop.y)<1);
- const hospiceRow=m.locator('tbody tr').nth(1);await hospiceRow.getByRole('button',{name:'Actions for Alpha Synthetic'}).click();assert.equal(await m.locator('.clinic-phone-menu a[href="tel:6045550108"]').count(),1);await page.keyboard.press('Escape');
+ const hospiceRow=m.locator('tbody tr').nth(1);await hospiceRow.getByRole('button',{name:'Actions for Alpha Synthetic'}).click();await m.getByRole('button',{name:'Phone numbers',exact:true}).click();const numbers=page.getByRole('dialog',{name:'Phone numbers',exact:true});assert.equal(await numbers.locator('a[href="tel:6045550108"]').count(),1);await numbers.getByRole('button',{name:'Close phone numbers',exact:true}).click();
 
  // Inspect links only: no protocol navigation and no external call is permitted in this test.
  await m.getByRole('button',{name:'Copy PHN for Zulu Synthetic',exact:true}).click();

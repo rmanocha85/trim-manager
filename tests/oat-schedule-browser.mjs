@@ -22,7 +22,7 @@ try{
  await purple.getByRole('button',{name:'Active patients',exact:true}).click();
  assert.equal(await purple.locator('[data-oat-patients] tbody tr').count(),1);
  await purple.getByRole('button',{name:'Patient history',exact:true}).click();
- await purple.locator('[data-oat-patients]').getByRole('link',{name:patients[1].name,exact:true}).waitFor();
+ await purple.locator('[data-oat-patients]').getByRole('link',{name:'Open Ava chart for '+patients[1].name,exact:true}).waitFor();
  assert.equal(await purple.locator('[data-oat-patients] tbody tr').count(),1);
  await purple.getByRole('button',{name:'Active patients',exact:true}).click();
  await purple.getByRole('button',{name:/Add phone number/}).click();
