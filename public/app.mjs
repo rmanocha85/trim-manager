@@ -1,8 +1,8 @@
 import {patientName} from './patient-names.mjs?v=20261130-names2';
-import {refreshIdentities} from './patient-identity.mjs?v=20261130-names2';
+import {refreshIdentities} from './patient-identity.mjs?v=20261206-name-symbols1';
 import {documentIntakeUI,PROFILE_FILE_ID} from './intake-ui.mjs?v=20261130-names2';
 import {billingUI} from './billing-ui.mjs?v=20261205-layout2';
-import {patientsUI} from './patients-ui.mjs?v=20261205-layout2';
+import {patientsUI} from './patients-ui.mjs?v=20261206-name-symbols1';
 import {Session,saveIndicator} from './session.mjs?v=20261115-manual1';
 import {clinicRosterUI} from './clinic-roster.mjs?v=20261201-maid-numbering1';
 import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261130-roster-edit1';

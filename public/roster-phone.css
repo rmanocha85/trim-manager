@@ -15,7 +15,6 @@
 .roster-billing-actions .roster-icon{cursor:pointer}
 .roster-table .col-actions{width:112px}
 .roster-table .roster-actions-cell{text-align:right}
-.roster-profile:has([data-med-reconciliation]:checked):has([data-pmhx-uploaded]:checked) .med-reconciliation{display:none}
 @media(pointer:coarse){
   .roster-billing-actions .roster-icon{width:44px;height:44px}
   .roster-table .col-actions{width:146px}
@@ -92,7 +91,7 @@
 .issue-descriptions-toggle:hover{box-shadow:0 0 0 2px #2e5b4020}
 .active-issue-description[hidden]{display:none}
 .roster-issue-identity:has(.active-issue-description:not([hidden])){border-left:3px solid #c3a25b;padding-left:10px}
-.active-issue-description{margin:5px 0 0 32px;color:#525f52;font:13px/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.active-issue-description{margin:5px 0 0;color:#525f52;font:13px/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .active-issue-priority:has(.active-issue-description:not([hidden])) .roster-table td{vertical-align:top;padding-top:12px;padding-bottom:12px}
 @media(pointer:coarse){.issue-descriptions-toggle{width:44px;height:44px}}
 @media(pointer:coarse){.patient-actions-menu .menu-symbol{height:44px;min-height:44px}}

@@ -3,6 +3,7 @@ import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {avaChartUrl} from './patient-links.mjs';
 import {formatTimestamp} from './dates.mjs?v=20261119-export1';
+import {rosterTaskIcon} from './roster-task-icons.mjs?v=20261206-name-symbols1';
 import {today,dateParts} from './patients-core.mjs?v=20261127-names1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const MOST_OPTIONS=['','CPR C2','DNACPR C2','DNACPR C1','DNACPR M3','DNACPR M2','DNACPR M1'];
@@ -26,30 +27,30 @@ export function validateDemographics(fields){
   return fields;
 }
 export function nameCopy(name){name=patientName(name);return fieldCopyHTML(name,{label:'Copy name: '+name,feedback:'Name copied.',className:'identity-copy name-copy'});}
-export function nameHTML(p,afterName=""){const name=patientName(p),url=avaChartUrl(p);return '<span class="workos-copy-field">'+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+nameCopy(p)+'</span>'+patientFlagsHTML(p);}
+export function nameHTML(p,afterName="",{flags=true}={}){const name=patientName(p),url=avaChartUrl(p);return '<span class="workos-copy-field">'+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+nameCopy(p)+'</span>'+(flags?patientFlagsHTML(p):'');}
 export function avaHTML(p){const url=avaChartUrl(p);return url?`<a class="identity-ava ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Open Ava chart for ${esc(patientName(p))}">Ava ↗</a>`:'';}
 export function phnHTML(p,{empty='—',className=''}={}){const phn=String(p.phn||'').replace(/\D/g,'');return `<span class="identity-phn workos-copy-field">${esc(phn||empty)}${/^\d{10}$/.test(phn)?fieldCopyHTML(phn,{label:'Copy PHN'+(patientName(p)?' for '+patientName(p):''),feedback:'PHN copied.',className:'identity-copy billing-phn-copy '+className}):''}</span>`;}
-export function demographicsHTML(p,asOf=today()){
+export function demographicsHTML(p,asOf=today(),{showNew=true}={}){
   const raw=p;p=withProfile(p);const age=ageOn(p.dateOfBirth,asOf),most=p.mostStatus||'';
   const unavailable=p.profileAvailability!=='ready';
   const label=unavailable?(p.profileAvailability==='loading'?'Loading MOST…':'MOST unavailable'):p.mostReview?'Review MOST':most||'—';
   const title=unavailable?'The saved MOST file has not been loaded. This does not mean no designation is recorded.':[p.mostReview,p.mostEvidence].filter(Boolean).join('\n')||(most?'Documented MOST status':'No documented designation available');
-  return `<span class="identity-demographics" data-profile-phn="${esc(raw.phn)}" data-profile-dob="${esc(raw.dateOfBirth||raw.dob||'')}" data-profile-most="${esc(raw.mostStatus||'')}" data-profile-new="${raw.newPanelPatient?'yes':''}" data-profile-added="${esc(raw.panelAddedDate||'')}"><span class="identity-age">${age===null?'Age —':age+' y'}</span><span class="identity-most" title="${esc(title)}">${esc(label)}</span>${newPatient(p,asOf)?'<span class="identity-new">New patient</span>':''}</span>`;
+  return `<span class="identity-demographics" data-profile-phn="${esc(raw.phn)}" data-profile-dob="${esc(raw.dateOfBirth||raw.dob||'')}" data-profile-most="${esc(raw.mostStatus||'')}" data-profile-new="${raw.newPanelPatient?'yes':''}" data-profile-added="${esc(raw.panelAddedDate||'')}" data-profile-show-new="${showNew?'yes':'no'}"><span class="identity-age">${age===null?'Age —':age+' y'}</span><span class="identity-most" title="${esc(title)}">${esc(label)}</span>${showNew&&newPatient(p,asOf)?'<span class="identity-new">New patient</span>':''}</span>`;
 }
 export function identityHTML(p,{asOf=today(),compact=false}={}){return `<span class="patient-identity${compact?' compact':''}"><span class="identity-top">${nameHTML(p)}</span><span class="identity-details">${phnHTML(p)}${demographicsHTML(p,asOf)}</span></span>`;}
 export function bindIdentity(root){bindFieldCopies(root);}
 
-export function refreshIdentities(root){for(const el of root.querySelectorAll('[data-profile-phn]')){const d=el.dataset;el.outerHTML=demographicsHTML({phn:d.profilePhn,dateOfBirth:d.profileDob,mostStatus:d.profileMost,newPanelPatient:d.profileNew==='yes',panelAddedDate:d.profileAdded});}refreshPmhxUploads(root);}
+export function refreshIdentities(root){for(const el of root.querySelectorAll('[data-profile-phn]')){const d=el.dataset;el.outerHTML=demographicsHTML({phn:d.profilePhn,dateOfBirth:d.profileDob,mostStatus:d.profileMost,newPanelPatient:d.profileNew==='yes',panelAddedDate:d.profileAdded},today(),{showNew:d.profileShowNew!=='no'});}refreshPmhxUploads(root);}
 export function pmhxUploadedHTML(p,editable){
  const imported=withProfile(p).historyImport;
  const title=imported?'Automatically recorded from '+imported.sourceName+' · '+formatTimestamp(imported.importedAt):p.pmhxUploadedDate?'Completed '+p.pmhxUploadedDate:'Not yet marked complete';
- return `<label class="med-reconciliation" title="${esc(title)}"><input type="checkbox" data-pmhx-uploaded="${esc(p.id)}" data-pmhx-phn="${esc(p.phn)}" data-pmhx-manual="${esc(p.pmhxUploadedDate||'')}" data-pmhx-editable="${editable?'yes':'no'}" data-change="togglePmhxUploaded('${esc(p.id)}')" aria-label="PMHx uploaded for ${esc(patientName(p))}" ${imported||p.pmhxUploadedDate?'checked':''} ${!editable||imported?'disabled':''}><span>PMHx uploaded</span></label>`;
+ return `<label class="med-reconciliation roster-task" title="Admission note / PMHx uploaded · ${esc(title)}"><input type="checkbox" data-pmhx-uploaded="${esc(p.id)}" data-pmhx-phn="${esc(p.phn)}" data-pmhx-manual="${esc(p.pmhxUploadedDate||'')}" data-pmhx-editable="${editable?'yes':'no'}" data-change="togglePmhxUploaded('${esc(p.id)}')" aria-label="Admission note / PMHx uploaded for ${esc(patientName(p))}" ${imported||p.pmhxUploadedDate?'checked':''} ${!editable||imported?'disabled':''}><span class="roster-task-symbol">${rosterTaskIcon('admission-note')}</span></label>`;
 }
 export function refreshPmhxUploads(root){
  for(const input of root.querySelectorAll('[data-pmhx-uploaded]')){
   const imported=withProfile({phn:input.dataset.pmhxPhn}).historyImport;
   input.checked=Boolean(imported||input.dataset.pmhxManual);input.disabled=input.dataset.pmhxEditable!=='yes'||Boolean(imported);
-  input.closest('label').title=imported?'Automatically recorded from '+imported.sourceName+' · '+formatTimestamp(imported.importedAt):input.dataset.pmhxManual?'Completed '+input.dataset.pmhxManual:'Not yet marked complete';
+  input.closest('label').title='Admission note / PMHx uploaded · '+(imported?'Automatically recorded from '+imported.sourceName+' · '+formatTimestamp(imported.importedAt):input.dataset.pmhxManual?'Completed '+input.dataset.pmhxManual:'Not yet marked complete');
  }
 }
 

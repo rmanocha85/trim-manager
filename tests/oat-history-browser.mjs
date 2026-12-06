@@ -37,7 +37,7 @@ try{
     const untouchedOther=await readFile(other,'utf8');
     await page.goto(origin+'/?section='+clinic);
     const host=page.locator('#'+clinic+'-workspace'),panel=host.locator('[data-oat-patients]'),history=host.getByRole('button',{name:'Patient history',exact:true}),active=host.getByRole('button',{name:'Active patients',exact:true}),notice=panel.locator('.oat-status-notice'),search=panel.getByRole('searchbox');
-    await history.click();await panel.getByRole('link',{name:'Sample, Robin',exact:true}).waitFor();
+    await history.click();await panel.getByRole('link',{name:'Open Ava chart for Sample, Robin',exact:true}).waitFor();
     assert.equal(await active.locator('span').innerText(),'1');assert.equal(await history.locator('span').innerText(),'1');
     assert.match(await panel.locator('.oat-status-date').innerText(),/Nov 17/);
     const restoreIcon=await panel.locator('.oat-reactivate svg').boundingBox();assert.ok(restoreIcon.width>=16&&restoreIcon.height>=16,'Reactivate icon is visible');
@@ -49,27 +49,27 @@ try{
     await notice.getByText(/Sample, Robin reactivated/).waitFor();assert.equal(await panel.locator('tbody tr').count(),0);
     assert.equal(await active.locator('span').innerText(),'2');assert.equal(await history.locator('span').innerText(),'0');
     const reactivated=(await read(file)).patients.find(p=>p.id==='old');assert.equal(reactivated.status,'active');assert.equal(reactivated.ava,'1234568');
-    await notice.getByRole('button',{name:'View active',exact:true}).click();await panel.getByRole('link',{name:'Sample, Robin',exact:true}).waitFor();
+    await notice.getByRole('button',{name:'View active',exact:true}).click();await panel.getByRole('link',{name:'Open Ava chart for Sample, Robin',exact:true}).waitFor();
     await notice.getByRole('button',{name:'Undo',exact:true}).click();await notice.getByText(/Status change undone/).waitFor();
     assert.equal((await read(file)).patients.find(p=>p.id==='old').status,'history');assert.equal(await active.locator('span').innerText(),'1');
     await history.click();await search.fill('');await panel.getByRole('button',{name:'Reactivate Sample, Robin',exact:true}).click();await notice.getByText(/reactivated/).waitFor();
-    await page.reload();await active.click();await panel.getByRole('link',{name:'Sample, Robin',exact:true}).waitFor();
+    await page.reload();await active.click();await panel.getByRole('link',{name:'Open Ava chart for Sample, Robin',exact:true}).waitFor();
     assert.equal(await panel.locator('tbody tr').count(),2);assert.equal(await notice.isVisible(),false);
     await panel.getByRole('button',{name:'Actions for Sample, Robin',exact:true}).click();await panel.getByRole('button',{name:'Move to history',exact:true}).click();
     await notice.getByText(/moved to history/).waitFor();await notice.getByRole('button',{name:'Undo',exact:true}).click();await notice.getByText(/Status change undone/).waitFor();
-    await panel.getByRole('link',{name:'Sample, Robin',exact:true}).waitFor();
+    await panel.getByRole('link',{name:'Open Ava chart for Sample, Robin',exact:true}).waitFor();
 
     // Current-day phone controls work directly, including the completed section.
     await host.getByRole('button',{name:'Schedule',exact:true}).click();
     await host.getByRole('button',{name:'Choose clinic date',exact:true}).click();await host.locator('.oat-calendar [data-date="'+testDate+'"]').click();
     const schedule=host.locator('.oat-schedule-table'),phoneForm=host.locator('.clinic-remove-dialog');
     await schedule.getByRole('button',{name:'Copy PHN for Example, Alex',exact:true}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'0000000009','Schedule keeps the supplied provincial identifier');
-    await host.getByRole('searchbox',{name:'Search clinic day',exact:true}).fill('0000-000-009');assert.equal(await schedule.locator('tbody tr').count(),1);assert.equal(await schedule.getByRole('link',{name:'Example, Alex',exact:true}).getAttribute('href'),'https://www.avaemr.ca/patients/1234567');await host.getByRole('searchbox',{name:'Search clinic day',exact:true}).fill('');
+    await host.getByRole('searchbox',{name:'Search clinic day',exact:true}).fill('0000-000-009');assert.equal(await schedule.locator('tbody tr').count(),1);assert.equal(await schedule.getByRole('link',{name:'Open Ava chart for Example, Alex',exact:true}).getAttribute('href'),'https://www.avaemr.ca/patients/1234567');await host.getByRole('searchbox',{name:'Search clinic day',exact:true}).fill('');
     const addIcon=await schedule.getByRole('button',{name:'Add phone number for Sample, Robin',exact:true}).locator('svg').boundingBox();assert.ok(addIcon.width>=16&&addIcon.height>=16,'Missing-phone icon is visible on the schedule');
     await schedule.getByRole('button',{name:'Edit phone number for Example, Alex',exact:true}).click();
     assert.equal(await phoneForm.getByRole('link',{name:/Call Example, Alex/}).getAttribute('href'),'tel:6045550101');
     await phoneForm.getByRole('button',{name:'Cancel',exact:true}).click();
-    await schedule.getByRole('button',{name:'Copy number for Example, Alex',exact:true}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'604-555-0101');
+    await schedule.getByRole('button',{name:'Copy number for Example, Alex: 604-555-0101',exact:true}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'604-555-0101');
     await schedule.getByRole('button',{name:'Add phone number for Sample, Robin',exact:true}).click();await phoneForm.getByRole('textbox',{name:'Phone number'}).fill('604-555-0112');await phoneForm.getByRole('button',{name:'Save phone'}).click();
     await schedule.locator('.roster-phone[data-roster-tip*="604-555-0112"]').waitFor();
     await schedule.getByRole('button',{name:'Actions for Sample, Robin',exact:true}).click();await host.getByRole('button',{name:'Edit phone…',exact:true}).click();await phoneForm.getByRole('textbox',{name:'Phone number'}).fill('604-555-0113');await phoneForm.getByRole('button',{name:'Save phone'}).click();

@@ -1,4 +1,5 @@
 import {patientNameSearchValues,patientName,formatNameInput as formatRosterName} from './patient-names.mjs?v=20261130-names2';
+import {rosterTaskIcon} from './roster-task-icons.mjs?v=20261206-name-symbols1';
 import {rosterMessageText,nurseMessageIcon,familyMessageIcon} from './roster-messages.mjs?v=20261130-names2';
 import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261130-names2';
 import {prepareRosterFieldSave} from './roster-field-save.mjs?v=20261127-names1';
@@ -11,7 +12,7 @@ import {prepareMenuToggle,searchMatches,savedFieldMessage} from './workos-ui.mjs
 import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {patientKey} from './core.mjs?v=20261130-names2';
-import {pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261130-names2';
+import {pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261206-name-symbols1';
 import {updateHospitalStay,hospitalAt,latestHospitalStay,pendingReturnReconciliations,completeReturnReconciliation} from './hospital.mjs?v=20261205-layout2';
 import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from './hospital.mjs?v=20261205-layout2';
 import {hospitalEditor} from './hospital-entry.mjs?v=20261130-names2';
@@ -47,11 +48,11 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261205-layout2');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261206-name-symbols1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261115-roster1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
-  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261130-roster-edit1',import.meta.url);root.append(phoneStyles);
+  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261206-name-symbols1',import.meta.url);root.append(phoneStyles);
   const hideRosterTip=bindRosterTips(root);
   let state={patients:[],otherPatients:[],removedPatients:[],units:[],billingDates:[]};
   let delId=null,editId=null,pendingDateKey=null,calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
@@ -729,16 +730,22 @@ function showPatientActions(id,button){
  const menu=button.parentElement.querySelector('.patient-actions-menu');prepareMenuToggle(menu,button);
 }
 function returnReconciliationHTML(p){
- const tasks=pendingReturnReconciliations(p,TrimRoster.today());
+ // One pill represents the next outstanding return; completion remains per stay.
+ const tasks=pendingReturnReconciliations(p,TrimRoster.today()).slice(0,1);
  return tasks.map(task=>{
   const due=(task.overdue?'Overdue since ':'Due ')+formatDate(task.dueDate);
   const label='Med reconciliation after hospital return '+formatDate(task.returnedDate)+' done for '+patientName(p);
-  return `<div class="return-reconciliation${task.overdue?' overdue':''}"><span class="return-reconciliation-flag">Hospital return · Med reconciliation</span><small>Returned ${esc(formatDate(task.returnedDate))} · ${esc(due)}</small><label><input type="checkbox" data-return-reconciliation="${esc(task.stayId)}" data-change="completeHospitalReconciliation('${esc(p.id)}','${esc(task.stayId)}','${esc(task.returnedDate)}')" aria-label="${esc(label)}" ${hospitalEditable()?'':'disabled'}><span>Med reconciliation done</span></label></div>`;
+  return `<label class="roster-task return-reconciliation${task.overdue?' overdue':''}" title="Hospital return · Medication reconciliation · Returned ${esc(formatDate(task.returnedDate))} · ${esc(due)}"><input type="checkbox" data-return-reconciliation="${esc(task.stayId)}" data-change="completeHospitalReconciliation('${esc(p.id)}','${esc(task.stayId)}','${esc(task.returnedDate)}')" aria-label="${esc(label+' · '+due)}" ${hospitalEditable()?'':'disabled'}><span class="roster-task-symbol">${rosterTaskIcon('medication')}</span></label>`;
  }).join('');
 }
-function rosterDemographics(p){
- return demographicsHTML(p)+returnReconciliationHTML(p)+((newPatient(p)||newPatientTasksPending(p))?[['medReconciliationDate','med-reconciliation','toggleMedReconciliation','Med reconciliation done']].map(([field,attr,action,label])=>`<label class="med-reconciliation" title="${p[field]?'Completed '+esc(formatDate(p[field])):'Not yet marked complete'}"><input type="checkbox" data-${attr}="${esc(p.id)}" data-change="${action}('${esc(p.id)}')" aria-label="${label} for ${esc(patientName(p))}" ${p[field]?'checked':''} ${hospitalEditable()?'':'disabled'}><span>${label}</span></label>`).join('')+pmhxUploadedHTML(p,hospitalEditable()):'');
+function rosterTasks(p){
+ const returned=returnReconciliationHTML(p);
+ const newSymbol=newPatient(p)?`<span class="roster-new-patient" role="img" tabindex="0" aria-label="New patient" data-roster-tip="New patient · Added ${esc(formatDate(p.panelAddedDate))}">${rosterTaskIcon('new-patient')}</span>`:'';
+ const admissionMed=returned?'':`<label class="med-reconciliation roster-task" title="Admission · Medication reconciliation · ${p.medReconciliationDate?'Completed '+esc(formatDate(p.medReconciliationDate)):'Not yet marked complete'}"><input type="checkbox" data-med-reconciliation="${esc(p.id)}" data-change="toggleMedReconciliation('${esc(p.id)}')" aria-label="Admission med reconciliation done for ${esc(patientName(p))}" ${p.medReconciliationDate?'checked':''} ${hospitalEditable()?'':'disabled'}><span class="roster-task-symbol">${rosterTaskIcon('medication')}</span></label>`;
+ const admission=(newPatient(p)||newPatientTasksPending(p))?`<span class="roster-admission-tasks" data-admission-med-complete="${p.medReconciliationDate?'yes':'no'}">${admissionMed}${pmhxUploadedHTML(p,hospitalEditable())}</span>`:'';
+ return `<span class="roster-tasks">${newSymbol}${returned}${admission}</span>`;
 }
+function rosterDemographics(p){return demographicsHTML(p,TrimRoster.today(),{showNew:false});}
 function rosterColumns(other=false){return `<colgroup><col class="col-room"><col class="col-name"><col class="col-phn"><col class="col-contacts"><col class="col-issue"><col class="col-hospital"><col class="col-code"><col class="col-profile"><col class="col-actions"></colgroup><thead><tr><th>Room</th><th>Name</th><th>PHN</th><th>Family contacts</th><th>Active issue</th><th>Hospital status</th><th>${other?'Doctor':'ICD codes'}</th><th><span class="roster-demographic-head"><span>Age</span><span>MOST</span></span></th><th aria-label="Actions"></th></tr></thead>`;}
 function issueActions(p){
   const icon='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"',id=esc(p.id);
@@ -768,7 +775,7 @@ function billingActions(p) {
   return `<span class="roster-billing-actions">${inHistoryView ? '' : message+billing}${history}</span>`;
 }
 function rosterName(p,showIssue){
-  const name=`<div class="pnm roster-name">${nameHTML(p)}</div>`;
+  const name=`<div class="pnm roster-name">${nameHTML(p,'',{flags:false})}<span class="roster-name-symbols">${patientFlagsHTML(p)}${rosterTasks(p)}</span></div>`;
   return showIssue?`<div class="roster-issue-identity">${name}<div class="active-issue-description" ${issueDescriptionsExpanded?'':'hidden'} aria-label="Active issue for ${esc(patientName(p))}">${esc(p.activeIssue.description)}</div></div>`:name;
 }
 function rosterRow(p,other=false,pinned=false,secondary=false,showIssue=false){return `<tr data-roster-patient="${esc(p.id)}"><td>${pinned?'<small class="pinned-unit">'+esc(state.units.find(u=>u.id===p.unit)?.name||p.unit||'—')+'</small>':''}<span class="prm">${esc(p.room)||'—'}</span></td><td>${rosterName(p,showIssue)}</td><td><span class="pphn">${phnWithCopy(p.phn)}</span></td>${familyContactsCell(p,{editable:hospitalEditable()})}<td class="roster-issue">${issueActions(p)}</td><td class="roster-hospital">${rosterHospital(p)}</td><td>${other?`<select class="sel doctor-select" data-other-doctor="${esc(p.id)}" aria-label="Doctor for ${esc(patientName(p))}" title="${esc(p.doctor||'Unassigned')}" ${canAssignOtherDoctor()?'':'disabled'}><option value=""${!p.doctor?' selected':''}>Unassigned</option>${doctorOptions(p.doctor||'')}</select>`:`<span class="pcd">${esc(p.codes)||'—'}</span>`}</td><td class="roster-profile">${rosterDemographics(p)}</td><td class="roster-actions-cell">${billingActions(p)}<button class="btn btn-ghost btn-sm patient-actions-toggle" aria-label="Actions for ${esc(patientName(p))}" data-click="showPatientActions('${esc(p.id)}',this)">⋯</button>${patientActionsMenu(p,other,secondary)}</td></tr>`;}
@@ -834,10 +841,10 @@ function renderUList(){
   const known=new Set(state.units.map(u=>u.id));
   const groups=(records,other=false,prefix='')=>{
     const group=(rows,title,key,pinned=false)=>section(rows,title,key,pinned,other,prefix);
-    let html=group(records.filter(active),'Active issues','active-issues',true);
-    html+=group(records.filter(p=>!active(p)&&returnPending(p)),'Hospital return tasks outstanding','return-reconciliation',true);
-    html+=group(records.filter(p=>!active(p)&&!returnPending(p)&&newPatientTasksPending(p)),'New patient tasks outstanding','reconciliation',true);
-    html+=group(records.filter(p=>p.palliativeFlag&&(active(p)||!priority(p))),'Palliative patients','palliative',true);
+    let html=group(records.filter(p=>p.palliativeFlag),'Palliative patients','palliative',true);
+    html+=group(records.filter(active),'Active issues','active-issues',true);
+    html+=group(records.filter(p=>!p.palliativeFlag&&!active(p)&&returnPending(p)),'Hospital return tasks outstanding','return-reconciliation',true);
+    html+=group(records.filter(p=>!p.palliativeFlag&&!active(p)&&!returnPending(p)&&newPatientTasksPending(p)),'New patient tasks outstanding','reconciliation',true);
     for(const unit of [...state.units,{id:'__unknown',name:'Unit not recorded'}]){
       const pts=records.filter(p=>!active(p)&&!priority(p)&&!p.palliativeFlag&&(unit.id==='__unknown'?!known.has(p.unit):p.unit===unit.id));
       html+=group(pts,unit.name,unit.id);
