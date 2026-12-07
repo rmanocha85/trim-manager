@@ -71,7 +71,13 @@ try{
  const label='Open TRIM Notes to process documents',launcher=page.getByRole('button',{name:label,exact:true});
  await launcher.waitFor();assert.equal(await launcher.innerText(),'');assert.equal(await launcher.locator('svg').count(),1);
  assert.equal(await launcher.evaluate(el=>el.classList.contains('intake-attention')),false);
- const writesBeforeLaunch=writes.length;await launcher.hover();assert.equal(await launcher.evaluate(el=>getComputedStyle(el,'::after').content),JSON.stringify(label));
+ const writesBeforeLaunch=writes.length;
+ const launcherTip=page.locator('.app-utility [role=tooltip]:popover-open').filter({hasText:label});
+ await launcher.hover();await launcherTip.waitFor();assert.equal(await launcherTip.innerText(),label);
+ const tipBox=await launcherTip.boundingBox(),launcherBox=await launcher.boundingBox();
+ assert.ok(tipBox.x>=0&&tipBox.x+tipBox.width<=1440&&tipBox.y>=0&&tipBox.y+tipBox.height<launcherBox.y);
+ await page.mouse.move(0,0);await launcherTip.waitFor({state:'hidden'});
+ await launcher.focus();await launcherTip.waitFor();await page.keyboard.press('Escape');await launcherTip.waitFor({state:'hidden'});
  await page.evaluate(()=>document.getElementById('open-laptop-notes').addEventListener('click',event=>{event.preventDefault();window.intakeLaunch=event.currentTarget.getAttribute('href');},{once:true}));
  await launcher.click();assert.equal(await page.evaluate(()=>window.intakeLaunch),'trim-notes://open');assert.equal(await page.locator('#document-intake').evaluate(dialog=>dialog.open),false);
  assert.equal(writes.length,writesBeforeLaunch);
