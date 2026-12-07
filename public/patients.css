@@ -14,6 +14,8 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 /* The quick return stays beside the admission date in both live rosters. */
 .roster-table.roster-table{min-width:1370px}
 .roster-table.roster-table .col-name{width:190px}
+.roster-table .col-symbols{width:148px}
+.roster-table.roster-table .roster-symbols-cell{padding-inline:6px;vertical-align:middle}
 .roster-table .col-contacts{width:104px}
 .contact-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light)}
 .contact-choices .actions{margin-top:14px}
@@ -414,7 +416,9 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 
 .roster-ownership{display:block;color:var(--muted);font-size:11px;margin-top:4px}.reconciliation-priority{border:1px solid #c89538}.reconciliation-priority .uhdr{background:#fff5df}.roster-billing-history{white-space:normal;font-size:11px}.roster-profile .med-reconciliation{margin-top:5px}#other-filter-label{display:block;margin:0 0 12px}#other-filter-label[hidden]{display:none}
 .roster-table .pnm.roster-name{flex-wrap:wrap!important;gap:3px 4px}.roster-name>.workos-copy-field{min-width:0;max-width:100%}
-.roster-name-symbols,.roster-tasks,.roster-admission-tasks{display:inline-flex;align-items:center;gap:3px;flex:none;flex-wrap:wrap}.roster-name-symbols:empty,.roster-tasks:empty{display:none}
+.roster-tasks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:center}
+.roster-symbol-slot{display:grid;place-items:center;min-height:24px}
+.roster-table .roster-symbol-slot .patient-flag{margin-left:0}
 .roster-tasks .roster-task{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;margin:0;padding:0;border:1px solid #c89538;border-radius:4px;background:#fff5df;color:#684100;cursor:pointer}
 .roster-tasks .roster-task input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
 .roster-task-symbol{display:flex;align-items:center;justify-content:center}.roster-task-symbol svg{width:14px;height:14px;pointer-events:none}
@@ -423,8 +427,8 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .roster-task:has(input:checked){background:#e9f0e7;border-color:#8ca58f;color:#345d43}.roster-task:has(input:checked)::after{content:'✓';position:absolute;right:-3px;bottom:-4px;border-radius:50%;background:#345d43;color:#fff;font:10px/12px sans-serif;width:12px;height:12px;text-align:center}
 .return-reconciliation.overdue{border-color:#a33629;background:#fff1ef;color:#8f291f}.return-reconciliation.overdue::after{content:'!';position:absolute;right:-3px;bottom:-4px;border-radius:50%;background:#a33629;color:#fff;font:bold 10px/12px sans-serif;width:12px;height:12px;text-align:center}
 .roster-task:has(input:disabled),.roster-task input:disabled{cursor:default}
-.roster-admission-tasks[data-admission-med-complete="yes"]:has([data-pmhx-uploaded]:checked){display:none}
-@media(pointer:coarse){.roster-tasks .roster-task,.roster-new-patient{width:44px;height:44px}}
+.roster-tasks[data-admission-med-complete="yes"]:has([data-pmhx-uploaded]:checked) :is(label:has([data-pmhx-uploaded]),.admission-med-reconciliation){display:none}
+@media(pointer:coarse){.roster-table .col-symbols{width:248px}.roster-symbol-slot{min-height:44px}.roster-tasks .roster-task,.roster-new-patient{width:44px;height:44px}}
 
 .roster-table .col-actions{width:148px}.roster-actions-cell{white-space:nowrap}.roster-billing-history{white-space:nowrap!important}.reconciliation-priority .uhdr,.reconciliation-priority .unm{color:#684100}.reconciliation-priority .ucnt{background:#f0dcad;color:#684100}.reconciliation-priority .uchev{color:#684100}
 

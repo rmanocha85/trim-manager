@@ -8,6 +8,7 @@ import {MAX_UPLOAD_BYTES,signatureMatches} from './intake-core.mjs?v=20261117-pr
 import {escapeHTML as esc} from './core.mjs?v=20261130-names2';
 import {LocalAdapter,DriveAdapter} from './adapters.mjs?v=20261130-names2';
 import {laptopRuntime} from './runtime.mjs';
+import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
 export const PROFILE_FILE_ID='1UEPiPwQyd9wMswfem8lL6LIKwMn_ST3r';
 const digest=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(v=>v.toString(16).padStart(2,'0')).join('');
 const dataURL=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected file.'));reader.readAsDataURL(file);});
@@ -36,10 +37,11 @@ export function documentIntakeUI({state,notes,onProfiles=()=>{},onProfileStatus=
   queueState('');
   queueButton.setAttribute('aria-description',error.message);
   queueButton.setAttribute('aria-label',label);
+  queueButton.dataset.rosterTip=label;
   queueButton.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6M8 12h3m-3 4h6M14 3h7v7m0-7-8 8"/></svg>';
   queueButton.onclick=()=>document.getElementById('open-laptop-notes').click();
  }
- const queueState=(text,attention=false,title='')=>{queueButton.onclick=openQueue;delete queueButton.dataset.batch;queueButton.removeAttribute('aria-label');queueButton.removeAttribute('aria-description');queueButton.textContent=text;queueButton.classList.toggle('intake-attention',attention);queueButton.title=title;};
+ const queueState=(text,attention=false,title='')=>{queueButton.onclick=openQueue;delete queueButton.dataset.batch;if(text&&queueButton.dataset.rosterTip)hideQueueTip();delete queueButton.dataset.rosterTip;queueButton.removeAttribute('aria-label');queueButton.removeAttribute('aria-description');queueButton.textContent=text;queueButton.classList.toggle('intake-attention',attention);queueButton.title=title;};
  const readQueue=async phn=>cloud?{jobs:await cloud.list(phn),requests:phn?[]:await cloud.incomingRequests()}:await (await local()).request('/api/intake'+(phn?'?phn='+phn:''));
  const trackingKey=()=> 'trim:intake-request:'+state().ledger?.datasetId;
  const trackedId=()=>sessionStorage.getItem(trackingKey());
@@ -168,7 +170,8 @@ export function documentIntakeUI({state,notes,onProfiles=()=>{},onProfileStatus=
  }
  dialog.onclose=()=>{if(!patient&&shownResultId&&shownResultId===trackedId()){sessionStorage.removeItem(trackingKey());shownResultId=null;void updateFooterQueue();}epoch++;clearInterval(timer);files=[];upload=null;previews.forEach(url=>URL.revokeObjectURL(url));previews=[];dialog.onpaste=null;dialog.ondrop=null;dialog.ondragover=null;dialog.oncancel=null;};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-upload-patient]');if(b){const p=state().people.find(p=>p.key===b.dataset.uploadPatient);if(p)void open(p).catch(e=>alert(e.message));}});
- const queueButton=document.createElement('button');queueButton.id='document-intake-queue';queueButton.className='text-button';queueButton.textContent='Document intake';queueButton.setAttribute('aria-live','polite');document.querySelector('.app-utility').append(queueButton);
+ const queueButton=document.createElement('button');queueButton.id='document-intake-queue';queueButton.className='text-button';queueButton.textContent='Document intake';queueButton.setAttribute('aria-live','polite');const utility=document.querySelector('.app-utility');utility.append(queueButton);
+ const hideQueueTip=bindRosterTips(utility);
  queueButton.onclick=openQueue;
  async function openQueue(){if(busy||(dialog.open&&!canClose()))return;repo();epoch++;files=[];upload=null;patient=null;dialog.onpaste=null;dialog.ondrop=null;dialog.ondragover=null;dialog.oncancel=null;dialog.innerHTML='<div class="dialog-body"><div class="intake-heading"><h2>Document intake</h2><button data-intake-close>Close</button></div><section data-current-request aria-live="polite"></section><p>Let Drive sync the files in Incoming, then select Process Incoming. You can close this panel and follow progress at the bottom of the app. The results open when processing finishes.</p><div class="actions"><button class="primary" data-process-incoming>Process Incoming</button><button data-refresh-incoming>Refresh status</button></div><p data-intake-message role="status"></p><section data-incoming-requests></section><h3>Documents</h3><section data-intake-jobs></section></div>';dialog.querySelector('[data-intake-close]').onclick=()=>{if(!busy)dialog.close();};dialog.oncancel=e=>{if(busy)e.preventDefault();};dialog.querySelector('[data-process-incoming]').onclick=()=>run(()=>processIncoming());dialog.querySelector('[data-refresh-incoming]').onclick=()=>run(refresh);if(!laptopRuntime()){const b=document.createElement('button');b.textContent='Connect patient records';b.onclick=()=>permission.showModal();dialog.querySelector('[data-process-incoming]').after(b);}dialog.showModal();await refresh().catch(e=>message(e.message,true,'connection'));clearInterval(timer);timer=setInterval(()=>{if(!busy&&(!cloud||processingPending))void refresh().catch(e=>message(e.message,true,'connection'));},5000);}
  let queuePolling=false;

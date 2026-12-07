@@ -23,7 +23,7 @@ MAID row numbers belong to the selected list: Active and History each start at 1
 
 ## Shared interaction rules
 
-Roster uses a person-plus New patient symbol and smaller pill (medication reconciliation) and document (admission note/PMHx) controls to the right of the name, alongside psychiatric/palliative flags and before PHN. The group wraps inside the name cell for long names or narrow tables. Age/MOST contains only demographics. Admission is one-time; later hospital-return tasks reuse the same pill. One medication pill is shown at a time while each task retains its own completion and hover/focus details. Dates and explanatory text live in the hints instead of a permanent text block. See the shared-controls contract for completion and overdue markers.
+Roster reserves an unlabeled icon column between Name and PHN. The fixed order is New patient, Admission note, Medication reconciliation, Palliative, Psychiatric consult. Every row keeps space for all five positions, including when no flags or tasks apply. The footer Notes launcher uses the shared tooltip above the footer on hover and keyboard focus. Age/MOST contains only demographics. Admission is one-time; later hospital-return tasks reuse the same pill. One medication pill is shown at a time while each task retains its own completion and hover/focus details. Dates and explanatory text live in the hints instead of a permanent text block. See the shared-controls contract for completion and overdue markers.
 
 Patient names share `public/patient-names.mjs` across TRIM Roster/Billing, Notes, MAID, OAT FH/Purple, and facilities. Display and copy use Last, First (Preferred) with consistent capitalization; source identities and clinical narrative text remain intact. Preserve mixed-case spelling, accents and punctuation; do not infer surname boundaries.
 
@@ -58,7 +58,7 @@ Billing uses compact cards: room/name, Billing History and the three-dot menu sh
 
 On desktop/laptop Billing, the right editor starts level with the first patient card, below the search/counts/unit heading on the left. Its offset follows filter and width changes but stays stable as the list scrolls or another patient is selected. Its available scroll height accounts for the offset; the existing stacked layout has no added offset. This is specific to Billing, not the independent clinic layouts.
 
-TRIM Roster column order is Room, Name, PHN, Family contacts, Active issue, Hospital status, ICD codes/Doctor, Age/MOST, Actions. The Name column is 190px before table width distribution, bringing PHN slightly left while allowing longer names to wrap. The PHN and Family contacts order is presentation only: shared copy/phone controls, typography, persistence and patient data remain unchanged across the My/Other/combined tables and their priority groups.
+TRIM Roster column order is Room, Name, unlabeled patient icons, PHN, Family contacts, Active issue, Hospital status, ICD codes/Doctor, Age/MOST, Actions. Names wrap within their own column. The PHN and Family contacts order is presentation only: shared copy/phone controls, typography, persistence and patient data remain unchanged across the My/Other/combined tables and their priority groups.
 
 114 reason presets retain the original ten and add physician-specified Acute stroke (436), Electrolyte abnormalities (276.1), Aspiration/pneumonia (485 and 507 in one preset), Peripheral edema (782.3), and Acute UTI (599). Presets fill editable reason/diagnosis fields; they never create charges automatically or change historical billing.
 

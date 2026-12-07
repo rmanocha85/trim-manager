@@ -4,6 +4,8 @@ Updated Sunday, December 6, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.m
 
 ## Current change batch
 
+**Roster icon alignment and Notes hover — December 6.** Fixed slots between Name and PHN for New patient, Admission note, Medication reconciliation, Palliative, Psychiatric consult. The hosted footer launcher uses the shared tooltip above the footer. Asset version `20261206-roster-alignment1`.
+
 **Deployed and verified December 6:** isolated checkout `C:/Users/rmano/.codex/worktrees/work-os-roster-symbols-release`, branch `codex/roster-name-symbols-release`. Roster now groups psychiatric/palliative flags, person-plus New patient, smaller pill and admission-note icons beside the name before PHN. Admission remains one-time; subsequent returns use the same single pill. Long names wrap safely within the name column. PHN sits slightly left, palliative patients lead each ownership group, and expanded active-issue descriptions align with names. Asset version: `20261206-name-symbols1`.
 
 - Shared controls and UI plan contain the final interaction contract. The completed development backlog is cleared; only the separate clinical sex review remains pending.

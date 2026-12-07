@@ -1,4 +1,4 @@
-// Isolated synthetic records: approved name-side symbols and one-time admission lifecycle.
+// Isolated synthetic records for roster icon alignment and the one-time admission lifecycle.
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {chromium} from 'playwright';
@@ -12,7 +12,7 @@ const rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing
 const person=(id,n,name,extra={})=>({id,name,phn:String(n).padStart(10,'0'),ava:String(123450+n),unit:'cedar',room:String(100+n),codes:'401',dateOfBirth:'1950-01-01',...extra});
 const newFields={newPanelPatient:true,panelAddedDate:'2026-12-05',palliativeFlag:true};
 const returning=person('return',2,'Sample, Jordan',{palliativeFlag:true,newPanelPatient:true,panelAddedDate:'2026-05-01',medReconciliationDate:'2026-05-02',pmhxUploadedDate:'2026-05-03',hospitalStays:[{id:'older',admittedDate:'2026-11-15',returnedDate:'2026-11-20',returnReconciliation:{completedDate:null}},{id:'later',admittedDate:'2026-11-25',returnedDate:'2026-12-04',returnReconciliation:{completedDate:null}}]});
-const roster={patients:[person('new',1,'Example, Alex',newFields),returning,person('ordinary',4,'Example, Blair')],otherPatients:[person('long',3,'Montgomery-Synthetic-Example, Élodie',{...newFields,pFlag:true,doctor:'Dr. Adam Siemens'})],removedPatients:[],units:[{id:'cedar',name:'CEDAR'}],billingDates:[]};
+const roster={patients:[person('new',1,'Example, Alex',newFields),returning,person('ordinary',4,'Example, Blair'),person('issue',5,'Example, Cameron',{activeIssue:{status:'active',description:'Synthetic active issue',openedAt:'2026-12-04T12:00:00Z',updatedAt:'2026-12-04T12:00:00Z',resolvedAt:null,history:[]}})],otherPatients:[person('long',3,'Montgomery-Synthetic-Example, Élodie',{...newFields,pFlag:true,doctor:'Dr. Adam Siemens'})],removedPatients:[],units:[{id:'cedar',name:'CEDAR'}],billingDates:[]};
 const ledger=planNewPatients(blankLedger('name-symbols-synthetic'),normalizeRoster(roster));
 await Promise.all([writeFile(rosterPath,JSON.stringify(roster)),writeFile(billingPath,JSON.stringify(ledger)),mkdir('work',{recursive:true})]);
 const notes=new LocalNotesStore(notesPath,path.join(dir,'note-locks')),context=contextRecord(ledger.datasetId);
@@ -33,13 +33,25 @@ try{
  assert.equal(await row('ordinary').locator('.roster-task,.roster-new-patient').count(),0);
  for(const id of ['new','return','long']){
   assert.equal(await row(id).locator('[data-med-reconciliation],[data-return-reconciliation]').count(),1);
-  assert.equal(await row(id).locator('.roster-tasks').evaluate(el=>el.closest('td').cellIndex),1);
+  assert.equal(await row(id).locator('.roster-tasks').evaluate(el=>el.closest('td').cellIndex),2);
  }
+ const expectedIcons=['.roster-new-patient','[data-pmhx-uploaded]','[data-med-reconciliation]','.flag-palliative','.flag-psych'];
+ const slots=id=>row(id).locator('.roster-symbol-slot');
+ for(const [index,selector] of expectedIcons.entries()){
+  assert.equal(await slots('long').nth(index).locator(selector).count(),1);
+ }
+ assert.equal(await slots('return').nth(2).locator('[data-return-reconciliation]').count(),1);
+ assert.equal(await slots('ordinary').locator(':scope > *').count(),0);
  for(const width of [1800,1440,1024]){
   await page.setViewportSize({width,height:1000});
-  for(const id of ['new','return','long']){
-   const geometry=await row(id).evaluate(row=>{const name=row.querySelector('.identity-name').getBoundingClientRect(),icons=row.querySelector('.roster-name-symbols').getBoundingClientRect(),phn=row.querySelector('.pphn').getBoundingClientRect(),cell=row.cells[1].getBoundingClientRect();return {nameRight:name.right,iconsRight:icons.right,phnLeft:phn.left,cellRight:cell.right};});
-   assert.ok(geometry.nameRight<=geometry.cellRight&&geometry.iconsRight<=geometry.cellRight&&geometry.iconsRight<geometry.phnLeft,'Symbols and long names stay in the name column');
+  const rows=await root.locator('[data-roster-patient]').evaluateAll(rows=>rows.map(row=>{
+   const bounds=selector=>row.querySelector(selector).getBoundingClientRect();
+   return {nameRight:bounds('.identity-name').right,icons:bounds('.roster-tasks').toJSON(),phnLeft:bounds('.pphn').left,slotCenters:[...row.querySelectorAll('.roster-symbol-slot')].map(slot=>{const {left,width}=slot.getBoundingClientRect();return left+width/2;})};
+  }));
+  for(const current of rows){
+   assert.ok(current.nameRight<current.icons.left&&current.icons.right<current.phnLeft,'The icon column stays between the name and PHN');
+   assert.equal(current.slotCenters.length,5);
+   for(const [index,center] of current.slotCenters.entries())assert.ok(Math.abs(center-rows[0].slotCenters[index])<1,'All visible rows share the same icon positions');
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator('#workspace').evaluate(el=>el.scrollTop=0);await page.mouse.move(0,0);
@@ -63,6 +75,6 @@ try{
  await page.clock.setFixedTime(new Date('2026-12-20T20:00:00Z'));await root.locator('#roster-search').fill('Example');assert.equal(await root.locator('.roster-new-patient,.roster-profile .identity-new').count(),0);
  assert.equal(await row('long').locator('[data-med-reconciliation]').count(),1,'Unfinished one-time admission remains available after New patient expires');
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),ledger);assert.deepEqual(errors,[]);
- console.log('PASS name-side symbols: one pill, initial admission completion, later and repeated returns, no resetting or bulk completion, both ownership groups, long names, desktop/laptop containment, keyboard hints, expiry and unchanged billing.');
+ console.log('PASS fixed roster icon slots: one pill, initial admission completion, later and repeated returns, no resetting or bulk completion, both ownership groups, long names, desktop/laptop containment, keyboard hints, expiry and unchanged billing.');
 }catch(error){await page.screenshot({path:'work/roster-name-symbols-failure.png',fullPage:true});throw error;}
 finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));assert.equal(path.dirname(path.resolve(dir)),path.resolve(os.tmpdir()));await rm(dir,{recursive:true,force:true});}
