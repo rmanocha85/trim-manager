@@ -27,7 +27,16 @@ export function validateDemographics(fields){
   return fields;
 }
 export function nameCopy(name){name=patientName(name);return fieldCopyHTML(name,{label:'Copy name: '+name,feedback:'Name copied.',className:'identity-copy name-copy'});}
-export function nameHTML(p,afterName="",{flags=true}={}){const name=patientName(p),url=avaChartUrl(p);return '<span class="workos-copy-field">'+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+nameCopy(p)+'</span>'+(flags?patientFlagsHTML(p):'');}
+export const activeIssueIcon='<svg class="active-issue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3m0 1c4-3 9 3 14 0v10c-5 3-10-3-14 0" /></svg>';
+export function nameHTML(p,afterName="",{flags=true,quickFlag}={}){
+  const name=patientName(p),url=avaChartUrl(p);
+  let shortcut='';
+  if(quickFlag){
+    const label=esc(quickFlag.label);
+    const action=quickFlag.trim?`data-active-issue-action data-click="openActiveIssue('${esc(p.id)}')"`:'data-oat-flag';
+    shortcut=`<button type="button" class="name-flag" ${action} aria-label="${label} for ${esc(name)}" data-roster-tip="${esc(quickFlag.tip||quickFlag.label)}" ${quickFlag.active?'aria-pressed="true"':''} ${quickFlag.disabled?'disabled':''}>${activeIssueIcon}</button>`;
+  }
+  return '<span class="workos-copy-field">'+shortcut+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+nameCopy(p)+'</span>'+(flags?patientFlagsHTML(p):'');}
 export function avaHTML(p){const url=avaChartUrl(p);return url?`<a class="identity-ava ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Open Ava chart for ${esc(patientName(p))}">Ava ↗</a>`:'';}
 export function phnHTML(p,{empty='—',className=''}={}){const phn=String(p.phn||'').replace(/\D/g,'');return `<span class="identity-phn workos-copy-field">${esc(phn||empty)}${/^\d{10}$/.test(phn)?fieldCopyHTML(phn,{label:'Copy PHN'+(patientName(p)?' for '+patientName(p):''),feedback:'PHN copied.',className:'identity-copy billing-phn-copy '+className}):''}</span>`;}
 export function demographicsHTML(p,asOf=today(),{showNew=true}={}){

@@ -14,12 +14,16 @@ Rahul confirmed on November 30 that Work OS is used exclusively on computers. Fu
 | --- | --- | --- |
 | TRIM Roster, My/Other Patients | Primary family dial; contact panel in dots; one Edit patient action containing the Ava section; normalized search and shared menus | General patient/location editing remains staged for global Save; nurse/family copying remains direct |
 | TRIM Billing | Left cards: roster-owned family call, full Roster menu/edit, icon-only history, prior/next calendar arrows and separate saved-billed symbol. Right panel: billing only. | Existing patient editor, scoped saves, billing warnings/history and unfinished ledger edits remain independent |
-| OAT FH / Purple | Shared search/menu/hints and existing common field editors | Single patient-phone editor/copy/Call; appointment, status and care-confirmation workflows |
+| OAT FH / Purple | Shared search/menu/hints and existing common field editors | Direct dial and copy, icon menu for phone, patient details and flags, applicable status and care-confirmation actions |
 | MAID | Guarded contact/Ava owner actions; role-specific primary dial and all-number menu | Lifecycle/planning forms and source/provenance fields |
 | Notes | Matched current roster owner actions; normalized search; responsive Rounds/Output layout | Unfinished clinical text and reviewed-note lifecycle; identity is not owned by Notes |
 | All four facility rosters | Guarded contact/Ava editing, primary/menu contacts, search/hints | Facility/group placement, legacy Pleasantview identifier field and conditional saves |
 
-MAID row numbers belong to the selected list: Active and History each start at 1, while All numbers the combined list. Moving a patient between lists renumbers each list. Search preserves the patient's number within that selected list; these display numbers never change stored identifiers. OAT retains its existing separate Active/History numbering.
+MAID row numbers belong to the selected list: Active and History each start at 1, while All numbers the combined list. Moving a patient between lists renumbers each list. Search preserves the patient's number within that selected list; these display numbers never change stored identifiers. OAT numbers Active and History separately after putting flagged patients first. Appointments stay in time order, with a visible flag and row highlight. Each clinic stores its own reminder on the patient. Schedule entries without a matched patient have no flag action.
+
+Fraser Health opens on All with Pending and Done filters. Completed bookings stay in the full list. Green Done and amber Pending rows include written status. Breaks appear only in All and do not count as bookings. The Finished checkbox saves immediately to the dated appointment in the clinic JSON. Reload the clinic on another screen after a verified Drive save or local file synchronization. Purple keeps its Show Completed section.
+
+TRIM Roster omits count badges from collapsible priority and unit headers. The name-side flag opens the existing Active issue editor. In Edit patient, Add contact and Manage contacts use the Roster contact editor and list. TRIM Billing includes Nausea and vomiting (787.0) among the 114 in-person presets.
 
 ## Shared interaction rules
 

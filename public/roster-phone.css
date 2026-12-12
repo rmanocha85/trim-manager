@@ -202,10 +202,10 @@
 dialog.workos-field-dialog label.workos-primary-choice{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:left}dialog.workos-field-dialog label.workos-primary-choice input{flex:0 0 auto;width:18px;margin:0}
 
 .workos-copy-field{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;max-width:100%}
-button.workos-copy{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;min-width:28px;height:28px;min-height:28px;margin:0;padding:4px;border:0;border-radius:5px;background:transparent;color:#365c43;cursor:pointer}
-button.workos-copy svg{display:block;width:15px;height:15px;pointer-events:none}
-button.workos-copy:hover{background:#e4eee4}
-button.workos-copy:focus-visible{outline:2px solid #386848;outline-offset:2px}
+button:is(.workos-copy,.name-flag){display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;min-width:28px;height:28px;min-height:28px;margin:0;padding:4px;border:0;border-radius:5px;background:transparent;color:#365c43;cursor:pointer}
+button:is(.workos-copy,.name-flag) svg{display:block;width:15px;height:15px;pointer-events:none}
+button:is(.workos-copy,.name-flag):hover{background:#e4eee4}
+button:is(.workos-copy,.name-flag):focus-visible{outline:2px solid #386848;outline-offset:2px}
 .workos-copy-feedback:popover-open{position:fixed;inset:auto auto 56px 16px;margin:0;padding:8px 12px;border:0;border-radius:6px;background:#2d573d;color:white;font:13px/1.5 system-ui,sans-serif;max-width:calc(100vw - 32px);pointer-events:none}
 .workos-copy-fallback{width:min(440px,calc(100vw - 32px));padding:20px;border:1px solid #d3dfd2;border-radius:10px;background:#fffefa;color:#242b25}
 .workos-copy-fallback .dialog-body{padding:0}
@@ -213,10 +213,20 @@ button.workos-copy:focus-visible{outline:2px solid #386848;outline-offset:2px}
 .workos-copy-fallback button{min-height:44px}
 /* Reserve space; reveal only the relevant field and always on keyboard focus. */
 @media(hover:hover) and (pointer:fine){
-  .workos-copy{opacity:0}
-  :is(:hover,:focus-within)>.workos-copy,.workos-copy:focus-visible{opacity:1}
+  :is(.workos-copy,.name-flag){opacity:0}
+  :is(:hover,:focus-within)>:is(.workos-copy,.name-flag),:is(.workos-copy,.name-flag):focus-visible{opacity:1}
 }
 @media(any-pointer:coarse){
   /* Keep touch targets without overriding hover/focus visibility on hybrid laptops. */
-  button.workos-copy{width:44px;min-width:44px;height:44px;min-height:44px}
+  button:is(.workos-copy,.name-flag){width:44px;min-width:44px;height:44px;min-height:44px}
+}
+
+button.name-flag{color:#b82727}
+button.name-flag:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1;background:#fff0ee}
+button.name-flag svg{width:18px;height:18px}
+.workos-copy-field:has(.name-flag) .identity-name{min-width:0;overflow-wrap:anywhere;white-space:normal}
+@media print{button.name-flag{display:none}}
+.roster-issue-identity:has(.name-flag) .active-issue-description{margin-left:32px}
+@media(any-pointer:coarse){
+  .roster-issue-identity:has(.name-flag) .active-issue-description{margin-left:48px}
 }

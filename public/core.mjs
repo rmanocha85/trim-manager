@@ -35,7 +35,8 @@ export const REASON_PRESETS = [
   {reason:'Electrolyte abnormalities',diagnosis:'276.1'},
   {reason:'Aspiration/pneumonia',diagnosis:'485 507'},
   {reason:'Peripheral edema',diagnosis:'782.3'},
-  {reason:'Acute UTI',diagnosis:'599'}
+  {reason:'Acute UTI',diagnosis:'599'},
+  {reason:'Nausea and vomiting',diagnosis:'787.0'}
 ];
 // Only a deliberate start-time edit fills a missing end; imports and manual ends are untouched.
 export function defaultConferenceEnd(item){

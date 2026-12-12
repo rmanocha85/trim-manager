@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Sunday, December 6, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Saturday, December 12, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**December 12 local build** on `codex/clinic-reminders` in `C:/Users/rmano/.codex/worktrees/clinic-reminders/work-os`, based on `1b01f7c`. Includes TRIM section headers, flag shortcut, family contact actions, the 114 preset, both OAT clinics’ direct dial, icon menus, patient details and reminders, and Fraser Health appointment filters with automatic saves. Verified with synthetic unit and browser checks, including simulated Drive clients and hybrid pointer behaviour. Deployment pending. See [pending work](planned-improvements.md) for the separate Notes proposal and clinical review.
 
 **Roster icon alignment and Notes hover — December 6.** Deployed and verified. The unlabeled column between Name and PHN has fixed positions for New patient, Admission note, Medication reconciliation, Palliative, and Psychiatric consult. The Notes launcher displays its full shared tooltip above the footer on hover and keyboard focus.
 

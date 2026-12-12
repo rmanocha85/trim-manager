@@ -31,6 +31,14 @@ const r=selector=>page.locator('#patients-workspace').locator(selector);
 const tab=name=>r(`[data-click="showTab('${name}',this)"]`).click();
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');await r('[data-roster-owner=other]').waitFor();
+ assert.equal(await r('.uhdr .ucnt').count(),0);
+ const quickFlag=r('[data-roster-patient=other-one] .name-flag');
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#patients-workspace').shadowRoot.querySelector('[data-roster-patient=other-one] .name-flag')).opacity==='0');
+ await r('[data-roster-patient=other-one] .identity-name').hover();
+ assert.equal(await quickFlag.evaluate(button=>getComputedStyle(button).opacity),'1');
+ await quickFlag.click();
+ await r('#active-issue-dialog .issue-patient-name').filter({hasText:'Coverage, Casey'}).waitFor();
+ await r('[data-close-issue]').click();
  for(const table of await r('.roster-table').all()){
   assert.deepEqual((await table.locator('thead th').allTextContents()).slice(0,5),['Room','Name','','PHN','Family contacts']);
   for(const row of await table.locator('tbody [data-roster-patient]').all()){

@@ -25,7 +25,6 @@
 .oat-status-notice{position:fixed;z-index:40;bottom:76px;right:24px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:min(680px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;border:1px solid #b4c5b3;border-radius:12px;background:#f5faf3;color:#23452f;box-shadow:0 6px 24px #183c2722;font-size:14px}
 .oat-status-notice[hidden]{display:none}.oat-status-notice [role=status]{flex:1 1 190px}.oat-status-notice button{min-height:36px;font-size:13px}.oat-status-notice [data-status-dismiss]{border:0;background:transparent;font-size:20px;padding:4px 10px}.clinic-empty [data-search-other]{margin-top:18px}
 .oat-schedule-phone{min-width:110px;white-space:nowrap}.oat-schedule-phone>.roster-phone{display:inline-flex;vertical-align:middle}
-.oat-workspace .clinic-phone-menu:popover-open{display:flex;flex-direction:column;align-items:stretch;gap:2px}.oat-workspace .clinic-phone-menu button{text-align:left;border-radius:4px;min-height:34px}.oat-workspace .clinic-phone-menu button:hover,.oat-workspace .clinic-phone-menu button:focus-visible{background:#e4eee3}
 .oat-workspace .oat-day-actions{width:3rem;text-align:right;white-space:nowrap}.oat-day-actions .clinic-phone-edit{font-size:20px;width:32px;height:32px;padding:4px}.clinic-ava-dialog .ava-patient-name{font-weight:650;margin-bottom:4px}.clinic-ava-dialog .ava-patient-identity{font-size:13px;color:#59685d}.clinic-ava-dialog{max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box}
 .oat-message-dialog{margin:auto;box-sizing:border-box;width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid #d6ddd2;border-radius:14px;color:#263b2d}
 .oat-message-dialog::backdrop{background:#183c2744}
@@ -64,8 +63,39 @@
 .oat-workspace .clinic-table .clinic-phone-edit svg,.oat-workspace .oat-phone-edit svg{width:20px;height:20px;display:block;flex:none}
 .oat-workspace .clinic-actions .roster-billing-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .oat-workspace .oat-day-actions{width:60px;min-width:60px;box-sizing:border-box}
-.oat-workspace .clinic-phone-menu button{display:flex;align-items:center;gap:10px}
 .clinic-menu-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px}
 .clinic-menu-icon svg{width:20px;height:20px}.clinic-ava-logo{width:24px;height:24px;object-fit:contain;background:white;border-radius:4px}
 .oat-phone-call{display:block;margin-top:12px;color:#235b46}.oat-phone-call[hidden]{display:none}
 @media(pointer:coarse){.oat-workspace .roster-phone .roster-icon,.oat-workspace .clinic-actions .roster-icon,.oat-workspace .clinic-table .clinic-phone-edit{width:44px;height:44px;min-height:44px}}
+
+.oat-workspace .oat-actions-menu:popover-open{
+  display:grid;
+  grid-template-columns:repeat(3,44px);
+  width:max-content;
+  gap:5px;
+}
+.oat-workspace .oat-actions-menu:has(button:nth-child(4)){grid-template-columns:repeat(4,44px)}
+.oat-workspace .oat-actions-menu .menu-symbol{box-sizing:border-box;height:44px;margin:0}
+.oat-workspace .oat-actions-menu .menu-edit{grid-column:auto}
+.oat-workspace .oat-flagged td{background:#fff1ce}
+.oat-workspace .oat-flagged td:first-child{box-shadow:inset 4px 0 #c67b0c}
+.oat-reminder-dialog textarea{box-sizing:border-box;width:100%;padding:10px;font:inherit;resize:vertical}
+.oat-reminder-dialog [data-clear]{margin-right:auto;color:#a12727}
+
+.oat-search{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+.oat-search label{width:min(440px,100%)}
+.oat-progress button{min-height:42px;font-variant-numeric:tabular-nums}
+.oat-finished span{display:block;font-size:12px;font-weight:600}
+.oat-workspace [data-progress-state=pending] td{background:#fff8e9}
+.oat-workspace [data-progress-state=pending] .oat-finished{color:#835407}
+.oat-workspace [data-progress-state=done] td{background:#e9f5eb}
+.oat-workspace [data-progress-state=done] .oat-finished{color:#28643b}
+.oat-workspace [data-progress-state].oat-flagged td:first-child{box-shadow:inset 4px 0 #ba3737}
+.oat-workspace [data-progress-state].oat-flagged .name-flag{box-shadow:inset 0 0 0 1px #c96c67}
+
+.oat-workspace .roster-phone{min-height:36px}
+.oat-workspace .roster-phone>span[tabindex]{width:36px;text-align:center}
+.oat-workspace td:has(.name-flag)>small{margin-left:32px}
+@media(any-pointer:coarse){
+  .oat-workspace td:has(.name-flag)>small{margin-left:48px}
+}

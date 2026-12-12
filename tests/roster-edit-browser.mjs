@@ -42,13 +42,20 @@ try{
  }
  await page.setViewportSize({width:1440,height:1000});await row('one').locator('.patient-actions-toggle').click();await row('one').getByRole('button',{name:'Edit patient',exact:true}).click();
  await root.locator('#er-one').fill('Unfinished room');await root.locator('#ec-one').fill('401 250');
- const openContacts=async()=>{await root.locator('[data-patient-edit-contacts]').getByRole('button',{name:'Phone numbers',exact:true}).click();await panel.waitFor();};
+ const openContacts=async()=>{await root.locator('[data-patient-edit-contacts]').getByRole('button',{name:'Manage contacts',exact:true}).click();await panel.waitFor();};
  await openContacts();assert.equal(await panel.locator('.workos-contact-option').filter({hasText:'Jamie Example'}).getByText('Primary',{exact:true}).count(),2);
  await panel.getByRole('button',{name:'Make primary',exact:true}).click();assert.equal(await contact.getByLabel('Primary number').isChecked(),true);
  await contact.getByRole('button',{name:'Save contact'}).click();await contact.waitFor({state:'hidden'});assert.equal(await panel.isVisible(),true);
  let saved=await read();assert.equal(saved.patients[0].room,'101');assert.equal(saved.patients[0].codes,'401');assert.deepEqual(saved.patients[0].familyContacts.map(c=>c.primary),[false,true]);
  await panel.getByRole('button',{name:'Close phone numbers'}).click();assert.equal(await root.locator('#er-one').inputValue(),'Unfinished room');assert.match(await root.locator('.roster-contact-value').innerText(),/Primary: Sam Example/);
-  await page.waitForFunction(()=>{const root=document.getElementById('patients-workspace').shadowRoot;return root.activeElement===root.querySelector('[data-patient-edit-contacts] button');});
+  await page.waitForFunction(()=>{const root=document.getElementById('patients-workspace').shadowRoot;return root.activeElement===root.querySelector('[data-patient-edit-contacts] [data-contact-index=all]');});
+ await root.getByRole('button',{name:'Add contact',exact:true}).click();
+ await contact.getByLabel('Contact name').fill('New Example');
+ await contact.getByLabel('Phone number',{exact:true}).fill('604-555-0137');
+ await contact.getByRole('button',{name:'Save contact'}).click();
+ await contact.waitFor({state:'hidden'});
+ assert.equal((await read()).patients[0].familyContacts.at(-1).name,'New Example');
+ assert.equal(await root.locator('#er-one').inputValue(),'Unfinished room');
  // Contact save failures retain both the contact input and the general patient draft.
  await openContacts();await panel.getByRole('button',{name:'Edit number',exact:true}).first().click();await contact.getByLabel('Phone number',{exact:true}).fill('604-555-0199');
  await page.route('**/api/roster/document',r=>r.request().method()==='PUT'?r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic save unavailable'})}):r.continue());
