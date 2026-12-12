@@ -63,7 +63,7 @@ try{
   await page.evaluate(()=>{navigator.clipboard.writeText=window.savedClipboardWrite;delete window.savedClipboardWrite;});
 
   await first.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();
-  await first.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();assert.equal(await host.locator('.clinic-phone-menu').isVisible(),false,'Second click closes OAT menu');
+  await first.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();assert.equal(await host.locator('.oat-actions-menu').isVisible(),false,'Second click closes OAT menu');
   await second.getByRole('button',{name:'Actions for Sample, Robin',exact:true}).click();await host.getByRole('button',{name:'Add phone…',exact:true}).waitFor();
   await first.getByRole('button',{name:'Actions for Example, Alex',exact:true}).click();await host.getByRole('button',{name:'Edit phone…',exact:true}).waitFor();
   await host.getByRole('button',{name:'Edit phone…',exact:true}).click();
@@ -90,6 +90,22 @@ try{
   await page.setViewportSize({width:1440,height:940});await page.screenshot({path:'work/oat-fh-actions-synthetic.png'});
   await page.reload();await host.getByRole('button',{name:'Active patients',exact:true}).click();await first.locator('.roster-phone[data-roster-tip*="604-555-0199"]').waitFor();
   await message.click();assert.equal(await page.evaluate(async()=>(await navigator.clipboard.readText()).replaceAll('\r\n','\n')),expected(patients[0]));
+  const reminder=host.getByRole('dialog',{name:'Patient reminder'});
+  await second.locator('.identity-name').hover();
+  await second.locator('.name-flag').click();
+  await reminder.locator('textarea').fill('Check callback');
+  await reminder.getByRole('button',{name:'Save flag'}).click();
+  await first.locator('.name-flag[aria-pressed=true]').waitFor();
+  assert.equal(await first.locator('.identity-name').innerText(),'Sample, Robin');
+  await page.reload();
+  await host.getByRole('button',{name:'Active patients',exact:true}).click();
+  await first.locator('.clinic-phone-edit').click();
+  await host.getByRole('button',{name:'Edit flag',exact:true}).click();
+  assert.equal(await reminder.locator('textarea').inputValue(),'Check callback');
+  await reminder.getByRole('button',{name:'Clear flag'}).click();
+  await reminder.waitFor({state:'hidden'});
+  await first.locator('.identity-name').filter({hasText:'Example, Alex'}).waitFor();
+  assert.equal(JSON.parse(await readFile(oatPath,'utf8')).patients[1].reminder,undefined);
   await host.getByRole('button',{name:'Patient history',exact:true}).click();await host.getByRole('button',{name:'Copy OAT care confirmation for History, Taylor'}).click();assert.equal(await page.evaluate(async()=>(await navigator.clipboard.readText()).replaceAll('\r\n','\n')),expected(patients[2]));
   await page.locator('[data-section="oat-purple"]').click();const purpleHost=page.locator('#oat-purple-workspace');
   await purpleHost.getByRole('button',{name:'Active patients',exact:true}).click();await purpleHost.locator('tbody tr').first().waitFor();

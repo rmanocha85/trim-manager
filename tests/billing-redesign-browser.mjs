@@ -85,7 +85,7 @@ try{
  await page.locator('#roster').evaluate(e=>{e.scrollTop=0;});await page.setViewportSize({width:1440,height:1050});await alignedEditor();
  await first.locator('[data-card-history]').click();await page.locator('#history-patient-summary h2').waitFor();assert.match(await page.locator('#history-patient-summary').innerText(),/Example, Morgan/);await page.locator('[data-tab=billing]').click();
  await next.locator('[data-patient]').click();await page.locator('#editor [data-code="00114"]').click();
- const presets=[['Acute stroke','436'],['Electrolyte abnormalities','276.1'],['Aspiration/pneumonia','485 507'],['Peripheral edema','782.3'],['Acute UTI','599']];
+ const presets=[['Acute stroke','436'],['Electrolyte abnormalities','276.1'],['Aspiration/pneumonia','485 507'],['Peripheral edema','782.3'],['Nausea and vomiting','787.0'],['Acute UTI','599']];
  for(const [reason,diagnosis] of presets){await page.locator('[data-reason-preset]').filter({hasText:reason}).click();assert.equal(await page.locator('#editor [data-field=reason]').first().inputValue(),reason);assert.equal(await page.locator('#editor [data-field=diagnosis]').first().inputValue(),diagnosis);}
  assert.equal(await next.locator('.billed-today').count(),0);assert.equal(await next.locator('.next-billing').innerText(),'Dec 7, 2026');
  // The same full menu and general editor; the billing draft survives navigation/cancel.

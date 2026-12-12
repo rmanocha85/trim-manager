@@ -34,3 +34,40 @@ for(const clinic of ['oat-fh','oat-purple'])test(clinic+' saves Ava to the linke
   await assert.rejects(()=>device().save(action(data,'1234568')),/already assigned/);assert.equal(writes,1);
   corrupt=true;await assert.rejects(()=>device().save(action(data,'7654321')),/could not be verified/);
 });
+
+for(const clinic of ['oat-fh','oat-purple'])test(clinic+' keeps a patient reminder independent of appointment completion and rejects stale edits',async()=>{
+  let data=roster(clinic),version=1;
+  const adapter={mode:'cloud',request:async(url,options)=>{
+    if(options?.method==='PUT'){
+      assert.equal(options.headers['If-Match'],String(version));
+      data=JSON.parse(options.body);
+      version++;
+      return {};
+    }
+    return url.includes('alt=media')?structuredClone(data):{etag:String(version)};
+  }};
+  const first=new OatRepository(adapter,clinic),second=new OatRepository(adapter,clinic);
+  first.fileId=second.fileId='synthetic';
+  const patient=data.patients[0];
+  const target={clinic,patientId:patient.id,expectedName:patient.name,expectedPhn:patient.phn};
+  const flag={...target,type:'patient-reminder',expectedReminder:'null',text:'Call Friday'};
+  const details={...action(data,'1234567'),...target,type:'patient-details',expectedDob:patient.dob,expectedPreferredName:'',
+    fields:{name:'Example, Alexander',preferredName:'Alex',dob:'1980-01-02',ava:'1234567'}};
+  await first.save(flag);
+  await assert.rejects(()=>second.save({...flag,text:'Stale edit'}),{status:409});
+  await assert.rejects(()=>second.save({...flag,text:null}),{status:409});
+  await second.save({date:'2026-11-27',appointmentId:'a',finished:false,expected:{patientId:'one',time:'09:00',finished:true}});
+  const loaded=(await first.load()).roster;
+  assert.equal(loaded.clinicDays[0].appointments[0].finished,false);
+  assert.equal(loaded.patients[0].reminder.text,'Call Friday');
+  await first.save(details);
+  const edited=(await second.load()).roster.patients[0];
+  assert.equal(edited.reminder.text,'Call Friday');
+  assert.equal(edited.ava,'1234567');
+  assert.equal(edited.preferredName,'Alex');
+  assert.equal(edited.dob,'1980-01-02');
+  assert.deepEqual(edited.nameAliases,[patient.name]);
+  assert.deepEqual(edited.alternatePhns,patient.alternatePhns);
+  await assert.rejects(()=>second.save(details),{status:409});
+  assert.equal(version,4);
+});

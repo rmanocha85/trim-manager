@@ -77,7 +77,8 @@ try{
    await search.fill('jordy');await host.locator('[data-appointment=unmatched]').waitFor();assert.equal(await host.locator('[data-appointment=visit]').count(),0);
    await search.fill('');
    assert.equal(await host.locator('[data-appointment=unmatched] .ava-chart-link').count(),0);assert.equal(await host.locator('[data-appointment=break] .workos-copy').count(),0);
-   await host.locator('.oat-completed summary').click();await host.locator('[data-appointment=done] .name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Example, Alex (Lex)');
+   if(section==='oat-purple')await host.locator('.oat-completed summary').click();
+   await host.locator('[data-appointment=done] .name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Example, Alex (Lex)');
   }
   console.log('PASS desktop clipboard, layout and failure recovery: '+section);
  }
@@ -85,17 +86,19 @@ try{
  // queries. Playwright's hasTouch alone replaces the primary pointer with coarse.
  for(const section of sections){
   const scope=await open(page,section);await scope.locator('.name-copy').waitFor();
-  await page.evaluate(()=>{
+  await scope.evaluate(row=>{
    if(!matchMedia('(hover:hover) and (pointer:fine)').matches)throw Error('Expected desktop primary pointer');
-   const sheet=[...document.styleSheets].find(s=>s.href?.includes('roster-phone.css'));
-   const rule=[...sheet.cssRules].find(r=>r.conditionText==='(any-pointer: coarse)'&&r.cssText.includes('button.workos-copy'));
+   const sheet=[...row.getRootNode().styleSheets].find(s=>s.href?.includes('roster-phone.css'));
+   const rule=[...sheet.cssRules].find(r=>r.conditionText==='(any-pointer: coarse)'&&r.cssText.includes('.workos-copy'));
    if(!rule)throw Error('Missing additional coarse pointer rule');
    rule.media.mediaText='all';
   });
-  for(const button of await scope.locator('.workos-copy').all()){
+  for(const button of await scope.locator('.workos-copy,.name-flag').all()){
    await page.mouse.move(0,0);await button.evaluate(el=>el.getRootNode().activeElement?.blur());
    assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'0',section+' hybrid hides at rest');
-   const before=await button.boundingBox();await button.locator('..').hover();
+   const before=await button.boundingBox();
+   if(await button.evaluate(el=>el.matches('.name-flag')))assert.ok(before.width>=44&&before.height>=44,'Hybrid flag reserves the larger target');
+   await button.locator('..').hover();
    assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'1',section+' hybrid reveals on hover');
    assert.deepEqual(await button.boundingBox(),before,'Hybrid hover preserves layout');
    await page.mouse.move(0,0);await button.focus();
@@ -104,7 +107,7 @@ try{
  }
  console.log('PASS hybrid additional-coarse-pointer cascade across every app.');
  const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),mobile=await touch.newPage();await setup(mobile);
- for(const section of sections){const scope=await open(mobile,section);await scope.locator('.name-copy').waitFor();for(const button of await scope.locator('.workos-copy').all()){assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'1');const b=await button.boundingBox();assert.ok(b.width>=44&&b.height>=44,section+' touch target');}if(section==='maid')await mobile.screenshot({path:'work/shared-copy-maid-touch.png'});}
+ for(const section of sections){const scope=await open(mobile,section);await scope.locator('.name-copy').waitFor();for(const button of await scope.locator('.workos-copy,.name-flag').all()){assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'1');const b=await button.boundingBox();assert.ok(b.width>=44&&b.height>=44,section+' touch target');}if(section==='maid')await mobile.screenshot({path:'work/shared-copy-maid-touch.png'});}
  await touch.close();
  for(const [n,v] of Object.entries(fixtures))if(n!=='billing.json')assert.deepEqual(JSON.parse(await readFile(file(n),'utf8')),v);
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
