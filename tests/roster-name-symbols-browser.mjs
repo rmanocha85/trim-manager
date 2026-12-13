@@ -41,7 +41,8 @@ try{
   assert.equal(await slots('long').nth(index).locator(selector).count(),1);
  }
  assert.equal(await slots('return').nth(2).locator('[data-return-reconciliation]').count(),1);
- assert.equal(await slots('ordinary').locator(':scope > *').count(),0);
+ assert.equal(await slots('ordinary').locator(':scope > :not([data-flag-preview])').count(),0);
+ assert.deepEqual(await slots('ordinary').locator('[data-flag-preview]').evaluateAll(buttons=>buttons.map(b=>b.dataset.flagPreview)),['palliativeFlag','pFlag']);
  for(const width of [1800,1440,1024]){
   await page.setViewportSize({width,height:1000});
   const rows=await root.locator('[data-roster-patient]').evaluateAll(rows=>rows.map(row=>{

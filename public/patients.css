@@ -32,7 +32,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .hospital-stamp small{font-size:11px;white-space:nowrap;color:var(--muted)}
 .hospital-symbol{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px}
 .hospital-symbol svg{width:21px;height:21px;pointer-events:none}
-.hospital-symbol.in-hospital{background:#fff0d2;color:#78501c}
+.hospital-symbol.in-hospital,.hospital-symbol[data-flag-preview=hospital]{background:#fff0d2;color:#78501c}
 .hospital-symbol.past-hospital{background:var(--bg);color:var(--muted)}
 .roster-table .hospital-symbol.roster-return{padding:5px;width:32px;height:32px;cursor:pointer}
 .roster-table .hospital-symbol.returned{background:var(--accent-light);color:var(--accent)}
@@ -419,6 +419,23 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .roster-tasks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:center}
 .roster-symbol-slot{display:grid;place-items:center;min-height:24px}
 .roster-table .roster-symbol-slot .patient-flag{margin-left:0}
+/* Keep empty flags in the same slots as their active icons without enlarging the row. */
+.hospital-stamp.hospital-preview{width:max-content;height:29px;justify-content:center}
+.hospital-preview .hospital-symbol{border:0;padding:0;flex:none}
+.roster-symbol-slot .roster-flag-preview{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:transparent;padding:0}
+.roster-symbol-slot [data-flag-preview=pFlag] .patient-flag::before{content:"Ψ"}
+.roster-flag-preview{cursor:pointer;opacity:.6}
+.roster-flag-preview:focus-visible{outline:2px solid #214d33;outline-offset:1px}
+.roster-flag-preview:disabled{cursor:default;opacity:0}
+@media(hover:hover) and (pointer:fine){
+  [data-roster-patient]:not(:hover,:focus-within) .roster-flag-preview{opacity:0}
+}
+.roster-table .roster-flag-preview:is(:active,.is-editing){opacity:1}
+@media(pointer:coarse){
+  .roster-symbol-slot .roster-flag-preview,.hospital-preview .hospital-symbol{width:44px;height:44px}
+  .hospital-stamp.hospital-preview{height:44px}
+}
+@media print{.roster-flag-preview{display:none!important}}
 .roster-tasks .roster-task{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;margin:0;padding:0;border:1px solid #c89538;border-radius:4px;background:#fff5df;color:#684100;cursor:pointer}
 .roster-tasks .roster-task input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
 .roster-task-symbol{display:flex;align-items:center;justify-content:center}.roster-task-symbol svg{width:14px;height:14px;pointer-events:none}
