@@ -1,12 +1,10 @@
 # Work OS — development handover
 
-Updated Saturday, December 12, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Sunday, December 13, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
 
-**December 12 deployment.** TRIM now has simpler section headers, a flag shortcut, direct family contact actions and the 114 diagnosis preset. Both OAT clinics have direct dialing, icon menus, patient details and reminder flags. Flagged patients come first in lists. Schedules stay chronological. Fraser Health includes All, Pending and Done filters with automatic saves. The separate laptop intake service was left running and unchanged. See [pending work](planned-improvements.md) for the Notes proposal and clinical review.
-
-**Roster icon alignment and Notes hover — December 6.** Deployed and verified. The unlabeled column between Name and PHN has fixed positions for New patient, Admission note, Medication reconciliation, Palliative, and Psychiatric consult. The Notes launcher displays its full shared tooltip above the footer on hover and keyboard focus.
+**December 13 roster flags.** Implemented and tested locally in `codex/roster-flag-previews`. All, My Patients and Other Patients show lighter previews for Active issue, Hospital, Palliative and Psychiatric consult in their usual columns. Activation restores the normal colour. OAT reminders and the laptop Notes service are unchanged. Hosted verification pending.
 
 ## Current verified production release
 
