@@ -37,6 +37,8 @@ try{
  await page.mouse.move(0,0);
  assert.equal(await quickFlag.evaluate(button=>getComputedStyle(button).opacity),'0');
  await r('[data-roster-patient=other-one] .identity-name').hover();
+ assert.equal(await quickFlag.evaluate(button=>getComputedStyle(button).opacity),'0');
+ await quickFlag.hover();
  assert.ok(await quickFlag.evaluate(button=>{const opacity=Number(getComputedStyle(button).opacity);return opacity>0&&opacity<1;}));
  await quickFlag.click();
  await r('#active-issue-dialog .issue-patient-name').filter({hasText:'Coverage, Casey'}).waitFor();

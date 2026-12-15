@@ -1,10 +1,10 @@
 # Work OS — development handover
 
-Updated Sunday, December 13, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Monday, December 14, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
 
-**December 13 roster flags.** Deployed and verified in All, My Patients and Other Patients. Active issue, Hospital, Palliative and Psychiatric consult previews appear in their usual columns in lighter colours on hover or keyboard focus. Activation restores the normal colour. OAT reminders and the laptop Notes service are unchanged.
+**December 14 roster flags.** Implemented and tested locally. All, My Patients and Other Patients reveal only the flag being hovered or focused. Active icons stay visible. Hosted verification pending.
 
 ## Current verified production release
 

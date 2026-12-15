@@ -54,6 +54,13 @@ const flags=[
  ['hospital','.in-hospital',6]
 ];
 const centerX=async locator=>{const box=await locator.boundingBox();return box.x+box.width/2;};
+async function expectPreview(id,kind){
+ const shown=await root.locator('[data-flag-preview]').evaluateAll(buttons=>buttons
+  .filter(b=>b.getClientRects().length&&Number(getComputedStyle(b).opacity)>0)
+  .map(b=>[b.closest('[data-roster-patient]').dataset.rosterPatient,b.dataset.flagPreview]));
+ assert.deepEqual(shown,kind?[[id,kind]]:[],'Only the targeted flag should be visible');
+ if(kind)assert.ok(await opacity(preview(id,kind))<1,'The preview is lighter than an active flag');
+}
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await row('Casey').waitFor();
@@ -66,6 +73,7 @@ try{
   const before=await row('Alex').boundingBox();
   for(const [kind] of flags)assert.equal(await opacity(preview('Alex',kind)),0);
   await row('Alex').locator('.prm').hover();
+  await expectPreview();
   const psych=preview('Alex','pFlag');
   assert.equal(await psych.locator('.patient-flag').evaluate(e=>getComputedStyle(e,'::before').content),'"Ψ"');
   assert.equal(await row('Alex').locator('.roster-tasks').innerText(),'','A preview must not add a psychiatric flag to the row text');
@@ -73,12 +81,17 @@ try{
    const shortcut=preview('Alex',kind),badge=row('Blair').locator(active);
    assert.equal(await shortcut.evaluate(e=>e.closest('td').cellIndex),cell);
    assert.ok(Math.abs(await centerX(shortcut)-await centerX(badge))<1,kind+' aligns with the active icon');
-   assert.ok(await opacity(shortcut)>0&&await opacity(shortcut)<1);
+   await shortcut.hover();
+   await expectPreview('Alex',kind);
    assert.equal(await opacity(badge),1);
    assert.equal(await opacity(preview('Casey',kind)),0);
    assert.match(await shortcut.getAttribute('aria-label'),/Example, Alex/);
   }
+  await row('Alex').locator('.identity-name').hover();
+  await expectPreview();
   assert.deepEqual(await row('Alex').boundingBox(),before);
+  await preview('Alex','palliativeFlag').hover();
+  await expectPreview('Alex','palliativeFlag');
   await page.screenshot({path:'work/flag-previews-'+width+'.png',fullPage:true});
  }
  await page.setViewportSize({width:1440,height:940});
@@ -87,10 +100,19 @@ try{
  for(const [kind] of flags){
   const flag=preview('Casey',kind);
   await flag.focus();
-  assert.ok(await opacity(flag)>0&&await opacity(flag)<1);
+  await expectPreview('Casey',kind);
   const tip=await flag.getAttribute('data-roster-tip');
   await root.locator('.roster-tip:popover-open').filter({hasText:tip}).waitFor();
  }
+ // Switching input methods must not leave the previous preview visible.
+ await preview('Casey','palliativeFlag').hover();
+ await expectPreview('Casey','palliativeFlag');
+ await row('Casey').locator('.prm').hover();
+ await expectPreview();
+ await preview('Casey','hospital').hover();
+ await preview('Casey','palliativeFlag').focus();
+ await page.keyboard.press('Tab');
+ await expectPreview('Casey','pFlag');
  const issue=root.locator('#active-issue-dialog'),hospital=root.locator('#roster-hospital-dialog');
  await preview('Casey','issue').press('Enter');
  await issue.waitFor();
@@ -102,15 +124,20 @@ try{
  assert.equal(await opacity(preview('Casey','hospital')),1);
  await hospital.locator('#hospital-close').click();
  await row('Casey').locator('.prm').hover();
- for(const [kind] of flags)assert.ok(await opacity(preview('Casey',kind))<1);
+ await expectPreview();
  assert.deepEqual(await read(),roster);
  await preview('Casey','pFlag').press('Space');
  await row('Casey').locator('.flag-psych').waitFor();
+ await preview('Casey','palliativeFlag').hover();
+ await expectPreview('Casey','palliativeFlag');
+ assert.equal(await opacity(row('Casey').locator('.flag-psych')),1);
  await preview('Casey','issue').click();
  await issue.locator('textarea').fill('Synthetic review');
  await issue.locator('[type=submit]').click();
  await row('Casey').locator('.active-issue-badge').waitFor();
  await tab('My Patients');
+ await preview('Alex','palliativeFlag').hover();
+ await expectPreview('Alex','palliativeFlag');
  await preview('Alex','palliativeFlag').click();
  await row('Alex').locator('.flag-palliative').waitFor();
  await preview('Alex','hospital').press('Enter');
