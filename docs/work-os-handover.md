@@ -4,10 +4,11 @@ Updated Monday, December 14, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**December 14 roster flags.** Implemented and tested locally. All, My Patients and Other Patients reveal only the flag being hovered or focused. Active icons stay visible. Hosted verification pending.
+**December 14 roster flags.** Deployed and verified in All, My Patients and Other Patients. Only the flag under the pointer or receiving keyboard focus shows a lighter preview. Hovering elsewhere in the row reveals none. Active icons stay visible at full colour.
 
 ## Current verified production release
 
+- [PR #20](https://github.com/rmanocha85/trim-manager/pull/20) deployed as `de82606` with assets `20261214-flag-hover1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49480802421) succeeded. All four changed public files matched the merge. Three synthetic browser suites passed with hosted assets.
 - [PR #19](https://github.com/rmanocha85/trim-manager/pull/19) deployed as `3aeba23` with assets `20261213-roster-flags1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49142658261) succeeded. All six changed public files matched the merge byte for byte. Six synthetic browser suites passed with hosted assets.
 - [PR #18](https://github.com/rmanocha85/trim-manager/pull/18) deployed as `6965c2c`, asset version `20261212-reminders1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/48993608666) succeeded. All 15 changed website files matched the merge byte for byte. Hosted assets passed synthetic tests of Roster, contact editing, Billing, both OAT clinics, schedule filters and saved changes after reload.
 - Preserves [PR #17](https://github.com/rmanocha85/trim-manager/pull/17) for roster icon alignment and Notes hover. Includes the one-time admission and single-pill behaviour from [PR #16](https://github.com/rmanocha85/trim-manager/pull/16) and the layout and return reconciliation from [PR #15](https://github.com/rmanocha85/trim-manager/pull/15).
