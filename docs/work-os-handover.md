@@ -1,13 +1,14 @@
 # Work OS — development handover
 
-Updated Monday, December 14, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Tuesday, December 15, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
 
-**December 14 roster flags.** Deployed and verified in All, My Patients and Other Patients. Only the flag under the pointer or receiving keyboard focus shows a lighter preview. Hovering elsewhere in the row reveals none. Active icons stay visible at full colour.
+**December 15 Billing layout.** Deployed and verified. Search lines up with the editor's room, name and date. The first Concern Billing card and code buttons start together. Routine Billing retains its filters. Patient actions stay on the left and billing rules are unchanged.
 
 ## Current verified production release
 
+- [PR #21](https://github.com/rmanocha85/trim-manager/pull/21) deployed as `2f94d97` with assets `20261215-billing-panels1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49720046293) succeeded. All four changed public files matched the merge byte for byte. Hosted assets passed four synthetic browser suites covering Billing, patient controls, workflow checks and roster flag previews.
 - [PR #20](https://github.com/rmanocha85/trim-manager/pull/20) deployed as `de82606` with assets `20261214-flag-hover1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49480802421) succeeded. All four changed public files matched the merge. Three synthetic browser suites passed with hosted assets.
 - [PR #19](https://github.com/rmanocha85/trim-manager/pull/19) deployed as `3aeba23` with assets `20261213-roster-flags1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49142658261) succeeded. All six changed public files matched the merge byte for byte. Six synthetic browser suites passed with hosted assets.
 - [PR #18](https://github.com/rmanocha85/trim-manager/pull/18) deployed as `6965c2c`, asset version `20261212-reminders1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/48993608666) succeeded. All 15 changed website files matched the merge byte for byte. Hosted assets passed synthetic tests of Roster, contact editing, Billing, both OAT clinics, schedule filters and saved changes after reload.
