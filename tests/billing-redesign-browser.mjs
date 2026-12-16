@@ -1,4 +1,4 @@
-// Synthetic records only; all network services blocked and all storage temporary.
+// Synthetic records only. Optional hosted static assets, with all data kept local.
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {chromium} from 'playwright';
@@ -18,17 +18,44 @@ const browser=await chromium.launch({headless:true,channel:'chrome'}),page=await
 page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-01T20:00:00Z'));await page.route('https://**/*',r=>r.abort());
 await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copiedPhone=value;}}}));
 const card=key=>page.locator('.patient-row').filter({has:page.locator('[data-patient="'+key+'"]')}),first=card('phn:'+patient.phn),next=card('phn:'+second.phn),rosterRoot=page.locator('#patients-workspace');
-const alignedEditor=()=>page.waitForFunction(()=>{
- const grid=document.querySelector('#billing .billing-grid'),list=document.querySelector('#roster'),card=list.querySelector('.patient-row'),editor=document.querySelector('#editor');
- return Math.abs(editor.getBoundingClientRect().top-((card||list).getBoundingClientRect().top+(card?list.scrollTop:0)))<1;
-});
+const alignedEditor=async()=>{
+ const positions=await page.evaluate(()=>{
+  const rect=selector=>document.querySelector(selector)?.getBoundingClientRect();
+  const list=document.querySelector('#roster'),search=rect('#search'),editor=rect('#editor'),head=rect('.editor-head');
+  const codes=rect('#editor .codes-grid'),first=rect('#roster .patient-row');
+  return {top:editor.top-search.top,divider:head?head.bottom-search.bottom:null,
+   buttons:document.querySelector('#billing').dataset.mode==='concern'&&first&&codes?codes.top-first.top-list.scrollTop:null};
+ });
+ for(const [key,delta] of Object.entries(positions)){
+  if(delta!==null)assert.ok(Math.abs(delta)<1,key+' alignment off by '+delta+'px');
+ }
+};
 const openMenu=async row=>{await row.locator('[data-billing-patient-menu]').click();await row.locator('.patient-actions-menu:popover-open').waitFor();};
 try{
+ if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.hostname!=='127.0.0.1'||url.pathname.startsWith('/api/')||!(url.pathname==='/'||/\.(mjs|css|html)$/.test(url.pathname)))return route.fallback();
+  const asset=await fetch(new URL(url.pathname.slice(1)+url.search,process.env.TRIM_ASSET_BASE));
+  assert.ok(asset.ok,url.pathname);
+  await route.fulfill({contentType:asset.headers.get('content-type'),body:await asset.text()});
+ });
  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await first.waitFor();
  assert.equal(await page.locator('.app-sections [data-section=notes]').count(),0);assert.equal(await page.locator('.app-utility [data-section=notes]').innerText(),'TRIM Notes');
  assert.equal(await first.locator('.last-billing').innerText(),'Nov 17, 2026');assert.equal(await first.locator('.next-billing').innerText(),'Dec 15, 2026');assert.equal(await first.locator('.billed-today').innerText(),'114');assert.equal(await next.locator('.billed-today').count(),0);
  assert.equal(await first.locator('a[href="tel:6045550101"]').count(),1);
  await first.locator('[data-patient]').click();
+ assert.equal(await page.locator('.editor-patient h2').innerText(),patient.name);
+ assert.match(await page.locator('.editor-patient .room').innerText(),/214/);
+ assert.match(await page.locator('#editor .editor-date').innerText(),/Dec 1, 2026/);
+ for(const width of [900,1280,1800]){
+  await page.setViewportSize({width,height:940});await alignedEditor();
+  const search=await page.locator('#search').boundingBox(),title=await page.locator('.editor-patient h2').boundingBox();
+  assert.ok(Math.abs(search.y+search.height/2-title.y-title.height/2)<1,'Search and name share a centre line');
+  assert.equal(await page.locator('#editor').evaluate(el=>el.scrollWidth>el.clientWidth),false);
+ }
+ const more=page.locator('.other-codes summary');
+ await more.press('Enter');assert.ok(await page.locator('#other-code').isVisible());
+ await more.press('Enter');assert.ok(await page.locator('#other-code').isHidden());await alignedEditor();
  assert.equal(await page.locator('#editor .patient-document-actions,#editor .billing-history,#editor .hospital-menu,#editor .workos-identity-actions').count(),0);
  for(const width of [1440,1024]){
   await page.setViewportSize({width,height:1050});await alignedEditor();
@@ -75,7 +102,7 @@ try{
   await page.screenshot({path:'work/billing-redesign-'+width+'.png'});
  }
  await page.setViewportSize({width:1440,height:1050});
- // Search and empty results recalculate the top alignment without changing patient data.
+ // Search, a single match and empty results keep the two columns aligned.
  for(const query of [second.phn,'No matching synthetic patient','']){await page.locator('#search').fill(query);await alignedEditor();}
  // Scrolling the left list must not pull the editor away from its starting anchor.
  await page.setViewportSize({width:1440,height:640});await alignedEditor();

@@ -69,7 +69,7 @@ Name, PHN and phone copy buttons sit to the right of their value (or phone icon)
 
 Shared controls do not require all apps to expose all features. Billing's left patient cards contain identity/chart links, family calling, the full current Roster menu and an icon-only patient history shortcut. General management opens the existing Roster workflow; returning to Billing retains unfinished billing. Contact/Ava writes retain the shared scoped-save contract. Ambiguous or missing roster owners have no editing actions.
 
-The right panel contains patient heading, service date, billing codes, reason/ICD/time entry and billing warnings. It has no Documents, Billing history, phone/Ava or hospital-management actions. Hospital admission-day/114 restrictions remain visible as billing guidance.
+The right panel starts with the selected room, patient name and service date aligned with patient search. It contains billing codes, reason/ICD/time entry and billing warnings. Documents, Billing history, phone/Ava and hospital-management actions stay on the left. Hospital admission-day/114 restrictions remain visible as billing guidance.
 
 A left-arrow calendar shows prior recorded billing before the selected date. A right-arrow calendar remains at the right edge and shows the next 114 due date under the existing interval rules. A separate checked calendar shows only complete saved or imported billed codes for the selected date, labelled Billed today when it is today; it never substitutes for the due date or labels unsaved input as billed. Unknown history stays unknown. Compact visible dates have full dates in hover/focus labels. The final Roster history symbol also reports its last billing date on hover/focus without changing its click destination.
 

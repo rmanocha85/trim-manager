@@ -27,12 +27,16 @@ try{
  assert.equal(await card('13121').locator('[data-field=diagnosis]').inputValue(),'038.9');
  assert.equal(await card('14077').locator('[data-field=diagnosis]').inputValue(),'038.9');
  assert.equal(await page.locator('.inline-time-picker:visible').count(),0);
- assert.equal(await card('00114').locator('h3').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(45, 90, 61)');
- assert.equal(await card('00114').locator('h3').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
- assert.equal(await card('13334').locator('h3').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(230, 231, 229)');
- assert.equal(await card('00114').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(248, 248, 246)');
+ // Charges share a white editor with plain headings and a divider between codes.
+ assert.equal(await page.locator('#editor').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+ assert.equal(await page.locator('[data-code="00114"]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(45, 90, 61)');
+ for(const code of ['00114','13334','13121','14077']){
+  assert.equal(await card(code).locator('h3').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+  assert.equal(await card(code).locator('h3').evaluate(e=>getComputedStyle(e).color),'rgb(36, 43, 37)');
+ }
+ assert.ok(await page.locator('#item-details .code-details + .code-details').evaluateAll(items=>items.length===3&&items.every(e=>getComputedStyle(e).borderTopWidth==='1px')));
  assert.equal(await card('13121').locator('[data-field=start]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
- assert.equal(await page.locator('#item-details').evaluate(e=>getComputedStyle(e).gap),'24px');
+ assert.equal(await page.locator('#item-details').evaluate(e=>getComputedStyle(e).gap),'18px');
  assert.equal(await page.locator('.bonus-banner').isVisible(),false);
  await page.locator('#editor').evaluate(e=>e.scrollTop=0);await page.screenshot({path:'work/defined-cards-desktop.png'});
  assert.match(await card('14077').locator('[data-field=start]').inputValue(),/^\d{2}:[0-5]0$/);

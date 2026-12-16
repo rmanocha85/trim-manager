@@ -31,22 +31,6 @@ import {hospitalFlag} from './hospital-ui.mjs?v=20261024-hospital2';
 
 export function billingUI({notes,patients,onStatus=()=>{},onNavigate=()=>{},onConnected=()=>{},onPatientConflict=()=>{},saveSession}){
 const $=id=>document.getElementById(id);
-// Align the editor with the first card, below search/counts and the unit heading.
-// Keep that anchor stable while the list scrolls or a different patient is selected.
-const billingGrid=$('billing').querySelector('.billing-grid');
-let alignmentFrame;
-function alignBillingEditor(){
-  cancelAnimationFrame(alignmentFrame);
-  alignmentFrame=requestAnimationFrame(()=>{
-    if(!billingGrid.getClientRects().length)return;
-    const list=$('roster'),first=list.querySelector('.patient-row');
-    const offset=matchMedia('(max-width:760px)').matches?0:Math.max(0,(first||list).getBoundingClientRect().top-billingGrid.getBoundingClientRect().top+(first?list.scrollTop:0));
-    const value=Math.round(offset*100)/100+'px';
-    if(billingGrid.style.getPropertyValue('--billing-editor-offset')!==value)billingGrid.style.setProperty('--billing-editor-offset',value);
-  });
-}
-const alignmentObserver=new ResizeObserver(alignBillingEditor);
-for(const element of [billingGrid.querySelector('.roster-area'),$('roster'),$('day-summary'),billingGrid.querySelector('.toolbar'),$('routine-filters')])alignmentObserver.observe(element);
 const laptopStartup=['127.0.0.1','localhost'].includes(location.hostname)&&['/','/index.html'].includes(location.pathname)&&!['manual','cloud'].includes(new URLSearchParams(location.search).get('connection'));
 const laptopLockKey='trim-billing:laptop-locked';
 const laptopCloudKey='trim-billing:laptop-verified-cloud';
@@ -229,7 +213,9 @@ function renderAll(){
   $('unit-filter').innerHTML='<option value="">All units</option>'+roster.units.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');
   renderStats();renderRoster();renderEditor();renderReports();renderReview();renderHistory();renderSettings();renderCalendar();renderRoutineBatch();updateWriteLock();
 }
-function renderStats(){const pts=people(),own=pts.filter(p=>p.panel),day=ledger.entries.filter(e=>e.date===date());const missing=day.filter(e=>entryIssues(e,ledger,person(e.patientKey)).length);$('stats').innerHTML=[['My panel',own.length,'No patient limit'],['Selected this date',day.length,'Patients with billing'],['Needs information',missing.length,'Saved, incomplete'],['Due for review',own.filter(p=>dueState(ledger,p,date()).kind==='due').length,`${own.filter(p=>dueState(ledger,p,date()).kind==='unknown').length} with unknown history`]].map(([label,n,sub])=>`<div class="stat"><span>${label}</span><b>${n}</b><small>${sub}</small></div>`).join('');$('day-summary').textContent=`${day.length} patient${day.length===1?'':'s'} with billing · ${missing.length} incomplete`;}
+function renderStats(){const pts=people(),own=pts.filter(p=>p.panel),day=ledger.entries.filter(e=>e.date===date());const missing=day.filter(e=>entryIssues(e,ledger,person(e.patientKey)).length);$('stats').innerHTML=[['My panel',own.length,'No patient limit'],['Selected this date',day.length,'Patients with billing'],['Needs information',missing.length,'Saved, incomplete'],['Due for review',own.filter(p=>dueState(ledger,p,date()).kind==='due').length,`${own.filter(p=>dueState(ledger,p,date()).kind==='unknown').length} with unknown history`]].map(([label,n,sub])=>`<div class="stat"><span>${label}</span><b>${n}</b><small>${sub}</small></div>`).join('');
+  $('day-summary').innerHTML=`<span>${day.length} patient${day.length===1?'':'s'} with billing</span> <strong>${missing.length} incomplete</strong>`;
+}
 function billingEntryLabel(e,p){return e.batchId?'Handed over':entryIssues(e,ledger,p).length?'Needs information':'Charges entered';}
 function cardDate(value){return formatDate(value).replace(/^[^,]+, /,'');}
 function billingDateSymbol(icon,label){return `<span class="billing-date-icon" role="img" tabindex="0" aria-label="${esc(label)}" data-tooltip="${esc(label)}">${icon}</span>`;}
@@ -251,7 +237,6 @@ function renderRoster(){
       return `<div class="patient-row${avaChartUrl(p)?' has-chart-link':''}"><div role="button" tabindex="0" aria-pressed="${selected===p.key}" class="patient ${selected===p.key?'selected':''}" data-patient="${esc(p.key)}"><span class="room">${esc(p.room||'—')}</span><span class="patient-name billing-card-name">${nameHTML(p)}</span><span class="billing-patient-tools" data-roster-owner-key="${esc(p.key)}"><button type="button" class="roster-icon patient-card-history" data-card-history="${esc(p.key)}" data-roster-tip="Billing history" aria-label="Billing history for ${esc(patientName(p))}">${billingHistoryIcon}</button>${tools}</span><span class="billing-card-details">${phnHTML(p)}${demographicsHTML(p)}${hospitalFlag(p,date())}${billed}</span></div><div class="billing-card-meta"><span class="patient-detail last-billing">${previous}</span><span class="next-billing ${d.kind==='due'?'billing-due':''}">${next}</span></div></div>`;
     }).join('')}</section>`;
   }).join('')||'<div class="empty">No patients match these filters.</div>';
-  alignBillingEditor();
   $('roster').querySelectorAll('[data-patient]').forEach(b=>{b.onclick=event=>{if(event.target.closest('a,button,[data-tooltip]')||saving||checking)return;selected=b.dataset.patient;editingId=null;renderRoster();renderEditor();};b.onkeydown=event=>{if(event.target===b&&['Enter',' '].includes(event.key)){event.preventDefault();b.click();}};});$('roster').querySelectorAll('[data-card-history]').forEach(b=>b.onclick=()=>{if(!saving&&!checking)showPatientHistory(b.dataset.cardHistory,true);});bindIdentity(document);updateWriteLock();
 }
 function chartLink(p,className=''){
@@ -269,15 +254,38 @@ function applyItems(items,comment=currentEntry()?.comment||'',detailsOnly=false)
 function renderEditor(){
   if(!selected){$('editor').innerHTML='<div class="empty-editor"><h2>Choose a patient</h2><p>Select a patient from the results to enter billing.</p><small>No charge is added until you select a code.</small></div>';return;}const p=person(selected);if(!p)return;const e=currentEntry(),items=e?.items||[],locked=Boolean(e?.batchId);
   const historical=(ledger.historicalBillings||[]).filter(h=>h.patientKey===p.key);
-  $('editor').innerHTML=`<div class="editor-head"><h2>${esc(patientName(p))}</h2><span class="editor-date">${esc(formatDate(date()))}</span></div>${locked?'<div class="issue-box">Given to Suzy. This entry is read-only.</div>':''}<div class="codes-grid" aria-label="Common billing codes">${(billingMode==='routine'?['00114',...COMMON_CODES.filter(c=>c!=='00114')]:COMMON_CODES).map(code=>{const c=codeInfo(code);return `<button class="code-chip ${billingMode==='routine'&&code==='00114'?'routine-primary ':''}${items.some(i=>i.code===code)?'on':''}" data-code="${code}" aria-pressed="${items.some(i=>i.code===code)}" ${locked?'disabled':''}>${code.replace(/^0+/,'')}<small>${esc({'00114':billingMode==='routine'?'Routine':'Visit','00127':'Palliative','14077':'Provider','13121':'Family'}[code]||c.label)}</small></button>`;}).join('')}</div><details class="other-codes"><summary>Other billing codes</summary><label>Additional code<select id="other-code" ${locked?'disabled':''}><option value="">Choose a code…</option>${CODES.filter(c=>!COMMON_CODES.includes(c.code)).map(c=>`<option value="${c.code}">${c.code} · ${esc(c.label)}</option>`).join('')}</select></label><div class="fields"><label>Custom five-digit code<input id="custom-code" maxlength="5" inputmode="numeric"></label><button id="add-code" ${locked?'disabled':''}>Add</button></div></details>${items.some(i=>i.code==='13334')?`<div class="bonus-banner">✓ 13334 · First-visit bonus${items.find(i=>i.code==='13334').autoAdded?' · Auto':''}</div>`:''}<div id="item-details">${items.map((i,index)=>itemHTML(i,index,locked)).join('')}</div><div id="editor-issues"></div>${e?.comment||items.some(i=>i.code!=='00114'&&i.code!=='13334'&&!CONFERENCE_CODES.includes(i.code))?`<section class="comment-details"><label>Additional billing comment<textarea id="entry-comment" maxlength="3000" ${locked?'disabled':''} placeholder="Only information needed for billing">${esc(e?.comment||'')}</textarea></label></section>`:''}${e&&!locked?'<button id="remove-entry" class="text-button danger">Remove this billing date</button>':''}`;
+  $('editor').innerHTML=`
+    <div class="editor-head">
+      <div class="editor-patient"><span class="room"><span class="sr-only">Room </span>${esc(p.room||"—")}</span><h2>${esc(patientName(p))}</h2></div>
+      <span class="editor-date" aria-live="polite">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+        <span class="sr-only">Billing for </span><strong>${esc(formatDate(date()))}</strong>
+      </span>
+    </div>
+    ${locked?'<div class="issue-box">Given to Suzy. This entry is read-only.</div>':''}
+    <div class="billing-code-heading">
+      <h3>Billing codes</h3>
+      <details class="other-codes">
+        <summary>Other billing codes</summary>
+        <label>Additional code<select id="other-code" ${locked?'disabled':''}><option value="">Choose a code…</option>${CODES.filter(c=>!COMMON_CODES.includes(c.code)).map(c=>`<option value="${c.code}">${c.code} · ${esc(c.label)}</option>`).join('')}</select></label>
+        <div class="fields"><label>Custom five-digit code<input id="custom-code" maxlength="5" inputmode="numeric"></label><button id="add-code" ${locked?'disabled':''}>Add</button></div>
+      </details>
+    </div>
+    <div class="codes-grid" aria-label="Common billing codes">
+      ${(billingMode==='routine'?['00114',...COMMON_CODES.filter(c=>c!=='00114')]:COMMON_CODES).map(code=>{const c=codeInfo(code);return `<button class="code-chip ${billingMode==='routine'&&code==='00114'?'routine-primary ':''}${items.some(i=>i.code===code)?'on':''}" data-code="${code}" aria-pressed="${items.some(i=>i.code===code)}" ${locked?'disabled':''}>${code.replace(/^0+/,'')}<small>${esc({'00114':billingMode==='routine'?'Routine':'Visit','00127':'Palliative','14077':'Provider','13121':'Family'}[code]||c.label)}</small></button>`;}).join('')}
+    </div>
+    ${items.some(i=>i.code==='13334')?`<div class="bonus-banner">✓ 13334 · First-visit bonus${items.find(i=>i.code==='13334').autoAdded?' · Auto':''}</div>`:''}
+    <div id="item-details">${items.map((i,index)=>itemHTML(i,index,locked)).join('')}</div>
+    <div id="editor-issues"></div>
+    ${e?.comment||items.some(i=>i.code!=='00114'&&i.code!=='13334'&&!CONFERENCE_CODES.includes(i.code))?`<section class="comment-details"><label>Additional billing comment<textarea id="entry-comment" maxlength="3000" ${locked?'disabled':''} placeholder="Only information needed for billing">${esc(e?.comment||'')}</textarea></label></section>`:''}
+    ${e&&!locked?'<button id="remove-entry" class="text-button danger">Remove this billing date</button>':''}`;
 
   if(hospitalAt(p,date()))$('editor').querySelector('.editor-head').insertAdjacentHTML('afterend','<p class="issue-box hospital-banner">'+(hospitalBlocks114(p,date())?'In hospital · 114 blocked for this date.':'Admission day: manual 114 available; excluded from routine rounds.')+'</p>');
-  const dateLabel=$('editor').querySelector('.editor-date');dateLabel.setAttribute('aria-live','polite');dateLabel.innerHTML='<small>Billing for</small><strong>'+esc(formatDate(date()))+'</strong>';
   if(blocked){
     const comparison=document.createElement('section');comparison.id='billing-conflict-preview';comparison.innerHTML='<h3>Pending on this computer</h3>'+(e?billingRows(e):'<p>No pending billing for this date.</p>')+savedPatientHistory(p.key,remoteBilling);
     $('editor').querySelector('.editor-head').after(comparison);
   }
-  if(historical.some(h=>h.date===date())){$('editor').insertAdjacentHTML('afterbegin','<div class="issue-box">Already billed on this date. No new charge can be added.</div>');$('editor').querySelectorAll('[data-code],#add-code,[data-remove-code],input,textarea,select').forEach(x=>x.disabled=true);}
+  if(historical.some(h=>h.date===date())){$('editor').querySelector('.editor-head').insertAdjacentHTML('afterend','<div class="issue-box">Already billed on this date. No new charge can be added.</div>');$('editor').querySelectorAll('[data-code],#add-code,[data-remove-code],input,textarea,select').forEach(x=>x.disabled=true);}
   const latestRemoval=(ledger.cancellations||[]).filter(c=>c.before.patientKey===p.key&&c.before.date===date()&&!c.undoneAt&&!savedBase?.cancellations?.some(b=>b.id===c.id)).at(-1);
   if(latestRemoval){const undo=document.createElement('button');undo.className='undo-removal';undo.textContent='Undo last code removal';undo.disabled=locked||writeUnavailable()||saving;undo.onclick=safe(()=>undoCancellation(latestRemoval.id));$('editor').append(undo);}
   const newItem=code=>({code,units:1,...timeDefaults(code),...(code==='00127'?{diagnosis:'V66.7'}:{}),...(CONFERENCE_CODES.includes(code)?{diagnosisSource:'primary114'}:{}),...(code==='00114'?{diagnosisMode:'per-charge',...(billingMode==='concern'?{concernBilling:true}:{})}:{})});
