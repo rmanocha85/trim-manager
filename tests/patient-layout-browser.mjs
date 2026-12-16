@@ -32,7 +32,8 @@ const diagnosis=()=>page.locator('.code-details').filter({has:page.locator('[dat
 const row=p('#ulist tbody tr').first();
 try{
  await page.goto(`http://127.0.0.1:${server.address().port}/?section=billing`);await page.locator('.patient').first().waitFor();await saved();
- assert.deepEqual(await page.locator('.app-sections button').allTextContents(),['Roster','Billing','Notes','MAID','OAT Fraser Health','OAT Purple','Carrington','Cedarbrooke','The Cedars','Pleasantview']);
+ assert.deepEqual(await page.locator('.app-sections button').allTextContents(),['Roster','Billing','MAID','OAT Fraser Health','OAT Purple','Carrington','Cedarbrooke','The Cedars','Pleasantview']);
+ assert.equal(await page.locator('.app-utility [data-section=notes]').innerText(),'TRIM Notes');
  for(const name of ['patients','billing','notes']){
    await section(name);const footer=await page.locator('.app-utility').boundingBox();assert.equal(footer.y+footer.height,1000);
    await section('settings');assert.equal(await page.locator('#settings').isVisible(),true);assert.equal(await page.locator('#calendar').isVisible(),false);assert.equal(await page.locator('.app-sections [aria-pressed=true]').count(),0);
@@ -61,7 +62,12 @@ try{
  const coverage=JSON.parse(await readFile(rosterPath,'utf8'));assert.deepEqual(coverage.patients,panelBefore);assert.equal(coverage.otherPatients.length,2);assert.equal(coverage.otherPatients[1].doctor,'Dr. Adam Siemens');assert.deepEqual(await readBilling(),billingBefore);
  assert.match(await p('#roster-count').innerText(),/2 other patients/);await p('#other-doctor-filter').selectOption('Dr. Adam Siemens');assert.equal(await p('#other-list tbody tr').count(),1);assert.equal(await p('#other-list .identity-most').innerText(),'MOST unavailable');assert.equal(await p('#other-list [data-med-reconciliation]').count(),1);assert.equal(await p('#other-list [data-pmhx-uploaded]').count(),1);
  const center=async locator=>{const b=await locator.boundingBox();return b.x+b.width/2;};assert.ok(Math.abs(await center(p('#other-list .roster-demographic-head>span').first())-await center(p('#other-list .identity-age')))<1);
- const nameCol=await p('#other-list tbody td').nth(1).boundingBox(),contactCol=await p('#other-list tbody .family-contacts').first().boundingBox();assert.ok(nameCol.width>=220);assert.ok(Math.abs(contactCol.x-nameCol.x-nameCol.width)<1);assert.equal(await p('#other-list .identity-ava').count(),0);assert.doesNotMatch(await p('#other-list').innerText(),/123461/);
+ const cells=p('#other-list tbody tr').first().locator('td');
+ assert.ok(await cells.nth(1).evaluate(cell=>cell.querySelector('.identity-name')&&cell.scrollWidth<=cell.clientWidth));
+ assert.equal(await cells.nth(2).evaluate(cell=>cell.matches('.roster-symbols-cell')),true);
+ assert.equal(await cells.nth(3).locator('.phn-copy').count(),1);
+ assert.equal(await cells.nth(4).evaluate(cell=>cell.matches('.family-contacts')),true);
+ assert.equal(await p('#other-list .identity-ava').count(),0);assert.doesNotMatch(await p('#other-list').innerText(),/123461/);
  await page.screenshot({path:'work/compact-other-patients.png',fullPage:true});await page.reload();await page.locator('.patient').first().waitFor();await saved();await section('patients');await p('[data-click="showTab(\'other-patients\',this)"]').click();assert.match(await p('#roster-count').innerText(),/2 other patients/);
  await p('[data-click="showTab(\'patients\',this)"]').click();
  for(const width of [1440,1280,1024,768,390,360]){

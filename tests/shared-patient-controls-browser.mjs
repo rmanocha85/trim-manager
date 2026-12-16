@@ -42,8 +42,9 @@ try{
   await section.getByRole('button',{name:'Add Ava EMR number for Example, Alex'}).click();
   await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654321');await ava.getByRole('button',{name:'Cancel',exact:true}).click();await ava.waitFor({state:'hidden'});
   assert.equal(await root.locator('#er-one').inputValue(),'Draft room');assert.equal((await read()).patients[0].ava,undefined);
-  // The dialog loses [open] before its queued close event restores keyboard focus.
-  await page.waitForFunction(el=>el.getRootNode().activeElement===el,await section.locator('.ava-edit').elementHandle());
+  // The close handler can replace the button before restoring keyboard focus.
+  // Resolve the live control on every poll, including after a successful save.
+  await section.locator('.ava-edit:focus').waitFor();
   assert.equal(await section.locator('.ava-edit').evaluate(el=>el.getRootNode().activeElement===el),true,'Focus returns to the section');
   for(const width of [1440,390]){
     await page.setViewportSize({width,height:1000});await section.scrollIntoViewIfNeeded();
@@ -64,7 +65,7 @@ try{
   assert.equal((await read()).patients[0].room,'1');assert.equal((await read()).patients[0].codes,'401');assert.equal((await read()).patients[0].palliativeFlag,undefined);
   assert.equal(await root.locator('#er-one').inputValue(),'Draft room');assert.equal(await root.locator('#ec-one').inputValue(),'401 250');assert.equal(await root.locator('#epal-one').isChecked(),true);
   assert.equal(await section.locator('.roster-ava-value').innerText(),'7654321');
-  await page.waitForFunction(el=>el.getRootNode().activeElement===el,await section.locator('.ava-edit').elementHandle());
+  await section.locator('.ava-edit:focus').waitFor();
   assert.equal(await section.locator('.ava-edit').evaluate(el=>el.getRootNode().activeElement===el),true,'Successful add returns focus to the renamed Edit action');
   // A pending name correction must not silently reassign the saved identity's chart.
   assert.equal(await root.locator('#en-one').inputValue(),first.name,'Editor retains the full stored name');assert.equal((await read()).patients[0].name,first.name);assert.equal((await read()).patients[0].preferredName,'Lex');

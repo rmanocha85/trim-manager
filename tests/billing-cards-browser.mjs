@@ -27,7 +27,7 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(
 try{
   await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();
   assert.equal(await page.locator('#search-scope').count(),0);
-  assert.equal(await page.locator('#day-summary').innerText(),'0 patients with billing · 0 incomplete');
+  assert.deepEqual(await page.locator('#day-summary > *').allInnerTexts(),['0 patients with billing','0 incomplete']);
   const card=page.locator('.patient-row').first(),history=card.locator('[data-card-history]');
   assert.equal(await history.innerText(),'');assert.equal(await history.locator('svg').count(),1);
   const historySvg=await history.locator('svg').evaluate(el=>el.outerHTML);
@@ -44,7 +44,10 @@ try{
   await page.locator('#search').focus();
   assert.equal(await card.locator('.flag-psych').count(),1);assert.equal(await card.locator('.pflag').count(),0);
   const box=await card.boundingBox(),empty=await page.locator('#editor').boundingBox(),list=await page.locator('.roster-area').boundingBox();
-  assert.ok(box.height<180,JSON.stringify(box));assert.ok(empty.height<180,JSON.stringify(empty));assert.ok(Math.abs(list.width/empty.width-.88/1.12)<.01,'Keep the original list/editor width balance');
+  assert.ok(box.height<180,JSON.stringify(box));assert.ok(empty.height<180,JSON.stringify(empty));
+  const grid=await page.locator('#billing .billing-grid').boundingBox();
+  assert.ok(Math.abs(list.width/grid.width-.36)<.001,'Desktop patient list occupies 36% of the grid');
+  assert.ok(Math.abs(empty.x-list.x-list.width-18)<1,'18px gap between the list and the editor');
   const searchTop=(await page.locator('#search').boundingBox()).y;
   await page.locator('#roster').evaluate(el=>el.scrollTop=500);assert.equal((await page.locator('#search').boundingBox()).y,searchTop);await page.locator('#roster').evaluate(el=>el.scrollTop=0);
   await card.getByRole('button',{name:'Copy PHN for '+patients[0].name,exact:true}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[0].phn);assert.equal(await page.locator('.patient.selected').count(),0);
