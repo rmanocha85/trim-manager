@@ -65,7 +65,25 @@ try{
  await menu.getByRole('button',{name:'Edit patient',exact:true}).click();assert.equal(await root.locator('#en-Alex').count(),1);const fields=await root.locator('.roster-location-fields input,.roster-location-fields select').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));assert.equal(fields[0],fields[1]);await root.locator('[data-click="cancelEdit()"]:visible').click();
  await root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
  const copy=await row.locator('.name-copy').boundingBox(),name=await row.locator('.identity-name').boundingBox();assert.ok(copy.x>=name.x+name.width-1);
- const cells=row.locator('td');assert.equal(await cells.nth(4).locator('.active-issue-badge').count(),1);assert.equal(await cells.nth(4).locator('.resolve-issue').count(),1);assert.equal(await cells.nth(2).locator('.pphn').count(),1);assert.equal(await cells.nth(5).getAttribute('class'),'roster-hospital');assert.equal(await row.locator('.roster-billing-actions .resolve-issue').count(),0);
+ const cells=row.locator('td');
+ const heart=cells.nth(2).getByRole('button',{name:'Clear palliative flag for Example, Alex'});
+ assert.equal(await heart.count(),1);
+ assert.equal(await cells.nth(3).locator('.pphn').count(),1);
+ assert.equal(await cells.nth(5).locator('.active-issue-badge').count(),1);
+ assert.equal(await cells.nth(5).locator('.resolve-issue').count(),1);
+ assert.equal(await cells.nth(6).getAttribute('class'),'roster-hospital');
+ assert.equal(await row.locator('.roster-billing-actions .resolve-issue').count(),0);
+ // Clearing the heart restores the active-issue message immediately, before Save to Drive.
+ await heart.click();
+ const addHeart=row.locator('[data-flag-preview=palliativeFlag]');
+ await addHeart.waitFor({state:'attached'});
+ await messageButton.click();
+ assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n'),
+  'Re: Example, Alex on CEDAR unit\n\nPrivate symptom details - Could you please let me know how the patient is doing?\n\nThanks!\nDr Rahul Manocha');
+ await addHeart.click();
+ await heart.waitFor();
+ await messageButton.click();
+ assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n'),expectedIndividual);
  assert.ok((await root.locator('#roster-search').boundingBox()).width<=290);
  await page.screenshot({path:'work/nurse-roster-desktop.png',fullPage:true});
  await root.locator('#roster-search').fill('Ordinary');await root.getByRole('button',{name:'Request nurse updates',exact:true}).click();await dialog.waitFor();

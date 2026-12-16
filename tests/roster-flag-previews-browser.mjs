@@ -42,6 +42,7 @@ if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{
 const root=page.locator('#patients-workspace');
 const row=id=>root.locator('[data-roster-patient="'+id+'"]').first();
 const preview=(id,kind)=>row(id).locator('[data-flag-preview="'+kind+'"]');
+const clearHeart=id=>row(id).getByRole('button',{name:'Clear palliative flag for Example, '+id,exact:true});
 const opacity=el=>el.evaluate(e=>Number(getComputedStyle(e).opacity));
 const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 const ready=()=>root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
@@ -94,6 +95,19 @@ try{
   await expectPreview('Alex','palliativeFlag');
   await page.screenshot({path:'work/flag-previews-'+width+'.png',fullPage:true});
  }
+ // A saved heart can be cleared directly, even when the patient also appears in Active issues.
+ assert.equal(await root.getByRole('button',{name:'Clear palliative flag for Example, Blair'}).count(),2);
+ await clearHeart('Blair').hover();
+ await root.locator('.roster-tip:popover-open').filter({hasText:'Clear palliative flag'}).waitFor();
+ await expectPreview();
+ await page.screenshot({path:'work/clear-palliative.png',fullPage:true});
+ await clearHeart('Blair').click();
+ await preview('Blair','palliativeFlag').waitFor({state:'attached'});
+ assert.equal(await root.locator('[data-roster-patient=Blair]').count(),1);
+ assert.equal(await root.locator('.palliative-section').count(),0);
+ assert.equal(await row('Blair').locator('.flag-psych').count(),1);
+ assert.equal(await row('Blair').locator('.active-issue-badge').count(),1);
+ assert.deepEqual(await read(),roster);
  await page.setViewportSize({width:1440,height:940});
  await tab('Other Patients');
  await page.mouse.move(0,0);
@@ -128,6 +142,15 @@ try{
  assert.deepEqual(await read(),roster);
  await preview('Casey','pFlag').press('Space');
  await row('Casey').locator('.flag-psych').waitFor();
+ await preview('Casey','palliativeFlag').click();
+ await clearHeart('Casey').waitFor();
+ await root.locator('#add-patient > summary').click();
+ await root.locator('#in-name').fill('Unfinished');
+ assert.equal(await clearHeart('Casey').isDisabled(),true);
+ await root.locator('#in-name').fill('');
+ await root.locator('#add-patient > summary').click();
+ await clearHeart('Casey').press('Space');
+ await preview('Casey','palliativeFlag').waitFor({state:'attached'});
  await preview('Casey','palliativeFlag').hover();
  await expectPreview('Casey','palliativeFlag');
  assert.equal(await opacity(row('Casey').locator('.flag-psych')),1);
@@ -139,7 +162,9 @@ try{
  await preview('Alex','palliativeFlag').hover();
  await expectPreview('Alex','palliativeFlag');
  await preview('Alex','palliativeFlag').click();
- await row('Alex').locator('.flag-palliative').waitFor();
+ await clearHeart('Alex').press('Enter');
+ await preview('Alex','palliativeFlag').click();
+ await clearHeart('Alex').waitFor();
  await preview('Alex','hospital').press('Enter');
  assert.equal(await hospital.locator('#hospital-admitted').inputValue(),'2026-12-13');
  assert.equal(await hospital.locator('#hospital-returned').inputValue(),'');
@@ -151,6 +176,7 @@ try{
  await sync();
  await page.locator('#local-changes').filter({hasText:'Save failed'}).waitFor();
  assert.deepEqual(await read(),roster);
+ assert.equal(await row('Blair').locator('.flag-palliative').count(),0);
  await page.unroute('**/api/roster/document');
  const remote=structuredClone(roster);
  remote.otherPatients[0].room='203';
@@ -164,6 +190,9 @@ try{
  assert.equal(saved.patients[0].palliativeFlag,true);
  assert.equal(saved.patients[0].hospitalStays.length,2);
  assert.deepEqual(saved.patients[0].hospitalStays[0],prior);
+ assert.deepEqual(saved.patients[1],{...roster.patients[1],palliativeFlag:false});
+ assert.equal(await preview('Blair','palliativeFlag').count(),1);
+ assert.ok(!saved.otherPatients[0].palliativeFlag);
  assert.equal(saved.otherPatients[0].room,'203');
  assert.equal(saved.otherPatients[0].pFlag,true);
  assert.equal(saved.otherPatients[0].activeIssue.description,'Synthetic review');
@@ -172,9 +201,14 @@ try{
   assert.equal(await preview(id,kind).count(),0);
   assert.equal(await opacity(row(id).locator(active)),1);
  }
+ await root.getByRole('button',{name:/Past Lists/}).click();
+ await root.locator('#snapshot-list button').first().click();
+ await root.locator('#history-banner').waitFor();
+ assert.equal(await row('Blair').locator('.flag-palliative').count(),1);
+ assert.equal(await clearHeart('Blair').count(),0);
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),billing);
  assert.deepEqual(errors,[]);
- console.log('PASS flag previews, placement, colours, keyboard, cancellation, expired stays, local staging, retry, concurrent edits, reload and unchanged billing.');
+ console.log('PASS flag previews, one-click palliative removal, placement, colours, keyboard, cancellation, expired stays, local staging, retry, concurrent edits, reload, read-only history and unchanged billing.');
 }catch(error){
  await page.screenshot({path:'work/flag-previews-failure.png',fullPage:true});
  throw error;
