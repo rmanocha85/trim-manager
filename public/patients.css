@@ -422,10 +422,12 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 /* Keep empty flags in the same slots as their active icons without enlarging the row. */
 .hospital-stamp.hospital-preview{width:max-content;height:29px;justify-content:center}
 .hospital-preview .hospital-symbol{border:0;padding:0;flex:none}
-.roster-symbol-slot .roster-flag-preview{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:transparent;padding:0}
+.roster-symbol-slot :is(.roster-flag-preview,.roster-flag-clear){display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:transparent;padding:0}
 .roster-symbol-slot [data-flag-preview=pFlag] .patient-flag::before{content:"Ψ"}
 .roster-flag-preview{cursor:pointer;opacity:.6}
-.roster-flag-preview:focus-visible{outline:2px solid #214d33;outline-offset:1px}
+.roster-flag-clear:enabled{cursor:pointer}
+.roster-flag-clear:enabled:hover .patient-flag{box-shadow:0 0 0 1px currentColor}
+:is(.roster-flag-preview,.roster-flag-clear):focus-visible{outline:2px solid #214d33;outline-offset:1px}
 .roster-flag-preview:disabled{cursor:default;opacity:0}
 @media(hover:hover) and (pointer:fine){
   .roster-flag-preview{opacity:0}
@@ -434,7 +436,7 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 }
 .roster-table .roster-flag-preview:is(:active,.is-editing){opacity:1}
 @media(pointer:coarse){
-  .roster-symbol-slot .roster-flag-preview,.hospital-preview .hospital-symbol{width:44px;height:44px}
+  .roster-symbol-slot :is(.roster-flag-preview,.roster-flag-clear),.hospital-preview .hospital-symbol{width:44px;height:44px}
   .hospital-stamp.hospital-preview{height:44px}
 }
 @media print{.roster-flag-preview{display:none!important}}

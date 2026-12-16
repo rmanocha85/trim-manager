@@ -1,10 +1,10 @@
 # Work OS — development handover
 
-Updated Tuesday, December 15, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Wednesday, December 16, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
 
-**December 15 Billing layout.** Deployed and verified. Search lines up with the editor's room, name and date. The first Concern Billing card and code buttons start together. Routine Billing retains its filters. Patient actions stay on the left and billing rules are unchanged.
+**December 16 TRIM Roster.** Implemented and tested locally on `codex/palliative-toggle`. Deployment pending. Click the active heart once to clear the palliative flag in All, My Patients or Other Patients. Save to Drive still commits the change. Past lists stay read-only. The separate laptop work remains in place.
 
 ## Current verified production release
 

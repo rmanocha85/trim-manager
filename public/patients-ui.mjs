@@ -48,7 +48,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261214-flag-hover1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261216-palliative1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261213-roster-flags1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
@@ -396,7 +396,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   function activateFlagPreview(button){
     const id=button.closest('[data-roster-patient]').dataset.rosterPatient;
     const p=hospitalPatient(id),kind=button.dataset.flagPreview;
-    // A preview can only add a flag. Clearing one remains an explicit menu action.
+    // A stale preview must never clear an already active flag.
     if(kind==='palliativeFlag'||kind==='pFlag'){
       if(!p[kind])return togglePatientFlag(id,kind);
       return;
@@ -772,8 +772,10 @@ function returnReconciliationHTML(p){
  }).join('');
 }
 function rosterFlagSlot(p,flag){
- const active=patientFlagsHTML({[flag]:p[flag]});
- if(active)return active;
+ if(p[flag]===true){
+  if(inHistoryView||flag!=='palliativeFlag')return patientFlagsHTML({[flag]:true});
+  return `<button type="button" class="roster-flag-clear" data-patient-flag-action data-click="togglePatientFlag('${esc(p.id)}','${flag}')" data-roster-tip="Clear palliative flag" aria-label="Clear palliative flag for ${esc(patientName(p))}" ${hospitalEditable()?'':'disabled'}><span class="patient-flag flag-palliative" aria-hidden="true">${flagIcon(flag)}</span></button>`;
+ }
  const label=flag==='pFlag'?'Add psychiatric consult':'Add palliative protocol';
  // The preview Ψ is decorative CSS so copying or searching a row cannot imply a consult.
  const glyph=flag==='pFlag'?'':flagIcon(flag);
