@@ -4,10 +4,11 @@ Updated Wednesday, December 16, 2026. Start with `$work-os`, [AGENTS.md](../AGEN
 
 ## Current change batch
 
-**December 16 TRIM Roster.** Implemented and tested locally on `codex/palliative-toggle`. Deployment pending. Really urgent issues appear first in each Active issues section with a crimson outline and filled flag. Click the active heart once to clear the palliative flag independently. Both changes use Save to Drive. Past lists remain read-only.
+**December 16 TRIM Roster.** Deployed and verified. Choose Really urgent in the Active issue editor to move an issue to the top of its owner's Active issues list with a crimson border and filled flag. Click the active heart once to clear the palliative flag independently. Use Save to Drive for both changes. Past lists remain read-only.
 
 ## Current verified production release
 
+- [PR #22](https://github.com/rmanocha85/trim-manager/pull/22) deployed as `15fc56b` with assets `20261216-issue-priority1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49890528032) succeeded. The homepage and all five changed public files matched the merge byte for byte. Five browser suites passed with hosted assets and synthetic records.
 - [PR #21](https://github.com/rmanocha85/trim-manager/pull/21) deployed as `2f94d97` with assets `20261215-billing-panels1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49720046293) succeeded. All four changed public files matched the merge byte for byte. Hosted assets passed four synthetic browser suites covering Billing, patient controls, workflow checks and roster flag previews.
 - [PR #20](https://github.com/rmanocha85/trim-manager/pull/20) deployed as `de82606` with assets `20261214-flag-hover1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49480802421) succeeded. All four changed public files matched the merge. Three synthetic browser suites passed with hosted assets.
 - [PR #19](https://github.com/rmanocha85/trim-manager/pull/19) deployed as `3aeba23` with assets `20261213-roster-flags1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49142658261) succeeded. All six changed public files matched the merge byte for byte. Six synthetic browser suites passed with hosted assets.
