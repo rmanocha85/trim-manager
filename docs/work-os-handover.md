@@ -4,7 +4,7 @@ Updated Wednesday, December 16, 2026. Start with `$work-os`, [AGENTS.md](../AGEN
 
 ## Current change batch
 
-**December 16 TRIM Roster.** Implemented and tested locally on `codex/palliative-toggle`. Deployment pending. Click the active heart once to clear the palliative flag in All, My Patients or Other Patients. Save to Drive still commits the change. Past lists stay read-only. The separate laptop work remains in place.
+**December 16 TRIM Roster.** Implemented and tested locally on `codex/palliative-toggle`. Deployment pending. Really urgent issues appear first in each Active issues section with a crimson outline and filled flag. Click the active heart once to clear the palliative flag independently. Both changes use Save to Drive. Past lists remain read-only.
 
 ## Current verified production release
 

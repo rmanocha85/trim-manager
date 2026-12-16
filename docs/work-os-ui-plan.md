@@ -25,6 +25,8 @@ Fraser Health opens on All with Pending and Done filters. Completed bookings sta
 
 TRIM Roster omits count badges from collapsible priority and unit headers. In All, My Patients and Other Patients, hovering over or focusing an inactive flag reveals only that flag in a lighter shade. The heart and Ψ occupy the Palliative and Psychiatric consult slots between Name and PHN. The red flag sits in Active issue and the hospital icon sits in Hospital status. Active icons remain visible at full colour. In editable Roster rows the heart toggles the palliative flag with one click, including when the patient also appears in Active issues. The name keeps its chart link and copy action. Billing and Notes retain their existing indicators and OAT keeps its name-side reminder.
 
+Within each ownership group's **Active issues**, place **Really urgent** rows first. Keep the usual room and name order within each priority. Outline each higher-priority row in crimson and show a white flag with an exclamation mark on a crimson background in the existing flag position. Keep this symbol and its priority label when descriptions are hidden. A patient who also has a palliative flag retains the matching issue symbol in Palliative patients. The border and priority sorting apply only in Active issues. See [priority and saving](work-os-shared-controls.md#trim-active-issue-priority).
+
 In Edit patient, Add contact and Manage contacts use the Roster contact editor and list. TRIM Billing includes Nausea and vomiting (787.0) among the 114 in-person presets.
 
 ## Shared interaction rules

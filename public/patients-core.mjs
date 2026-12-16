@@ -55,7 +55,7 @@ export function pendingRosterChanges(before,after){
   function display(value,key,roster){
     if(value===undefined||value===null||value==='')return 'Not recorded';
     if(typeof value==='boolean')return value?'Yes':'No';
-    if(key==='activeIssue')return `${value.status==='resolved'?'Resolved':'Active'} — ${value.description||'No description'}${value.history?.length?'\n'+value.history.length+' previous issue(s)':''}`;
+    if(key==='activeIssue')return `${value.status==='resolved'?'Resolved':'Active'}${value.reallyUrgent?' · Really urgent':''} — ${value.description||'No description'}${value.history?.length?'\n'+value.history.length+' previous issue(s)':''}`;
     if(key==='unit')return roster.units?.find(unit=>unit.id===value)?.name||String(value);
     if(Array.isArray(value))return value.length?value.map(item=>display(item,'',roster)).join('\n'):'None';
     if(typeof value==='object')return Object.entries(value).filter(([key])=>!ignored.has(key)).map(([key,item])=>`${label(key)}: ${display(item,key,roster)}`).join('\n')||'None';
@@ -146,10 +146,12 @@ export function setPatientFlag(raw,id,flag,value){
 }
 
 export const hasActiveIssue=patient=>patient?.activeIssue?.status==='active';
+export const hasReallyUrgentIssue=patient=>hasActiveIssue(patient)&&patient.activeIssue.reallyUrgent===true;
 export function validateActiveIssue(issue){
  if(issue===undefined)return;
  const check=entry=>{
   if(!entry||!['active','resolved'].includes(entry.status)||typeof entry.description!=='string'||!entry.description.trim()||entry.description.length>500||
+   (entry.reallyUrgent!==undefined&&typeof entry.reallyUrgent!=='boolean')||
    !Number.isFinite(Date.parse(entry.openedAt))||!Number.isFinite(Date.parse(entry.updatedAt))||Date.parse(entry.updatedAt)<Date.parse(entry.openedAt)||
    (entry.status==='active'?entry.resolvedAt!==null:!Number.isFinite(Date.parse(entry.resolvedAt))||entry.resolvedAt!==entry.updatedAt))throw new Error('Invalid active issue record.');
  };
@@ -163,14 +165,21 @@ function changeActiveIssue(raw,id,change){
  const {collection,patient}=matches[0],activeIssue=change(patient.activeIssue);
  return validate({...roster,[collection]:roster[collection].map(p=>p===patient?{...p,activeIssue}:p)});
 }
-export function saveActiveIssue(raw,id,description,now=new Date().toISOString()){
+export function saveActiveIssue(raw,id,description,options={}){
+ // Older callers supply the timestamp directly. A wording-only edit keeps the current priority.
+ const {now=new Date().toISOString(),reallyUrgent}=typeof options==='string'?{now:options}:options;
+ if(reallyUrgent!==undefined&&typeof reallyUrgent!=='boolean')throw new Error('Invalid active issue priority.');
  if(typeof description!=='string'||!description.trim()||description.trim().length>500)throw new Error('Enter a brief follow-up description, up to 500 characters.');
  description=description.trim();
  return changeActiveIssue(raw,id,previous=>{
-  if(previous?.status==='active')return previous.description===description?previous:{...previous,description,updatedAt:now};
+  if(previous?.status==='active'){
+   const priorityChanged=reallyUrgent!==undefined&&reallyUrgent!==(previous.reallyUrgent===true);
+   if(previous.description===description&&!priorityChanged)return previous;
+   return {...previous,description,...(priorityChanged?{reallyUrgent}:{}),updatedAt:now};
+  }
   let history=[];
   if(previous){const {history:past,...entry}=previous;history=[...past,entry];}
-  return {status:'active',description,openedAt:now,updatedAt:now,resolvedAt:null,history};
+  return {status:'active',description,...(reallyUrgent?{reallyUrgent}:{}),openedAt:now,updatedAt:now,resolvedAt:null,history};
  });
 }
 export function resolveActiveIssue(raw,id,now=new Date().toISOString()){

@@ -18,12 +18,18 @@ import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from '
 import {hospitalEditor} from './hospital-entry.mjs?v=20261130-names2';
 import {formatDate,formatTimestamp} from './dates.mjs?v=20261119-export1';
 import {hospitalFlag,hospitalSummary} from './hospital-ui.mjs?v=20261024-hospital2';
-import * as TrimRoster from './patients-core.mjs?v=20261127-names1';
+import * as TrimRoster from './patients-core.mjs?v=20261216-issue-priority1';
 import {rosterPrintPages} from './roster-print.mjs';
 import {visitList} from './visit-list.mjs?v=20261130-names2';
 import {RosterRepository} from './roster-repository.mjs?v=20261127-names1';
 import {mergeRoster} from './roster-merge.mjs?v=20261127-names1';
 import {saveRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
+
+const resolveIssueIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></svg>';
+const urgentIssueIcon=`<svg class="urgent-issue-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <path d="M4.5 21V3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  <path fill-rule="evenodd" d="M4 3Q8 1.2 13 3T21 3V16Q17 18 12 16T4 16Z M11.6 5.5h2.4l-.3 5.7h-1.8Z M11.6 13.5a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0"/>
+</svg>`;
 
 export async function patientsUI({host,onBirthDate=async()=>{},onChange=()=>{},onRoster=()=>{},onSaved=async()=>{},onUpload=()=>{},onHistory=()=>{},onBilling=()=>{},getLastBillingDate=()=>undefined,onOpenRoster=()=>{}}){
 
@@ -48,7 +54,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261216-palliative1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261216-issue-priority1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261213-roster-flags1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
@@ -330,39 +336,68 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   function openActiveIssue(id){
     if(!hospitalEditable())throw new Error('Finish or resolve the current roster edit first.');
     const p=hospitalPatient(id);
-    issueDraft={patientId:String(p.id),description:TrimRoster.hasActiveIssue(p)?p.activeIssue.description:'',expected:JSON.stringify(p.activeIssue||null)};
+    issueDraft={patientId:String(p.id),description:TrimRoster.hasActiveIssue(p)?p.activeIssue.description:'',reallyUrgent:TrimRoster.hasReallyUrgentIssue(p),expected:JSON.stringify(p.activeIssue||null)};
     renderIssueEditor();void persist().catch(()=>{});updateStatus();
   }
   function renderIssueEditor(){
     const p=hospitalPatient(issueDraft.patientId),active=TrimRoster.hasActiveIssue(p),past=[...(p.activeIssue?.history||[]),...(!active&&p.activeIssue?[p.activeIssue]:[])];
-    issueDialog.innerHTML='<form><h2 id="active-issue-title">Active issue</h2><p class="issue-patient-name">'+esc(patientName(p))+'</p><label for="issue-description">Issue and follow-up needed</label><textarea id="issue-description" maxlength="500" rows="4" required placeholder="For example: respiratory illness — reassess symptoms and recovery."></textarea><p class="issue-save-hint">Updates are saved with your roster using Save to Drive.</p><p data-issue-error role="alert"></p><div class="issue-actions"><button class="btn btn-green" type="submit">'+(active?'Update issue':'Add active issue')+'</button>'+(active?'<button class="btn btn-ghost" type="button" data-resolve-issue>Mark resolved</button>':'')+'<button class="btn btn-ghost" type="button" data-close-issue>Cancel</button></div>'+(past.length?'<details class="resolved-issues"><summary>Resolved issues ('+past.length+')</summary>'+[...past].reverse().map(i=>'<article><strong>Resolved '+esc(formatTimestamp(i.resolvedAt))+'</strong><p>'+esc(i.description)+'</p></article>').join('')+'</details>':'')+'</form>';
+    // Drafts recovered from earlier versions have no priority selection.
+    issueDraft.reallyUrgent??=TrimRoster.hasReallyUrgentIssue(p);
+    const location=[state.units.find(u=>u.id===p.unit)?.name||p.unit,p.room].filter(Boolean).join(' · ');
+    issueDialog.innerHTML=`<form>
+      <div class="issue-heading">
+        <h2 id="active-issue-title">Active issue</h2>
+        <button type="button" class="issue-dismiss" aria-label="Close active issue editor" title="Close active issue editor">×</button>
+      </div>
+      <p class="issue-patient-name"><strong>${esc(patientName(p))}</strong> ${esc(location)}</p>
+      <label for="issue-description">Issue and follow-up needed</label>
+      <textarea id="issue-description" maxlength="500" rows="4" required placeholder="For example: respiratory illness — reassess symptoms and recovery."></textarea>
+      <label class="issue-priority"><input type="checkbox" id="issue-urgent" ${issueDraft.reallyUrgent?'checked':''}>Really urgent
+        <span class="issue-priority-preview" aria-hidden="true">${activeIssueIcon}${urgentIssueIcon}</span>
+      </label>
+      <p class="issue-save-hint">Updates are saved with your roster using Save to Drive.</p>
+      <p data-issue-error role="alert"></p>
+      <div class="issue-actions">
+        <button class="btn btn-green" type="submit">${active?'Update issue':'Add active issue'}</button>
+        <button class="btn btn-ghost" type="button" data-close-issue>Cancel</button>
+        ${active?`<button class="btn btn-ghost" type="button" data-resolve-issue>${resolveIssueIcon}Mark resolved</button>`:''}
+      </div>
+      ${past.length?`<details class="resolved-issues"><summary>Resolved issues (${past.length})</summary>${past.reverse().map(i=>
+        `<article><strong>Resolved ${esc(formatTimestamp(i.resolvedAt))}${i.reallyUrgent?' · Really urgent':''}</strong><p>${esc(i.description)}</p></article>`).join('')}</details>`:''}
+    </form>`;
     const input=issueDialog.querySelector('textarea');input.value=issueDraft.description;
     input.oninput=()=>{issueDraft.description=input.value;void persist().catch(()=>{});};
+    issueDialog.querySelector('#issue-urgent').onchange=event=>{
+      issueDraft.reallyUrgent=event.target.checked;
+      void persist().catch(()=>{});
+    };
     issueDialog.querySelector('form').onsubmit=e=>{e.preventDefault();void finishActiveIssue(false);};
     const resolve=issueDialog.querySelector('[data-resolve-issue]');if(resolve)resolve.onclick=()=>void finishActiveIssue(true);
-    issueDialog.querySelector('[data-close-issue]').onclick=()=>void closeActiveIssue().catch(e=>setSS(e.message,false));
-    issueDialog.oncancel=e=>{e.preventDefault();void closeActiveIssue().catch(e=>setSS(e.message,false));};
+    const dismiss=()=>void closeActiveIssue().catch(e=>setSS(e.message,false));
+    issueDialog.querySelectorAll('[data-close-issue],.issue-dismiss').forEach(button=>button.onclick=dismiss);
+    issueDialog.oncancel=e=>{e.preventDefault();dismiss();};
     if(!issueDialog.open)issueDialog.showModal();input.focus();
   }
   async function closeActiveIssue(){
     if(issueSaving)return;
     const p=hospitalPatient(issueDraft.patientId),original=TrimRoster.hasActiveIssue(p)?p.activeIssue.description:'';
-    if(issueDraft.description!==original&&!confirm('Discard the unsaved follow-up description?'))return;
+    const changed=issueDraft.description!==original||issueDraft.reallyUrgent!==TrimRoster.hasReallyUrgentIssue(p);
+    if(changed&&!confirm('Discard the unsaved changes to this issue?'))return;
     issueDraft=null;issueDialog.close();await persist();updateStatus();
   }
   async function finishActiveIssue(resolve){
-    if(issueSaving)return;issueSaving=true;issueDialog.querySelectorAll('button,textarea').forEach(el=>el.disabled=true);
+    if(issueSaving)return;issueSaving=true;issueDialog.querySelectorAll('button,textarea,input').forEach(el=>el.disabled=true);
     try{
       await serial;
       if(!ready||inHistoryView||writeBlocked||saving||refreshing||localError)throw new Error('Resolve the current roster operation before updating this issue.');
       const p=hospitalPatient(issueDraft.patientId);
       if(JSON.stringify(p.activeIssue||null)!==issueDraft.expected)throw new Error('This issue changed. Cancel and reopen it before editing.');
-      // Retain any revised wording when resolving the issue.
-      let next=TrimRoster.saveActiveIssue(liveRoster(),p.id,issueDraft.description);
+      // Keep the last wording and priority in the resolved record.
+      let next=TrimRoster.saveActiveIssue(liveRoster(),p.id,issueDraft.description,{reallyUrgent:issueDraft.reallyUrgent});
       if(resolve)next=TrimRoster.resolveActiveIssue(next,p.id);
       applyRoster(next);issueDraft=null;issueDialog.close();await stagePatientChange();
     }catch(e){if(issueDraft)issueDialog.querySelector('[data-issue-error]').textContent=e.message;else{render();setSS(e.message,false);}}
-    finally{issueSaving=false;issueDialog.querySelectorAll('button,textarea').forEach(el=>el.disabled=false);}
+    finally{issueSaving=false;issueDialog.querySelectorAll('button,textarea,input').forEach(el=>el.disabled=false);}
   }
   const issueUndo=new Map();
   async function resolveIssueFromRow(id){
@@ -415,10 +450,11 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   }
   function activeIssueSummary(p){
     if(!TrimRoster.hasActiveIssue(p))return flagPreview(p,'issue','Add active issue',activeIssueIcon,'roster-icon');
+    const urgent=TrimRoster.hasReallyUrgentIssue(p),icon=urgent?urgentIssueIcon:activeIssueIcon;
     const reason=esc(p.activeIssue.description);
-    const hint=`class="active-issue-badge" data-roster-tip="${reason}" aria-label="Active issue: ${reason}"`;
-    return inHistoryView ? `<span tabindex="0" role="img" ${hint}>${activeIssueIcon}</span>` :
-      `<button type="button" ${hint} data-active-issue-action data-click="openActiveIssue('${esc(p.id)}')" ${hospitalEditable()?'':'disabled'}>${activeIssueIcon}</button>`;
+    const hint=`class="active-issue-badge${urgent?' really-urgent-flag':''}" data-roster-tip="${urgent?'Really urgent · ':''}${reason}" aria-label="${urgent?'Really urgent active issue':'Active issue'}: ${reason}"`;
+    return inHistoryView ? `<span tabindex="0" role="img" ${hint}>${icon}</span>` :
+      `<button type="button" ${hint} data-active-issue-action data-click="openActiveIssue('${esc(p.id)}')" ${hospitalEditable()?'':'disabled'}>${icon}</button>`;
   }
   function hospitalKey(p){return 'phn:'+String(p.phn||'').replace(/\D/g,'');}
   function pruneHospitalReturns(){
@@ -794,8 +830,8 @@ function rosterSymbolsCell(p){
 function rosterDemographics(p){return demographicsHTML(p,TrimRoster.today(),{showNew:false});}
 function rosterColumns(other=false){return `<colgroup><col class="col-room"><col class="col-name"><col class="col-symbols"><col class="col-phn"><col class="col-contacts"><col class="col-issue"><col class="col-hospital"><col class="col-code"><col class="col-profile"><col class="col-actions"></colgroup><thead><tr><th>Room</th><th>Name</th><th scope="col" aria-label="Patient flags and tasks"></th><th>PHN</th><th>Family contacts</th><th>Active issue</th><th>Hospital status</th><th>${other?'Doctor':'ICD codes'}</th><th><span class="roster-demographic-head"><span>Age</span><span>MOST</span></span></th><th aria-label="Actions"></th></tr></thead>`;}
 function issueActions(p){
-  const icon='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"',id=esc(p.id);
-  const resolve=inHistoryView?'':TrimRoster.hasActiveIssue(p)?`<button type="button" class="roster-icon resolve-issue" data-active-issue-action aria-label="Resolve active issue" data-roster-tip="Resolve active issue: ${esc(p.activeIssue.description)}" data-click="resolveIssueFromRow('${id}')" ${hospitalEditable()?'':'disabled'}><svg ${icon}><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></svg></button>`:issueUndo.has(String(p.id))?`<button class="roster-icon undo-issue" data-active-issue-action aria-label="Undo issue resolution" data-roster-tip="Undo issue resolution" data-click="undoIssueFromRow('${id}')">↶</button>`:'';
+  const id=esc(p.id);
+  const resolve=inHistoryView?'':TrimRoster.hasActiveIssue(p)?`<button type="button" class="roster-icon resolve-issue" data-active-issue-action aria-label="Resolve active issue" data-roster-tip="Resolve active issue: ${esc(p.activeIssue.description)}" data-click="resolveIssueFromRow('${id}')" ${hospitalEditable()?'':'disabled'}>${resolveIssueIcon}</button>`:issueUndo.has(String(p.id))?`<button class="roster-icon undo-issue" data-active-issue-action aria-label="Undo issue resolution" data-roster-tip="Undo issue resolution" data-click="undoIssueFromRow('${id}')">↶</button>`:'';
 
   return `<span class="roster-issue-actions">${activeIssueSummary(p)}${resolve}</span>`;
 }
@@ -824,7 +860,7 @@ function rosterName(p,showIssue){
   const name=`<div class="pnm roster-name">${nameHTML(p,'',{flags:false})}</div>`;
   return showIssue?`<div class="roster-issue-identity">${name}<div class="active-issue-description" ${issueDescriptionsExpanded?'':'hidden'} aria-label="Active issue for ${esc(patientName(p))}">${esc(p.activeIssue.description)}</div></div>`:name;
 }
-function rosterRow(p,other=false,pinned=false,secondary=false,showIssue=false){return `<tr data-roster-patient="${esc(p.id)}"><td>${pinned?'<small class="pinned-unit">'+esc(state.units.find(u=>u.id===p.unit)?.name||p.unit||'—')+'</small>':''}<span class="prm">${esc(p.room)||'—'}</span></td><td>${rosterName(p,showIssue)}</td>${rosterSymbolsCell(p)}<td><span class="pphn">${phnWithCopy(p.phn)}</span></td>${familyContactsCell(p,{editable:hospitalEditable()})}<td class="roster-issue">${issueActions(p)}</td><td class="roster-hospital">${rosterHospital(p)}</td><td>${other?`<select class="sel doctor-select" data-other-doctor="${esc(p.id)}" aria-label="Doctor for ${esc(patientName(p))}" title="${esc(p.doctor||'Unassigned')}" ${canAssignOtherDoctor()?'':'disabled'}><option value=""${!p.doctor?' selected':''}>Unassigned</option>${doctorOptions(p.doctor||'')}</select>`:`<span class="pcd">${esc(p.codes)||'—'}</span>`}</td><td class="roster-profile">${rosterDemographics(p)}</td><td class="roster-actions-cell">${billingActions(p)}<button class="btn btn-ghost btn-sm patient-actions-toggle" aria-label="Actions for ${esc(patientName(p))}" data-click="showPatientActions('${esc(p.id)}',this)">⋯</button>${patientActionsMenu(p,other,secondary)}</td></tr>`;}
+function rosterRow(p,other=false,pinned=false,secondary=false,showIssue=false){return `<tr data-roster-patient="${esc(p.id)}"${showIssue&&TrimRoster.hasReallyUrgentIssue(p)?' class="really-urgent-row"':''}><td>${pinned?'<small class="pinned-unit">'+esc(state.units.find(u=>u.id===p.unit)?.name||p.unit||'—')+'</small>':''}<span class="prm">${esc(p.room)||'—'}</span></td><td>${rosterName(p,showIssue)}</td>${rosterSymbolsCell(p)}<td><span class="pphn">${phnWithCopy(p.phn)}</span></td>${familyContactsCell(p,{editable:hospitalEditable()})}<td class="roster-issue">${issueActions(p)}</td><td class="roster-hospital">${rosterHospital(p)}</td><td>${other?`<select class="sel doctor-select" data-other-doctor="${esc(p.id)}" aria-label="Doctor for ${esc(patientName(p))}" title="${esc(p.doctor||'Unassigned')}" ${canAssignOtherDoctor()?'':'disabled'}><option value=""${!p.doctor?' selected':''}>Unassigned</option>${doctorOptions(p.doctor||'')}</select>`:`<span class="pcd">${esc(p.codes)||'—'}</span>`}</td><td class="roster-profile">${rosterDemographics(p)}</td><td class="roster-actions-cell">${billingActions(p)}<button class="btn btn-ghost btn-sm patient-actions-toggle" aria-label="Actions for ${esc(patientName(p))}" data-click="showPatientActions('${esc(p.id)}',this)">⋯</button>${patientActionsMenu(p,other,secondary)}</td></tr>`;}
 function rosterAvaSection(p){
  return `<section class="roster-ava-section roster-edit-card" aria-label="Ava EMR number" data-patient-edit-ava="${esc(p.id)}"><div><strong>Ava EMR number</strong><span class="roster-ava-value">${esc(p.ava||'Not recorded')}</span></div>${avaEditHTML(p,{showLabel:true})}<p>Saves separately. Unfinished patient details stay in this form.</p></section>`;
 }
@@ -872,10 +908,11 @@ function renderUList(){
   g('roster-search').placeholder='Search patients';
   const otherIds=new Set(otherPatients().map(p=>p.id));
   const source=otherOnly?otherPatients():all?[...state.patients,...otherPatients()]:state.patients;
-  const visible=source.filter(p=>searchMatches(query,[...patientNameSearchValues(p),p.phn,p.room,p.ava,p.doctor,p.mostStatus,newPatient(p)?'new patient':'',p.palliativeFlag?'palliative':'',TrimRoster.hasActiveIssue(p)?'active issue '+p.activeIssue.description:'',p.pFlag?'psychiatric':'',state.units.find(u=>u.id===p.unit)?.name])&&(!otherOnly||!selectedDoctor||(selectedDoctor==='__unassigned'?!p.doctor:p.doctor===selectedDoctor)));
+  const visible=source.filter(p=>searchMatches(query,[...patientNameSearchValues(p),p.phn,p.room,p.ava,p.doctor,p.mostStatus,newPatient(p)?'new patient':'',p.palliativeFlag?'palliative':'',TrimRoster.hasActiveIssue(p)?'active issue '+p.activeIssue.description:'',TrimRoster.hasReallyUrgentIssue(p)?'really urgent':'',p.pFlag?'psychiatric':'',state.units.find(u=>u.id===p.unit)?.name])&&(!otherOnly||!selectedDoctor||(selectedDoctor==='__unassigned'?!p.doctor:p.doctor===selectedDoctor)));
   const returnPending=p=>pendingReturnReconciliations(p,TrimRoster.today()).length>0;
   const priority=p=>newPatientTasksPending(p)||returnPending(p);
   const sort=(a,b)=>String(a.room||'').localeCompare(String(b.room||''),undefined,{numeric:true})||a.name.localeCompare(b.name);
+  const sortIssues=(a,b)=>Number(TrimRoster.hasReallyUrgentIssue(b))-Number(TrimRoster.hasReallyUrgentIssue(a))||sort(a,b);
   const row=(p,pinned,key)=>{
     const dual=Boolean(TrimRoster.hasActiveIssue(p)&&p.palliativeFlag);
     const secondary=dual&&key==='palliative';
@@ -884,7 +921,7 @@ function renderUList(){
   };
   const section=(rows,title,kind,pinned=false,other=otherOnly,prefix='')=>{
     const key=prefix+kind;
-    return !rows.length?'':`<section class="usec ${kind==='active-issues'?'active-issue-priority':['reconciliation','return-reconciliation'].includes(kind)?'reconciliation-priority':kind==='palliative'?'palliative-section':''}" aria-label="${esc(title)}"><div class="uhdr" data-click="toggleU('${key}')"><div class="uhdr-l"><span class="unm">${esc(title)}</span>${kind==='active-issues'?issueDescriptionsToggle(key):''}</div><span class="uchev open" id="chev-${key}">▶</span></div><div id="ub-${key}" style="overflow-x:auto"><table class="ptbl roster-table">${rosterColumns(other)}<tbody>${rows.sort(sort).map(p=>row(p,pinned,kind)).join('')}</tbody></table></div></section>`;
+    return !rows.length?'':`<section class="usec ${kind==='active-issues'?'active-issue-priority':['reconciliation','return-reconciliation'].includes(kind)?'reconciliation-priority':kind==='palliative'?'palliative-section':''}" aria-label="${esc(title)}"><div class="uhdr" data-click="toggleU('${key}')"><div class="uhdr-l"><span class="unm">${esc(title)}</span>${kind==='active-issues'?issueDescriptionsToggle(key):''}</div><span class="uchev open" id="chev-${key}">▶</span></div><div id="ub-${key}" style="overflow-x:auto"><table class="ptbl roster-table">${rosterColumns(other)}<tbody>${rows.sort(kind==='active-issues'?sortIssues:sort).map(p=>row(p,pinned,kind)).join('')}</tbody></table></div></section>`;
   };
   const active=TrimRoster.hasActiveIssue;
   const known=new Set(state.units.map(u=>u.id));
