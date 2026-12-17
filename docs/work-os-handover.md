@@ -4,10 +4,11 @@ Updated Thursday, December 17, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 17 TRIM Roster and Billing.** Implemented locally on `codex/roster-adp-billing`. Production verification pending. The roster and menu heart cycle from off to palliative (outline), ADP (filled), then off. ADP comes first under Palliative patients and updates the individual nurse message. Really urgent uses a smaller flag and a thin rose border. The Billing editor shows only issues that need attention. Use Save to Drive for roster changes.
+**December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Really urgent uses a smaller flag and a thin rose border. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
 
+- [PR #23](https://github.com/rmanocha85/trim-manager/pull/23) deployed as `b3c04d9` with app version `20261217-adp2`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/50125191764) succeeded. The homepage and all 16 changed public files matched the merge byte for byte. Five browser suites passed with hosted assets and synthetic records.
 - [PR #22](https://github.com/rmanocha85/trim-manager/pull/22) deployed as `15fc56b` with assets `20261216-issue-priority1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49890528032) succeeded. The homepage and all five changed public files matched the merge byte for byte. Five browser suites passed with hosted assets and synthetic records.
 - [PR #21](https://github.com/rmanocha85/trim-manager/pull/21) deployed as `2f94d97` with assets `20261215-billing-panels1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49720046293) succeeded. All four changed public files matched the merge byte for byte. Hosted assets passed four synthetic browser suites covering Billing, patient controls, workflow checks and roster flag previews.
 - [PR #20](https://github.com/rmanocha85/trim-manager/pull/20) deployed as `de82606` with assets `20261214-flag-hover1`. [GitHub Pages deployment](https://github.com/rmanocha85/trim-manager/actions/runs/49480802421) succeeded. All four changed public files matched the merge. Three synthetic browser suites passed with hosted assets.
