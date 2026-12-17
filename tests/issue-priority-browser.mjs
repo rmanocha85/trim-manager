@@ -58,7 +58,7 @@ const checkbox=editor.getByRole('checkbox',{name:'Really urgent',exact:true});
 const row=id=>root.locator('.active-issue-priority [data-roster-patient="'+id+'"]');
 const flag=id=>row(id).locator('.active-issue-badge');
 const palliative=id=>root.locator('.palliative-section [data-roster-patient="'+id+'"]');
-const adp=id=>palliative(id).getByRole('checkbox',{name:/On ADP/});
+const heart=id=>palliative(id).locator('.roster-heart');
 const palliativeOrder=async expected=>assert.deepEqual(await root.locator('.palliative-section [data-roster-patient]').evaluateAll(rows=>rows.map(r=>r.dataset.rosterPatient)),expected);
 const tab=name=>root.getByRole('button',{name,exact:true}).click();
 const order=async expected=>assert.deepEqual(await root.locator('.active-issue-priority [data-roster-patient]').evaluateAll(rows=>rows.map(r=>r.dataset.rosterPatient)),expected);
@@ -81,17 +81,19 @@ try{
  assert.equal(await root.locator('.active-issue-priority').count(),2);
  await tab('My Patients');
  await palliativeOrder(['Jamie','Quinn','Avery']);
- await adp('Avery').press('Space');await ready();
+ await heart('Avery').press('Space');await ready();
  await palliativeOrder(['Avery','Jamie','Quinn']);
  await order(['Avery','Rowan','Morgan','Alex']);
- assert.equal(await row('Avery').locator('.roster-adp').count(),0);
- assert.match(await row('Avery').locator('.roster-flag-clear').getAttribute('aria-label'),/and ADP/);
- await adp('Avery').hover();
+ assert.equal(await root.locator('.roster-adp,.adp-row').count(),0);
+ assert.match(await row('Avery').locator('.roster-heart').getAttribute('aria-label'),/and ADP/);
+ await heart('Avery').hover();
  await root.locator('.roster-tip:popover-open').filter({hasText:'Patient is on actively dying protocol.'}).waitFor();
- await adp('Avery').click();await ready();
+ await heart('Avery').click();await ready();
+ await palliativeOrder(['Jamie','Quinn']);
+ await row('Avery').locator('[data-flag-preview=palliativeFlag]').click();await ready();
  await palliativeOrder(['Jamie','Quinn','Avery']);
  assert.equal(await palliative('Avery').locator('.flag-palliative').count(),1);
- await adp('Quinn').click();await ready();
+ await heart('Quinn').click();await ready();
  await palliativeOrder(['Quinn','Jamie','Avery']);
  await root.locator('#roster-search').fill('ADP');await palliativeOrder(['Quinn']);
  await root.locator('#roster-search').fill('');
@@ -106,7 +108,8 @@ try{
  assert.equal(await editor.locator('textarea').inputValue(),roster.patients[1].activeIssue.description);
  await screenshot('editor');
  await submit();await tab('My Patients');
- assert.equal(await adp('Quinn').isChecked(),true);
+ assert.equal(await heart('Quinn').locator('svg path[fill="currentColor"]').count(),1);
+ assert.equal(await heart('Jamie').locator('svg path[fill="currentColor"]').count(),0);
  await palliativeOrder(['Quinn','Jamie','Avery']);
  await order(['Morgan','Avery','Rowan','Alex']);
  assert.equal(await root.locator('.really-urgent-row').count(),2);
@@ -122,11 +125,12 @@ try{
    return [border.borderWidth,border.pointerEvents,tr.cells.length,tr.cells[9].getBoundingClientRect().right-tr.getBoundingClientRect().right];
   });
   assert.deepEqual(edges.slice(0,3),['1px','none',10]);assert.ok(Math.abs(edges[3])<1);
-  assert.deepEqual(await palliative('Quinn').evaluate(tr=>{
-   const box=tr.querySelector('.roster-adp').getBoundingClientRect();
-   const heart=tr.querySelector('.roster-flag-clear').getBoundingClientRect();
-   return [getComputedStyle(tr.cells[0],'::after').borderWidth,box.right<=heart.left,box.width>=72];
-  }),['1px',true,true]);
+  for(const id of ['Quinn','Jamie']){
+   assert.deepEqual(await palliative(id).evaluate(tr=>{
+    const slot=tr.querySelector('.roster-tasks');
+    return [getComputedStyle(tr.cells[0],'::after').borderWidth,slot.innerText.trim(),slot.querySelectorAll('.roster-heart').length];
+   }),['0px','',1]);
+  }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await screenshot('rows-'+width);
   await root.locator('.issue-descriptions-toggle').click();
@@ -145,7 +149,7 @@ try{
  await checkbox.check();await editor.locator('textarea').fill('Review before rounds.');await submit();
  await order(['Taylor','Casey']);await tab('All');
  await order(['Morgan','Avery','Rowan','Alex','Taylor','Casey']);
- await adp('Avery').click();await ready();
+ await heart('Avery').click();await ready();
  await row('Avery').getByRole('button',{name:/Clear palliative flag/}).click();await ready();
  await palliativeOrder(['Quinn','Jamie']);
  assert.equal(await row('Avery').locator('.flag-psych').count(),1);
@@ -189,9 +193,9 @@ try{
  assert.ok(!final.otherPatients[1].activeIssue.reallyUrgent);
  await root.getByRole('button',{name:/Past Lists/}).click();
  await root.locator('#snapshot-list button').first().click();await root.locator('#history-banner').waitFor();
- assert.equal(await root.locator('.roster-adp input').count(),0);
+ assert.equal(await root.locator('.roster-heart').count(),0);
  assert.equal(await row('Avery').locator('span.really-urgent-flag[role=img]').count(),1);
- assert.equal(await row('Avery').locator('button.really-urgent-flag,.roster-flag-clear').count(),0);
+ assert.equal(await row('Avery').locator('button.really-urgent-flag,.roster-heart').count(),0);
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),ledger);
  assert.deepEqual(errors,[]);
  console.log('PASS Really urgent creation, editor recovery, cancellation, both ownership groups, palliative removal, keyboard, border layout, failed save, merge, reload, downgrade, undo, history and unchanged billing.');

@@ -42,7 +42,7 @@ if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{
 const root=page.locator('#patients-workspace');
 const row=id=>root.locator('[data-roster-patient="'+id+'"]').first();
 const preview=(id,kind)=>row(id).locator('[data-flag-preview="'+kind+'"]');
-const clearHeart=id=>row(id).getByRole('button',{name:'Clear palliative flag for Example, '+id,exact:true});
+const heart=id=>row(id).locator('.roster-heart');
 const opacity=el=>el.evaluate(e=>Number(getComputedStyle(e).opacity));
 const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 const ready=()=>root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
@@ -95,13 +95,15 @@ try{
   await expectPreview('Alex','palliativeFlag');
   await page.screenshot({path:'work/flag-previews-'+width+'.png',fullPage:true});
  }
- // A saved heart can be cleared directly, even when the patient also appears in Active issues.
- assert.equal(await root.getByRole('button',{name:'Clear palliative flag for Example, Blair'}).count(),2);
- await clearHeart('Blair').hover();
- await root.locator('.roster-tip:popover-open').filter({hasText:'Clear palliative flag'}).waitFor();
+ // Both rows show the same heart state before and after the ADP step.
+ assert.equal(await root.getByRole('button',{name:'Set ADP flag for Example, Blair'}).count(),2);
+ await heart('Blair').hover();
+ await root.locator('.roster-tip:popover-open').filter({hasText:'Set ADP flag'}).waitFor();
  await expectPreview();
  await page.screenshot({path:'work/clear-palliative.png',fullPage:true});
- await clearHeart('Blair').click();
+ await heart('Blair').click();
+ assert.equal(await root.getByRole('button',{name:'Clear palliative flag and ADP for Example, Blair'}).count(),2);
+ await heart('Blair').click();
  await preview('Blair','palliativeFlag').waitFor({state:'attached'});
  assert.equal(await root.locator('[data-roster-patient=Blair]').count(),1);
  assert.equal(await root.locator('.palliative-section').count(),0);
@@ -143,13 +145,14 @@ try{
  await preview('Casey','pFlag').press('Space');
  await row('Casey').locator('.flag-psych').waitFor();
  await preview('Casey','palliativeFlag').click();
- await clearHeart('Casey').waitFor();
+ await heart('Casey').waitFor();
  await root.locator('#add-patient > summary').click();
  await root.locator('#in-name').fill('Unfinished');
- assert.equal(await clearHeart('Casey').isDisabled(),true);
+ assert.equal(await heart('Casey').isDisabled(),true);
  await root.locator('#in-name').fill('');
  await root.locator('#add-patient > summary').click();
- await clearHeart('Casey').press('Space');
+ await heart('Casey').press('Space');
+ await heart('Casey').press('Space');
  await preview('Casey','palliativeFlag').waitFor({state:'attached'});
  await preview('Casey','palliativeFlag').hover();
  await expectPreview('Casey','palliativeFlag');
@@ -162,9 +165,10 @@ try{
  await preview('Alex','palliativeFlag').hover();
  await expectPreview('Alex','palliativeFlag');
  await preview('Alex','palliativeFlag').click();
- await clearHeart('Alex').press('Enter');
+ await heart('Alex').press('Enter');
+ await heart('Alex').press('Enter');
  await preview('Alex','palliativeFlag').click();
- await clearHeart('Alex').waitFor();
+ await heart('Alex').waitFor();
  await preview('Alex','hospital').press('Enter');
  assert.equal(await hospital.locator('#hospital-admitted').inputValue(),'2026-12-13');
  assert.equal(await hospital.locator('#hospital-returned').inputValue(),'');
@@ -205,10 +209,10 @@ try{
  await root.locator('#snapshot-list button').first().click();
  await root.locator('#history-banner').waitFor();
  assert.equal(await row('Blair').locator('.flag-palliative').count(),1);
- assert.equal(await clearHeart('Blair').count(),0);
+ assert.equal(await heart('Blair').count(),0);
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),billing);
  assert.deepEqual(errors,[]);
- console.log('PASS flag previews, one-click palliative removal, placement, colours, keyboard, cancellation, expired stays, local staging, retry, concurrent edits, reload, read-only history and unchanged billing.');
+ console.log('PASS flag previews, palliative and ADP heart cycle, placement, colours, keyboard, cancellation, expired stays, local staging, retry, concurrent edits, reload, read-only history and unchanged billing.');
 }catch(error){
  await page.screenshot({path:'work/flag-previews-failure.png',fullPage:true});
  throw error;

@@ -23,18 +23,20 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();const originalBilling=JSON.parse(await readFile(billingPath,'utf8'));
  await tab('patients');assert.equal(await p('#ulist .flag-psych').count(),1);assert.equal(await p('#ulist .flag-palliative').count(),0);
  await toggle('sample-1','palliativeFlag');assert.deepEqual(await readRoster(),roster);assert.equal(await p('#ulist .palliative-section [data-roster-patient="sample-1"]').count(),1);assert.equal(await p('#ulist [data-roster-patient="sample-1"]').count(),1);assert.match(await p('#ulist .pinned-unit').innerText(),/CEDAR/);
+ await toggle('sample-1','palliativeFlag');
+ assert.equal(await p('#ulist .roster-heart svg path[fill="currentColor"]').count(),1);
  await toggle('sample-1','palliativeFlag');await ready();assert.equal(await p('#ulist .palliative-section').count(),0);await toggle('sample-1','palliativeFlag');
  await page.reload();await page.locator('.patient').first().waitFor();await ready();await tab('patients');assert.equal(await p('#ulist .palliative-section [data-roster-patient="sample-1"]').count(),1);
  await p('#roster-search').fill('Jordan');assert.equal(await p('#ulist .palliative-section').count(),0);await p('#roster-search').fill('');
  // Existing Psychiatric flag remains; both can be set independently.
- await p('#ulist .roster-adp input').check();await ready();
+ await p('#ulist .roster-heart').click();await ready();
  await toggle('sample-1','pFlag');assert.equal(await p('#ulist .flag-psych').count(),0);assert.equal(await p('#ulist [data-roster-patient="sample-1"] .flag-palliative').count(),1);await toggle('sample-1','pFlag');
  await page.screenshot({path:'work/patient-flags-roster.png',fullPage:true});
  await page.locator('[data-section=billing]').click();await page.locator('#search').fill(roster.patients[0].phn);await page.locator('.patient').click();assert.equal(await page.locator('.patient-row:has(.patient.selected) .flag-psych').count(),1);assert.equal(await page.locator('.patient-row:has(.patient.selected) .flag-palliative').count(),1);await page.screenshot({path:'work/patient-flags-billing.png',fullPage:true});
  await page.locator('[data-section=notes]').click();await page.locator('#notes-all').check();await page.locator('#rounds [data-notes-search]').fill(roster.patients[0].phn);await page.locator('[data-detail]').first().click();assert.equal(await page.locator('.rounds-detail .flag-psych').count(),1);assert.equal(await page.locator('.rounds-detail .flag-palliative').count(),1);await page.screenshot({path:'work/patient-flags-notes.png',fullPage:true});
  assert.equal(await page.locator('.rounds-detail .flag-palliative').getAttribute('aria-label'),'Patient is on actively dying protocol.');
  await tab('other-patients');await toggle('sample-3','palliativeFlag');await toggle('sample-3','pFlag');assert.equal(await p('#other-list .palliative-section [data-roster-patient="sample-3"]').count(),1);assert.equal(await p('#other-list [data-roster-patient="sample-3"]').count(),1);await p('#other-doctor-filter').selectOption('Dr. Tarun Soni');assert.equal(await p('#other-list .palliative-section').count(),0);await p('#other-doctor-filter').selectOption('');
- await p('#other-list .roster-adp input').check();await ready();
+ await p('#other-list .roster-heart').click();await ready();
  await page.locator('[data-section=billing]').click();await page.locator('#search').fill(roster.otherPatients[0].phn);await page.locator('.patient').click();assert.equal(await page.locator('.patient-row:has(.patient.selected) .flag-psych').count(),1);assert.equal(await page.locator('.patient-row:has(.patient.selected) .flag-palliative').count(),1);
  assert.equal(await page.locator('.patient-row:has(.patient.selected) .flag-palliative').getAttribute('aria-label'),'Patient is on actively dying protocol.');
  await tab('other-patients');
@@ -43,7 +45,7 @@ try{
  assert.deepEqual(await readRoster(),expected);assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),originalBilling);
  await page.reload();await page.locator('.patient').first().waitFor();await saved();await tab('other-patients');assert.equal(await p('#other-list .palliative-section [data-roster-patient="sample-3"]').count(),1);
  // Manual edits cannot race an unfinished Add form.
- await p('#add-patient > summary').click();await p('#in-name').fill('Unfinished');assert.equal(await p('#other-list .roster-adp input').isDisabled(),true);await p('#patient-actions-sample-3').evaluate(e=>e.showPopover());assert.equal(await p('#patient-actions-sample-3 [data-flag="palliativeFlag"]').isDisabled(),true);await p('#patient-actions-sample-3').evaluate(e=>e.hidePopover());await p('#in-name').fill('');await p('#add-patient > summary').click();await saved();
+ await p('#add-patient > summary').click();await p('#in-name').fill('Unfinished');assert.equal(await p('#other-list .roster-heart').isDisabled(),true);await p('#patient-actions-sample-3').evaluate(e=>e.showPopover());assert.equal(await p('#patient-actions-sample-3 [data-flag="palliativeFlag"]').isDisabled(),true);await p('#patient-actions-sample-3').evaluate(e=>e.hidePopover());await p('#in-name').fill('');await p('#add-patient > summary').click();await saved();
  await toggle('sample-3','palliativeFlag');await save();assert.equal(await p('#other-list .palliative-section').count(),0);assert.equal(await p('#other-list [data-roster-patient="sample-3"] .flag-psych').count(),1);
  // Independent edits on another computer merge with flags.
  await tab('patients');await toggle('sample-1','palliativeFlag');const remote=await readRoster();remote.patients[0].room='1510';await writeFile(rosterPath,JSON.stringify(remote));await save();const combined=await readRoster();assert.equal(combined.patients[0].onADP,undefined);assert.equal(combined.otherPatients[0].onADP,undefined);assert.equal(combined.patients[0].room,'1510');assert.equal(combined.patients[0].palliativeFlag,false);assert.equal(combined.patients[0].pFlag,true);

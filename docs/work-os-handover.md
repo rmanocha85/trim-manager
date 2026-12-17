@@ -4,7 +4,7 @@ Updated Thursday, December 17, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 17 TRIM Roster and Billing.** Implemented and tested locally on `codex/roster-adp-billing` with synthetic records. Production remains on PR #22. On ADP moves patients to the top of their own Palliative patients section, fills the heart and updates the individual nurse message. Really urgent uses a smaller flag and a thin border. The Billing editor shows only issues that need attention. Use Save to Drive to commit roster changes.
+**December 17 TRIM Roster and Billing.** Implemented locally on `codex/roster-adp-billing`. Production verification pending. The roster and menu heart cycle from off to palliative (outline), ADP (filled), then off. ADP comes first under Palliative patients and updates the individual nurse message. Really urgent uses a smaller flag and a thin rose border. The Billing editor shows only issues that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
 

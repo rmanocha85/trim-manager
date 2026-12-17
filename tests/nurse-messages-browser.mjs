@@ -59,7 +59,7 @@ try{
  await messageButton.click();assert.equal(await individual.isVisible(),false);await page.locator('.patient-message-feedback').filter({hasText:'Could not copy'}).waitFor();
  await page.evaluate(()=>{navigator.clipboard.writeText=window.originalClipboardWrite;});
  await row.locator('.patient-actions-toggle').click();const menu=row.locator('.patient-actions-menu');
- const labels=['Phone numbers','Active issue','Palliative protocol','Psychiatric consult','Hospital dates','Documents','Remove from roster','Edit patient'];
+ const labels=['Phone numbers','Active issue','Set ADP flag','Psychiatric consult','Hospital dates','Documents','Remove from roster','Edit patient'];
  assert.deepEqual(await menu.locator(':scope > button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),labels);
  for(const button of await menu.locator(':scope > button').all()){assert.match((await button.textContent()).trim(),/^[✓Ψ]*$/u);await button.hover();assert.equal(await root.locator('.roster-tip:popover-open').innerText(),await button.getAttribute('data-roster-tip'));}
  assert.ok((await menu.boundingBox()).width<=320);await page.screenshot({path:'work/symbol-menu-desktop.png',fullPage:true});
@@ -67,15 +67,19 @@ try{
  await root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
  const copy=await row.locator('.name-copy').boundingBox(),name=await row.locator('.identity-name').boundingBox();assert.ok(copy.x>=name.x+name.width-1);
  const cells=row.locator('td');
- const heart=cells.nth(2).getByRole('button',{name:'Clear palliative flag for Example, Alex'});
+ const heart=cells.nth(2).getByRole('button',{name:'Set ADP flag for Example, Alex'});
  assert.equal(await heart.count(),1);
  assert.equal(await cells.nth(3).locator('.pphn').count(),1);
  assert.equal(await cells.nth(5).locator('.active-issue-badge').count(),1);
  assert.equal(await cells.nth(5).locator('.resolve-issue').count(),1);
  assert.equal(await cells.nth(6).getAttribute('class'),'roster-hospital');
  assert.equal(await row.locator('.roster-billing-actions .resolve-issue').count(),0);
- // Clearing the heart restores the active-issue message immediately, before Save to Drive.
+ // The same heart stages ADP and then clears both flags. Copy reflects each step.
  await heart.click();
+ await messageButton.click();
+ assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n'),
+  expectedIndividual.replace('Patient is currently palliative.','Patient is on actively dying protocol.'));
+ await cells.nth(2).getByRole('button',{name:'Clear palliative flag and ADP for Example, Alex'}).click();
  const addHeart=row.locator('[data-flag-preview=palliativeFlag]');
  await addHeart.waitFor({state:'attached'});
  await messageButton.click();
