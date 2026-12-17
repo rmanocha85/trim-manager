@@ -1,4 +1,4 @@
-import {normalize,validate} from './patients-core.mjs?v=20261127-names1';
+import {normalize,validate} from './patients-core.mjs?v=20261217-adp1';
 const stable=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const equal=(a,b)=>stable(a)===stable(b);
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -8,12 +8,19 @@ export function mergeRoster(base,local,remote,choices={}){
   if(!base)throw new Error('This patient draft has no starting copy. Review it before reloading the saved roster.');
   [base,local,remote]=[base,local,remote].map(normalize);
   const conflicts=[];
-  function pick(path,b,l,r,label=path){
+  function pick(path,b,l,r,label=path,atomic=false){
     if(equal(l,b)||equal(l,r))return structuredClone(r);
     if(equal(r,b))return structuredClone(l);
     // Resolving an issue must not silently resolve a concurrently revised follow-up.
-    if(object(b)&&object(l)&&object(r)&&!path.endsWith('.activeIssue')){
-      const out={};for(const k of new Set([...Object.keys(r),...Object.keys(l),...Object.keys(b)])){
+    if(!atomic&&object(b)&&object(l)&&object(r)&&!path.endsWith('.activeIssue')){
+      const out={},keys=new Set([...Object.keys(r),...Object.keys(l),...Object.keys(b)]);
+      // Raising ADP on one computer and clearing palliative on another is one conflict.
+      if(keys.has('onADP')&&keys.has('palliativeFlag')){
+        const protocol=p=>Object.fromEntries(['palliativeFlag','onADP'].filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));
+        Object.assign(out,pick(path+'.palliativeProtocol',protocol(b),protocol(l),protocol(r),label+' · Palliative protocol / ADP',true));
+        keys.delete('palliativeFlag');keys.delete('onADP');
+      }
+      for(const k of keys){
         const v=pick(path+'.'+k,b[k],l[k],r[k],label+' · '+k);if(v!==undefined)out[k]=v;
       }return out;
     }

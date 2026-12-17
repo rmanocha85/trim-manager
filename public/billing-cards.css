@@ -107,8 +107,6 @@
 #billing #editor .code-guidance{color:var(--green);font-size:13px;margin:8px 0 0}
 #billing #editor .code-guidance summary{display:flex;align-items:center;width:fit-content;gap:8px;min-height:26px}
 #billing #editor .code-guidance p{font-size:13px;color:#43564a}
-#billing #editor-issues .hint{display:flex;align-items:center;gap:8px;margin:13px 0 0;padding:10px 12px;font-size:13px;background:#faf5e9;color:#755420;border-radius:6px}
-#billing #editor-issues .hint::before{content:"i";border:1.5px solid;border-radius:50%;flex:none;width:14px;line-height:14px;text-align:center;font-weight:600;font-size:11px}
 #billing .comment-details{margin-top:17px}
 #billing #entry-comment{min-height:61px;font-size:14px}
 #billing .empty-editor{text-align:left;padding:14px 0 0}

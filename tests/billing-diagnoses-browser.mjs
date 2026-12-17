@@ -30,11 +30,15 @@ try{
     assert.equal(await page.locator('#editor h2').innerText(),title);assert.equal(await readFile(billingPath,'utf8'),initial);
   }
   await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();assert.equal(await page.locator('#editor .billing-phn-copy,#billing-copy-phn').count(),0);
-  await diagnosis().fill('250 311 V66.7');assert.doesNotMatch(await page.locator('#editor-issues').innerText(),/needs information/);
+  const issues=page.locator('#editor-issues');
+  await diagnosis().fill('250 311 V66.7');
+  assert.equal(await issues.textContent(),'');assert.equal(await issues.isVisible(),false);
   assert.equal(await page.locator('[data-field=diagnosis]').nth(1).inputValue(),'250 311 V66.7');
-  await diagnosis().fill('250 311 V66.7 401');assert.match(await page.locator('#editor-issues').innerText(),/up to 3/);
+  await diagnosis().fill('250 311 V66.7 401');assert.match(await issues.innerText(),/up to 3/);
+  assert.equal(await issues.isVisible(),true);
   await diagnosis().fill('250 311 V66.7');await page.waitForFunction(()=>!document.querySelector('#sync').disabled);await page.locator('#sync').click();await saved();
   await page.reload();await page.locator('.patient').first().waitFor();await saved();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();assert.equal(await diagnosis().inputValue(),'250 311 V66.7');
+  assert.equal(await issues.textContent(),'');assert.equal(await issues.isVisible(),false);
   const stored=JSON.parse(await readFile(billingPath,'utf8'));assert.equal(stored.entries[0].items[0].diagnosis,'250 311 V66.7');assert.deepEqual(stored.historicalBillings,ledger.historicalBillings);
   await page.locator('[data-tab=history]').click();assert.match(await page.locator('#history-content').innerText(),/250 311 V66.7/);
   await page.locator('[data-tab=review]').click();assert.equal(await page.locator('[data-review-entry]').count(),0);

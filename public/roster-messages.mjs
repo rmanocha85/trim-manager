@@ -1,4 +1,4 @@
-import {individualNurseText,messageName} from './nurse-messages.mjs?v=20261130-names2';
+import {individualNurseText,messageName} from './nurse-messages.mjs?v=20261217-adp1';
 import {contactGroup} from './clinic-contacts.mjs?v=20261129-fixes1';
 
 export function familyMessageContact(patient){

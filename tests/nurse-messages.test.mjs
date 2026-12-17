@@ -40,12 +40,15 @@ test('palliative protocol selects the requested copy regardless of active issue 
   const before=structuredClone(patient);
   assert.equal(individualNurseText(patient,units),'Re: Example, Morgan on HATZIC unit, Floor 2\n\nPatient is currently palliative. Could you please give me an update on how they’re doing?\n\nThanks!\nDr Rahul Manocha');
   assert.deepEqual(patient,before);
+  assert.equal(individualNurseText({...patient,onADP:true},units),'Re: Example, Morgan on HATZIC unit, Floor 2\n\nPatient is on actively dying protocol. Could you please give me an update on how they’re doing?\n\nThanks!\nDr Rahul Manocha');
  }
  for(const [unit,floor] of Object.entries(NURSING_FLOORS))assert.match(individualNurseText({name:'Example, Morgan',unit,palliativeFlag:true}),new RegExp('unit, Floor '+floor+'\\n'));
 });
 
 test('palliative copy omits unverified floors and does not infer the protocol from MOST or other flags',()=>{
  const patient={name:'Example, Morgan',palliativeFlag:true};
+ assert.doesNotMatch(individualNurseText({...patient,unit:'ADP'}),/actively dying/);
+ assert.doesNotMatch(individualNurseText({...patient,palliativeFlag:false,onADP:true}),/actively dying/);
  for(const [unit,units] of [['',[]],['unknown',[{id:'unknown',name:'Unknown',floor:2}]],['hatzic',[{id:'hatzic',name:'Cedar',floor:1}]]]){
   const text=individualNurseText({...patient,unit},units);
   assert.doesNotMatch(text,/Floor/);assert.match(text,/Patient is currently palliative/);

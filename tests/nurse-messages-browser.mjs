@@ -5,7 +5,7 @@ import {createServer} from './server-fixture.mjs';import {blankLedger} from '../
 const dir=await mkdtemp(path.join(os.tmpdir(),'trim-nurses-')),rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing.json');
 const activeIssue={status:'active',resolvedAt:null,description:'Private symptom details',openedAt:'2026-11-19T12:00:00Z',updatedAt:'2026-11-19T12:00:00Z',history:[]};
 const p=(id,n,unit,extra={})=>({id,name:'Example, '+id,phn:String(n).padStart(10,'0'),unit,room:'101',codes:'401',activeIssue,...extra});
-const roster={patients:[p('Alex',1,'cedar',{palliativeFlag:true,familyContacts:[{name:'Alex Contact',relationship:'Son'}]}),p('Morgan',2,'hatzic'),p('Taylor',3,'stave'),p('Unknown',4,'unknown'),p('Ordinary',5,'cedar',{activeIssue:undefined,mostStatus:'DNACPR M1'}),p('Casey',7,'hatzic',{palliativeFlag:true,activeIssue:undefined})],otherPatients:[p('Jordan',6,'fern',{palliativeFlag:true}),p('Jamie',8,'stave',{palliativeFlag:true,activeIssue:undefined})],units:[{id:'cedar',name:'CEDAR',floor:1},{id:'hatzic',name:'HATZIC',floor:1},{id:'stave',name:'STAVE',floor:3},{id:'fern',name:'FERN',floor:2}],removedPatients:[],billingDates:[]};
+const roster={patients:[p('Alex',1,'cedar',{palliativeFlag:true,familyContacts:[{name:'Alex Contact',relationship:'Son'}]}),p('Morgan',2,'hatzic'),p('Taylor',3,'stave'),p('Unknown',4,'unknown'),p('Ordinary',5,'cedar',{activeIssue:undefined,mostStatus:'DNACPR M1'}),p('Casey',7,'hatzic',{palliativeFlag:true,onADP:true,activeIssue:undefined})],otherPatients:[p('Jordan',6,'fern',{palliativeFlag:true,onADP:true}),p('Jamie',8,'stave',{palliativeFlag:true,activeIssue:undefined})],units:[{id:'cedar',name:'CEDAR',floor:1},{id:'hatzic',name:'HATZIC',floor:1},{id:'stave',name:'STAVE',floor:3},{id:'fern',name:'FERN',floor:2}],removedPatients:[],billingDates:[]};
 const original=JSON.stringify(roster),billing=JSON.stringify(blankLedger('nurses-synthetic'));await writeFile(rosterPath,original);await writeFile(billingPath,billing);await mkdir('work',{recursive:true});
 const server=createServer({rosterPath,billingPath,lockPath:path.join(dir,'lock')});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({channel:'chrome',headless:true}),context=await browser.newContext({viewport:{width:1600,height:1000},permissions:['clipboard-read','clipboard-write']}),page=await context.newPage(),errors=[];
@@ -44,7 +44,8 @@ try{
      await current.getByRole('button',{name:'Copy nurse message',exact:true}).click();
      const text=(await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n');
      const floor={cedar:1,hatzic:2,fern:2,stave:3}[record.unit];
-     const body=record.palliativeFlag?'Patient is currently palliative. Could you please give me an update on how they’re doing?':(record.activeIssue?'Private symptom details - ':'')+'Could you please let me know how the patient is doing?';
+     const status=record.onADP?'Patient is on actively dying protocol.':'Patient is currently palliative.';
+     const body=record.palliativeFlag?status+' Could you please give me an update on how they’re doing?':(record.activeIssue?'Private symptom details - ':'')+'Could you please let me know how the patient is doing?';
      assert.equal(text,'Re: Example, '+record.id+' on '+record.unit.toUpperCase()+' unit'+(record.palliativeFlag?', Floor '+floor:'')+'\n\n'+body+'\n\nThanks!\nDr Rahul Manocha');
      assert.equal(await root.locator('dialog[open]').count(),0);
     }
@@ -58,7 +59,7 @@ try{
  await messageButton.click();assert.equal(await individual.isVisible(),false);await page.locator('.patient-message-feedback').filter({hasText:'Could not copy'}).waitFor();
  await page.evaluate(()=>{navigator.clipboard.writeText=window.originalClipboardWrite;});
  await row.locator('.patient-actions-toggle').click();const menu=row.locator('.patient-actions-menu');
- const labels=['Phone numbers','Active issue','Palliative protocol','Psychiatric consult','Hospital dates','Documents','Remove from roster','Edit patient'];
+ const labels=['Phone numbers','Active issue','Set ADP flag','Psychiatric consult','Hospital dates','Documents','Remove from roster','Edit patient'];
  assert.deepEqual(await menu.locator(':scope > button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),labels);
  for(const button of await menu.locator(':scope > button').all()){assert.match((await button.textContent()).trim(),/^[✓Ψ]*$/u);await button.hover();assert.equal(await root.locator('.roster-tip:popover-open').innerText(),await button.getAttribute('data-roster-tip'));}
  assert.ok((await menu.boundingBox()).width<=320);await page.screenshot({path:'work/symbol-menu-desktop.png',fullPage:true});
@@ -66,15 +67,19 @@ try{
  await root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
  const copy=await row.locator('.name-copy').boundingBox(),name=await row.locator('.identity-name').boundingBox();assert.ok(copy.x>=name.x+name.width-1);
  const cells=row.locator('td');
- const heart=cells.nth(2).getByRole('button',{name:'Clear palliative flag for Example, Alex'});
+ const heart=cells.nth(2).getByRole('button',{name:'Set ADP flag for Example, Alex'});
  assert.equal(await heart.count(),1);
  assert.equal(await cells.nth(3).locator('.pphn').count(),1);
  assert.equal(await cells.nth(5).locator('.active-issue-badge').count(),1);
  assert.equal(await cells.nth(5).locator('.resolve-issue').count(),1);
  assert.equal(await cells.nth(6).getAttribute('class'),'roster-hospital');
  assert.equal(await row.locator('.roster-billing-actions .resolve-issue').count(),0);
- // Clearing the heart restores the active-issue message immediately, before Save to Drive.
+ // The same heart stages ADP and then clears both flags. Copy reflects each step.
  await heart.click();
+ await messageButton.click();
+ assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n'),
+  expectedIndividual.replace('Patient is currently palliative.','Patient is on actively dying protocol.'));
+ await cells.nth(2).getByRole('button',{name:'Clear palliative flag and ADP for Example, Alex'}).click();
  const addHeart=row.locator('[data-flag-preview=palliativeFlag]');
  await addHeart.waitFor({state:'attached'});
  await messageButton.click();
