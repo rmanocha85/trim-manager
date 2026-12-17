@@ -1,10 +1,10 @@
 # Work OS — development handover
 
-Updated Wednesday, December 16, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Thursday, December 17, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
 
-**December 16 TRIM Roster.** Deployed and verified. Choose Really urgent in the Active issue editor to move an issue to the top of its owner's Active issues list with a crimson border and filled flag. Click the active heart once to clear the palliative flag independently. Use Save to Drive for both changes. Past lists remain read-only.
+**December 17 TRIM Roster and Billing.** Implemented and tested locally on `codex/roster-adp-billing` with synthetic records. Production remains on PR #22. On ADP moves patients to the top of their own Palliative patients section, fills the heart and updates the individual nurse message. Really urgent uses a smaller flag and a thin border. The Billing editor shows only issues that need attention. Use Save to Drive to commit roster changes.
 
 ## Current verified production release
 

@@ -1,5 +1,5 @@
 import {patientName} from './patient-names.mjs?v=20261130-names2';
-import {hasActiveIssue} from './patients-core.mjs?v=20261127-names1';
+import {hasActiveIssue,isOnADP,ADP_STATUS} from './patients-core.mjs?v=20261217-adp1';
 
 // Physician-confirmed nursing assignments, November 20, 2026.
 export const NURSING_FLOORS=Object.freeze({CEDAR:1,CHERRY:1,FERN:2,HATZIC:2,DEWDNEY:2,DEROCHE:2,SILVER:3,STAVE:3});
@@ -22,7 +22,8 @@ export function individualNurseText(patient,units=[]){
   const conflictingUnit=Boolean(NURSING_FLOORS[knownId]&&NURSING_FLOORS[unit]&&knownId!==unit);
   // Use the confirmed nursing map, not legacy roster floor metadata.
   const floor=palliative&&!conflictingUnit?NURSING_FLOORS[unit]:null;
-  const body=palliative?'Patient is currently palliative. Could you please give me an update on how they’re doing?':`${issue?issue+' - ':''}Could you please let me know how the patient is doing?`;
+  const status=isOnADP(patient)?ADP_STATUS:'Patient is currently palliative.';
+  const body=palliative?`${status} Could you please give me an update on how they’re doing?`:`${issue?issue+' - ':''}Could you please let me know how the patient is doing?`;
   return `Re: ${name}${unit?' on '+unit+' unit':''}${floor?', Floor '+floor:''}\n\n${body}\n\nThanks!\nDr Rahul Manocha`;
 }
 export function nurseMessages(roster,scope='all'){

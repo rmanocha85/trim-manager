@@ -56,7 +56,13 @@ try{
   await enterTime('start',start,true);
  }
  // Two charge cards have a real visual gap; expanding time remains in normal flow.
- await page.locator('[data-code="00114"]').click();await page.locator('[data-reason-preset="1"]').click();
+ await page.locator('[data-code="00114"]').click();
+ const feedback=page.locator('#editor-issues');
+ assert.equal(await feedback.isVisible(),true);
+ assert.match(await feedback.innerText(),/reason required/i);
+ await page.locator('[data-reason-preset="1"]').click();
+ assert.equal(await feedback.textContent(),'');
+ assert.equal(await feedback.isVisible(),false);
  const cards=page.locator('.code-details');assert.equal(await cards.count(),2);const a=await cards.nth(0).boundingBox(),b=await cards.nth(1).boundingBox();assert.ok(b.y-(a.y+a.height)>=15);
  assert.equal(await page.locator('.inline-time-picker').count(),0);assert.equal(await page.locator('dialog[open]').count(),0);
  await page.screenshot({path:'work/inline-time-laptop.png'});

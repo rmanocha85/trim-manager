@@ -27,6 +27,8 @@ export function validate(raw){
       if(!p||['id','name'].some(k=>!Object.hasOwn(p,k))||!String(p.id)||!String(p.name))throw new Error('Incomplete roster identity.');
       validateHospitalStays(p);
       validateActiveIssue(p.activeIssue);
+      if(p.onADP!==undefined&&typeof p.onADP!=='boolean')throw new Error('Invalid ADP flag.');
+      if(p.onADP&&!isOnADP(p))throw new Error('ADP requires a palliative patient.');
       for(const key of ['id','phn','ava']){
         const value=key==='id'?String(p[key]):digits(p[key]);
         if(!value)continue;
@@ -50,7 +52,7 @@ export function pendingRosterChanges(before,after){
   const stable=value=>value&&typeof value==='object'?(Array.isArray(value)?value.map(stable):Object.fromEntries(Object.keys(value).filter(key=>!['updatedAt','createdAt'].includes(key)).sort().map(key=>[key,stable(value[key])]))):value;
   const equal=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
   const ignored=new Set(['id','updatedAt','createdAt','revision','schema','version','app']);
-  const labels={name:'Name',phn:'PHN',ava:'Ava chart ID',unit:'Unit',room:'Room',codes:'ICD codes',doctor:'Doctor',dateOfBirth:'Date of birth',dob:'Date of birth',mostStatus:'MOST',pFlag:'Psychiatric consult',palliativeFlag:'Palliative protocol',activeIssue:'Active issue',hospitalStays:'Hospital dates',familyContacts:'Family contacts',medReconciliationDate:'Medication reconciliation',pmhxUploadedDate:'PMHx uploaded',newPanelPatient:'New patient',panelAddedDate:'Panel added date',removedDate:'Removal date',billingDates:'Billing dates',floor:'Floor',status:'Status',description:'Description',history:'History',admittedDate:'Admitted',returnedDate:'Returned'};
+  const labels={name:'Name',phn:'PHN',ava:'Ava chart ID',unit:'Unit',room:'Room',codes:'ICD codes',doctor:'Doctor',dateOfBirth:'Date of birth',dob:'Date of birth',mostStatus:'MOST',pFlag:'Psychiatric consult',palliativeFlag:'Palliative protocol',onADP:'On ADP',activeIssue:'Active issue',hospitalStays:'Hospital dates',familyContacts:'Family contacts',medReconciliationDate:'Medication reconciliation',pmhxUploadedDate:'PMHx uploaded',newPanelPatient:'New patient',panelAddedDate:'Panel added date',removedDate:'Removal date',billingDates:'Billing dates',floor:'Floor',status:'Status',description:'Description',history:'History',admittedDate:'Admitted',returnedDate:'Returned'};
   const label=key=>labels[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,s=>s.toUpperCase());
   function display(value,key,roster){
     if(value===undefined||value===null||value==='')return 'Not recorded';
@@ -109,12 +111,15 @@ export function add(raw,fields,asOf=today(),newId=()=>globalThis.crypto.randomUU
     if(fields.dateOfBirth||old?.dateOfBirth||old?.dob)patient.dateOfBirth=fields.dateOfBirth||old.dateOfBirth||old.dob;
     delete patient.dob;
     delete patient.removedDate;
+    // Reactivation must not reapply a past protocol without an explicit selection.
+    if(fields.onADP!==true)delete patient.onADP;
     return validate({...roster,patients:[...roster.patients,patient],removedPatients:roster.removedPatients.filter(p=>p!==old)});
   }
 export function edit(raw,id,fields,asOf=today()){
     const roster=expire(raw,asOf),old=roster.patients.find(p=>String(p.id)===String(id));
     if(!old)throw new Error('Patient not found.');
     const updated={...old,...fields,id:old.id};
+    if(fields.palliativeFlag===false)delete updated.onADP;
     if(Object.hasOwn(fields,'dateOfBirth'))delete updated.dob;
     if(Object.hasOwn(fields,'phn'))updated.phn=digits(fields.phn);
     if(Object.hasOwn(fields,'ava'))updated.ava=digits(fields.ava);
@@ -136,13 +141,17 @@ export function editOtherLocation(raw,id,{unit,room}){
 }
 
 // Flags belong to the active roster, independently of clinical notes or billing.
+export const isOnADP=patient=>patient?.palliativeFlag===true&&patient.onADP===true;
+export const ADP_STATUS='Patient is on actively dying protocol.';
 export function setPatientFlag(raw,id,flag,value){
- if(!['pFlag','palliativeFlag'].includes(flag)||typeof value!=='boolean')throw new Error('Invalid patient flag.');
+ if(!['pFlag','palliativeFlag','onADP'].includes(flag)||typeof value!=='boolean')throw new Error('Invalid patient flag.');
  const roster=normalize(raw),matches=['patients','otherPatients'].flatMap(collection=>roster[collection].filter(p=>String(p.id)===String(id)).map(patient=>({collection,patient})));
  if(matches.length!==1)throw new Error('Flag changes require one active roster patient.');
  const {collection,patient}=matches[0];
  if(Boolean(patient[flag])===value)return roster;
- return validate({...roster,[collection]:roster[collection].map(p=>p===patient?{...p,[flag]:value}:p)});
+ const updated={...patient,[flag]:value};
+ if(!value&&(flag==='palliativeFlag'||flag==='onADP'))delete updated.onADP;
+ return validate({...roster,[collection]:roster[collection].map(p=>p===patient?updated:p)});
 }
 
 export const hasActiveIssue=patient=>patient?.activeIssue?.status==='active';

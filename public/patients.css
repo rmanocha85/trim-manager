@@ -396,13 +396,15 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .patient-actions-menu .flag-toggle{min-height:42px}
 .active-issue-badge .active-issue-icon{width:16px;height:16px}
 /* Draw each priority border inside the row without adding a table column or intercepting clicks. */
-.roster-table .really-urgent-row{position:relative}
-.roster-table .really-urgent-row>td{padding-block:10px;border-bottom-color:transparent}
-.roster-table .really-urgent-row>td:first-child::after{content:"";position:absolute;inset:3px 4px;pointer-events:none;border:2px solid #bf2546;border-radius:7px}
+.really-urgent-row{--priority-border:#dd99a6}
+.adp-row{--priority-border:#c0a3d6}
+.roster-table :is(.really-urgent-row,.adp-row){position:relative}
+.roster-table :is(.really-urgent-row,.adp-row)>td{padding-block:10px;border-bottom-color:transparent}
+.roster-table :is(.really-urgent-row,.adp-row)>td:first-child::after{content:"";position:absolute;inset:3px 4px;pointer-events:none;border:1px solid var(--priority-border);border-radius:7px}
 .roster-issue-actions .active-issue-badge.really-urgent-flag,
-#active-issue-dialog .issue-priority:has(:checked) .issue-priority-preview{background:#b21038;color:#fff;border-radius:6px}
-.roster-table .roster-issue-actions .active-issue-badge.really-urgent-flag:is(:hover,:focus-visible){background:#900e2f;color:#fff;border-color:#900e2f}
-.roster-issue-actions .active-issue-badge.really-urgent-flag svg,.issue-priority-preview svg{width:21px;height:21px;flex:none}
+#active-issue-dialog .issue-priority:has(:checked) .issue-priority-preview{background:#fdf0f2;color:#b43650;border-radius:6px}
+.roster-table .roster-issue-actions .active-issue-badge.really-urgent-flag:is(:hover,:focus-visible){background:#fce8ed;color:#99283f;border-color:#dd99a6}
+.roster-issue-actions .active-issue-badge.really-urgent-flag svg,.issue-priority-preview svg{width:18px;height:18px;flex:none}
 #active-issue-dialog{margin:auto;width:500px;max-width:calc(100vw - 32px);max-height:85dvh;overflow:auto;padding:24px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
 #active-issue-dialog::backdrop{background:#0006}
 #active-issue-dialog .issue-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -442,6 +444,19 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .roster-table .pnm.roster-name{flex-wrap:wrap!important;gap:3px 4px}.roster-name>.workos-copy-field{min-width:0;max-width:100%}
 .roster-tasks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:center}
 .roster-symbol-slot{display:grid;place-items:center;min-height:24px}
+/* Use the first three slots only when empty. Pending tasks keep their own row. */
+.roster-tasks:has(.roster-adp) .roster-symbol-slot{grid-row:1}
+.roster-tasks .roster-adp{grid-column:1/4;grid-row:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:25px;font:12px var(--sans);color:#606760;border-radius:6px;cursor:pointer}
+.roster-symbol-slot:nth-child(1){grid-column:1}
+.roster-symbol-slot:nth-child(2){grid-column:2}
+.roster-symbol-slot:nth-child(3){grid-column:3}
+.roster-tasks:has(.roster-symbol-slot:nth-child(-n+3):not(:empty)) .roster-adp{grid-row:2}
+.roster-tasks .roster-adp:has(input:checked){background:#f1e9f7;color:#713d8e;font-weight:600}
+.roster-tasks .roster-adp:has(input:enabled):hover{background:#f7f2fa;color:#713d8e}
+.roster-adp input{width:13px;height:13px;margin:0;accent-color:#78439a;cursor:inherit}
+.roster-tasks .roster-adp:has(input:disabled){cursor:default}
+.roster-adp:focus-within{outline:2px solid #214d33;outline-offset:1px}
+@media(pointer:coarse){.roster-tasks .roster-adp{min-height:44px}}
 .roster-table .roster-symbol-slot .patient-flag{margin-left:0}
 /* Keep empty flags in the same slots as their active icons without enlarging the row. */
 .hospital-stamp.hospital-preview{width:max-content;height:29px;justify-content:center}

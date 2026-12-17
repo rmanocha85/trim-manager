@@ -5,7 +5,7 @@ import {createServer} from './server-fixture.mjs';import {blankLedger} from '../
 const dir=await mkdtemp(path.join(os.tmpdir(),'trim-nurses-')),rosterPath=path.join(dir,'roster.json'),billingPath=path.join(dir,'billing.json');
 const activeIssue={status:'active',resolvedAt:null,description:'Private symptom details',openedAt:'2026-11-19T12:00:00Z',updatedAt:'2026-11-19T12:00:00Z',history:[]};
 const p=(id,n,unit,extra={})=>({id,name:'Example, '+id,phn:String(n).padStart(10,'0'),unit,room:'101',codes:'401',activeIssue,...extra});
-const roster={patients:[p('Alex',1,'cedar',{palliativeFlag:true,familyContacts:[{name:'Alex Contact',relationship:'Son'}]}),p('Morgan',2,'hatzic'),p('Taylor',3,'stave'),p('Unknown',4,'unknown'),p('Ordinary',5,'cedar',{activeIssue:undefined,mostStatus:'DNACPR M1'}),p('Casey',7,'hatzic',{palliativeFlag:true,activeIssue:undefined})],otherPatients:[p('Jordan',6,'fern',{palliativeFlag:true}),p('Jamie',8,'stave',{palliativeFlag:true,activeIssue:undefined})],units:[{id:'cedar',name:'CEDAR',floor:1},{id:'hatzic',name:'HATZIC',floor:1},{id:'stave',name:'STAVE',floor:3},{id:'fern',name:'FERN',floor:2}],removedPatients:[],billingDates:[]};
+const roster={patients:[p('Alex',1,'cedar',{palliativeFlag:true,familyContacts:[{name:'Alex Contact',relationship:'Son'}]}),p('Morgan',2,'hatzic'),p('Taylor',3,'stave'),p('Unknown',4,'unknown'),p('Ordinary',5,'cedar',{activeIssue:undefined,mostStatus:'DNACPR M1'}),p('Casey',7,'hatzic',{palliativeFlag:true,onADP:true,activeIssue:undefined})],otherPatients:[p('Jordan',6,'fern',{palliativeFlag:true,onADP:true}),p('Jamie',8,'stave',{palliativeFlag:true,activeIssue:undefined})],units:[{id:'cedar',name:'CEDAR',floor:1},{id:'hatzic',name:'HATZIC',floor:1},{id:'stave',name:'STAVE',floor:3},{id:'fern',name:'FERN',floor:2}],removedPatients:[],billingDates:[]};
 const original=JSON.stringify(roster),billing=JSON.stringify(blankLedger('nurses-synthetic'));await writeFile(rosterPath,original);await writeFile(billingPath,billing);await mkdir('work',{recursive:true});
 const server=createServer({rosterPath,billingPath,lockPath:path.join(dir,'lock')});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({channel:'chrome',headless:true}),context=await browser.newContext({viewport:{width:1600,height:1000},permissions:['clipboard-read','clipboard-write']}),page=await context.newPage(),errors=[];
@@ -44,7 +44,8 @@ try{
      await current.getByRole('button',{name:'Copy nurse message',exact:true}).click();
      const text=(await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n');
      const floor={cedar:1,hatzic:2,fern:2,stave:3}[record.unit];
-     const body=record.palliativeFlag?'Patient is currently palliative. Could you please give me an update on how they’re doing?':(record.activeIssue?'Private symptom details - ':'')+'Could you please let me know how the patient is doing?';
+     const status=record.onADP?'Patient is on actively dying protocol.':'Patient is currently palliative.';
+     const body=record.palliativeFlag?status+' Could you please give me an update on how they’re doing?':(record.activeIssue?'Private symptom details - ':'')+'Could you please let me know how the patient is doing?';
      assert.equal(text,'Re: Example, '+record.id+' on '+record.unit.toUpperCase()+' unit'+(record.palliativeFlag?', Floor '+floor:'')+'\n\n'+body+'\n\nThanks!\nDr Rahul Manocha');
      assert.equal(await root.locator('dialog[open]').count(),0);
     }

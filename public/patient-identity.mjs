@@ -4,7 +4,7 @@ import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {avaChartUrl} from './patient-links.mjs';
 import {formatTimestamp} from './dates.mjs?v=20261119-export1';
 import {rosterTaskIcon} from './roster-task-icons.mjs?v=20261206-name-symbols1';
-import {today,dateParts} from './patients-core.mjs?v=20261127-names1';
+import {today,dateParts,isOnADP,ADP_STATUS} from './patients-core.mjs?v=20261217-adp1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const MOST_OPTIONS=['','CPR C2','DNACPR C2','DNACPR C1','DNACPR M3','DNACPR M2','DNACPR M1'];
 export function ageOn(dob,asOf=today()){
@@ -80,5 +80,16 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
-export function flagIcon(flag){return flag==='pFlag'?'<span aria-hidden="true">Ψ</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762" /></svg>';}
-export function patientFlagsHTML(p){return ['pFlag','palliativeFlag'].filter(flag=>p[flag]===true).map(flag=>{const label=flag==='pFlag'?'Psychiatric consult':'Palliative protocol';return '<span class="patient-flag '+(flag==='pFlag'?'flag-psych':'flag-palliative')+'" role="img" aria-label="'+label+'" title="'+label+'">'+flagIcon(flag)+'</span>';}).join('');}
+const adpHeart=`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M12 21.6 3.5 13C-2.5 6.1 6.2-.4 12 5.5 17.8-.4 26.5 6.1 20.5 13Z" fill="currentColor" stroke-width="1.3"/>
+  <path d="m12 5.5-3 3a2 2 0 0 0 2.9 2.8l1.7-1.7a2.5 2.5 0 0 1 3.5 0l3.1 3.2M17.5 16l-2-2M14.5 19l-2-2" fill="none" stroke="#f1e9f7" stroke-width="1.7"/>
+</svg>`;
+export function flagIcon(flag,patient){
+  if(flag==='palliativeFlag'&&isOnADP(patient))return adpHeart;
+  return flag==='pFlag'?'<span aria-hidden="true">Ψ</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762" /></svg>';}
+export function patientFlagsHTML(p){
+  return ['pFlag','palliativeFlag'].filter(flag=>p[flag]===true).map(flag=>{
+    const label=flag==='pFlag'?'Psychiatric consult':isOnADP(p)?ADP_STATUS:'Palliative protocol';
+    return '<span class="patient-flag '+(flag==='pFlag'?'flag-psych':'flag-palliative')+'" role="img" aria-label="'+label+'" title="'+label+'">'+flagIcon(flag,p)+'</span>';
+  }).join('');
+}

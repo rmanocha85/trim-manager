@@ -4,25 +4,25 @@ import {primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
 import {billingCardState} from './billing-card-state.mjs?v=20261201-billing-focus1';
 import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
 import {correctionUI} from './billing-corrections.mjs?v=20261130-names2';
-import {effectiveBillingEntries} from './core.mjs?v=20261212-reminders1';
+import {effectiveBillingEntries} from './core.mjs?v=20261217-adp1';
 import {exportUI} from './billing-export-ui.mjs?v=20261130-names2';
 import {billingHistoryIcon,lastBillingIcon,nextBillingIcon,billedTodayIcon} from './billing-icons.mjs?v=20261201-billing-focus1';
-import {nameHTML,phnHTML,demographicsHTML,nameCopy,bindIdentity} from './patient-identity.mjs?v=20261130-names2';
+import {nameHTML,phnHTML,demographicsHTML,nameCopy,bindIdentity} from './patient-identity.mjs?v=20261217-adp1';
 import {formatDate,formatTimestamp,enhanceDateInputs} from './dates.mjs?v=20261119-export1';
-import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261212-reminders1';
-import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261212-reminders1';
+import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261217-adp1';
+import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261217-adp1';
 import {timeField,bindTimeFields} from './time-entry.mjs?v=20261130-names2';
-import {LocalAdapter,DriveAdapter,preferredDriveAccount} from './adapters.mjs?v=20261130-names2';
+import {LocalAdapter,DriveAdapter,preferredDriveAccount} from './adapters.mjs?v=20261217-adp1';
 import {hostedBilling,HostedBillingAccess} from './hosted-billing-access.mjs';
 import {avaChartUrl} from './patient-links.mjs';
-import {planNewPatients} from './core.mjs?v=20261212-reminders1';
+import {planNewPatients} from './core.mjs?v=20261217-adp1';
 import {deleteRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
 import {backupUI} from './backup-ui.mjs?v=20261130-names2';
 import {renderReport} from './reports.mjs?v=20261130-names2';
 import {sessionChanges,routineCandidates,addRoutineBatch,undoRoutineBatch,coveragePatient,extractDemographics,matchesPatientSearch,newestBillingFirst,patientHistoryGroups} from './workspace.mjs?v=20261130-names2';
 import {mergeSession} from './merge.mjs?v=20261130-names2';
 import {laptopRuntime} from './runtime.mjs';
-import {sameRosterContent} from './patients-core.mjs?v=20261127-names1';
+import {sameRosterContent} from './patients-core.mjs?v=20261217-adp1';
 import {RosterRepository} from './roster-repository.mjs?v=20261127-names1';
 
 import {hospitalAt,hospitalBlocks114,assertHospital114} from './hospital.mjs?v=20261024-hospital2';
@@ -311,7 +311,15 @@ function reasonPresetHTML(item,index,locked,field){
   return `<div class="reason-workspace"><div class="reason-presets" aria-label="Common billing reasons">${REASON_PRESETS.map((p,n)=>`<button type="button" data-reason-preset="${n}" data-index="${index}" aria-pressed="${item.reason===p.reason&&item.diagnosis===p.diagnosis}" ${locked?'disabled':''}><span>${esc(p.reason)}</span><small>${esc(p.diagnosis)}</small></button>`).join('')}</div><div class="reason-diagnosis"><label>Billing reason / comment<textarea data-index="${index}" data-field="reason" maxlength="2000" ${locked?'disabled':''} placeholder="Type a reason, or choose one above…">${esc(item.reason||'')}</textarea></label>${field('diagnosis','ICD-9 for this billing','text','maxlength="32" placeholder="Up to 3 codes; spaces or commas" title="Enter up to 3 ICD-9 codes, separated by spaces, commas or semicolons. Usual diagnosis if blank."')}</div></div>`;
 }
 $('editor').addEventListener('change',event=>{if(event.target.matches('[data-field],#entry-comment')){renderStats();renderSaveControls();}});
-function renderEditorIssues(){const e=currentEntry();$('editor').querySelectorAll('[data-reason-preset]').forEach(b=>{const i=e?.items[Number(b.dataset.index)],p=REASON_PRESETS[Number(b.dataset.reasonPreset)];b.setAttribute('aria-pressed',String(i?.reason===p.reason&&i?.diagnosis===p.diagnosis));});if(!$('editor-issues'))return;const issues=e?entryIssues(e,ledger,person(selected)):[];$('editor-issues').innerHTML=issues.length?`<div class="issue-box"><strong>Saved as a draft · needs information</strong><ul>${issues.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:e?'<p class="hint">Required fields complete. Physician eligibility review still required.</p>':'';}
+function renderEditorIssues(){
+  const e=currentEntry();
+  $('editor').querySelectorAll('[data-reason-preset]').forEach(b=>{const i=e?.items[Number(b.dataset.index)],p=REASON_PRESETS[Number(b.dataset.reasonPreset)];b.setAttribute('aria-pressed',String(i?.reason===p.reason&&i?.diagnosis===p.diagnosis));});
+  const box=$('editor-issues');
+  if(!box)return;
+  const issues=e?entryIssues(e,ledger,person(selected)):[];
+  box.hidden=!issues.length;
+  box.innerHTML=issues.length?`<div class="issue-box"><strong>Saved as a draft · needs information</strong><ul>${issues.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+}
 function openEntry(id){if(saving||checking)return notice('Wait for the current save before opening another entry.');const e=ledger.entries.find(e=>e.id===id);if(!e)return;if(e.date!==date()&&notes.hasChanges())return notice('Save your current notes before opening another date.');if(e.date!==date())void notes.selectDate(e.date);selected=e.patientKey;editingId=e.id;$('service-date').value=e.date;calendarMonth=e.date.slice(0,7);switchTab('billing');renderCalendar();renderStats();renderRoster();renderEditor();}
 function chosen(){return batchEntries(ledger,$('batch-from').value,$('batch-to').value);}
 function issuesFor(entries){return entries.flatMap(e=>entryIssues(e,ledger,person(e.patientKey)).map(issue=>({id:e.id,text:`${person(e.patientKey)?.name||'Patient'} · ${formatDate(e.date)} · ${issue}`})));}

@@ -5,7 +5,7 @@ import {searchMatches,enhanceSearch} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientKey as rosterKey} from './core.mjs?v=20261130-names2';
 import {organizePatient,fullProfileSummary,editProfileSection} from './clinical-profile.mjs?v=20261129-workos1';
 import {DEFAULT_MODEL,DEFAULT_STYLE,freezeUnit,cohortPatients,setNotSeen,focusList,saveFocus,generationStamp,applyGeneration,approvePage,reconcileResets} from './notes-workflow.mjs?v=20261130-names2';
-import {identityHTML,bindIdentity,nameCopy} from './patient-identity.mjs?v=20261130-names2';
+import {identityHTML,bindIdentity,nameCopy} from './patient-identity.mjs?v=20261217-adp1';
 import {hospitalFlag,hospitalSummary} from './hospital-ui.mjs?v=20261024-hospital2';
 import {escapeHTML as esc,clone,isPostHospitalReview} from './core.mjs?v=20261130-names2';
 import {formatDate} from './dates.mjs';
@@ -13,7 +13,7 @@ import {saveRecovery,loadRecovery,recoveryKeys} from './recovery.mjs?v=20261129-
 import {mergeImportedContext} from './context-refresh.mjs?v=20261105-intake1';
 import {contextRecord,dayRecord,validateRecord,startVisit,editVisit,touch,markReviewed,isReviewed,roundCandidates,orderedEntries,makeHandoff,generationInput,MODES,QUICK_STATEMENTS,visitStatements,clinicalRecords,ensurePatientContexts} from './notes-core.mjs?v=20261130-names2';
 import {LocalNotesRepository,CONTENT_PATH,dayPath,sourcePath,handoffPath} from './notes-storage.mjs?v=20261031-compact1';
-import {LocalAdapter} from './adapters.mjs?v=20261130-names2';
+import {LocalAdapter} from './adapters.mjs?v=20261217-adp1';
 const $=id=>document.getElementById(id),local=()=>['127.0.0.1','localhost'].includes(location.hostname);
 const unitsHTML=(units,value)=>'<option value="">All units</option>'+units.map(u=>`<option value="${esc(u.id)}" ${u.id===value?'selected':''}>${esc(u.name)}</option>`).join('');
 export function notesUI({state,reconcileBilling,switchTab,onStatus=()=>{},identityOwner}){

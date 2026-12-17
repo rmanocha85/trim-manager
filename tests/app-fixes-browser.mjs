@@ -34,18 +34,18 @@ try{
     assert.match(await link.getAttribute('rel'),/noopener/);assert.equal(await link.locator('xpath=ancestor::button').count(),0);
     const popup=context.waitForEvent('page');await link.click();const chart=await popup;await chart.waitForLoadState();assert.equal(chart.url(),'https://www.avaemr.ca/patients/123456');await chart.close();
     assert.equal(await page.locator('#editor h2').innerText(),selected);assert.equal((await readBilling()).entries.length,0);
-    await page.locator('.patient').click();assert.equal(await page.locator('#editor .ava-chart-link').count(),0);
+    await page.locator('.patient .room').click();assert.equal(await page.locator('#editor .ava-chart-link').count(),0);
     for(const i of [1,2]){await page.locator('#search').fill(patients[i].phn);assert.equal(await page.locator('#roster .ava-chart-link').count(),0);}
   }
-  await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();await page.locator('[data-code="14077"]').click();
+  await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient .room').click();await page.locator('[data-code="14077"]').click();
   const note=page.getByLabel('Note (optional)',{exact:true});assert.equal(await note.inputValue(),'');assert.equal(await note.getAttribute('required'),null);
-  await save();assert.doesNotMatch(await page.locator('#editor-issues').innerText(),/reason required/i);
+  await save();assert.equal(await page.locator('#editor-issues').textContent(),'');
   const text='Synthetic first line\nSecond line <check>';
   await note.fill(text);await ready();
   // Explicit save preserves a note across reload.
   await save();
   await page.reload();await page.locator('.patient').first().waitFor();await saved();
-  await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();assert.equal(await note.inputValue(),text);
+  await page.locator('#search').fill(patients[0].phn);await page.locator('.patient .room').click();assert.equal(await note.inputValue(),text);
   assert.equal((await readBilling()).entries[0].items[0].reason,text);
   await page.locator('[data-tab=history]').click();await page.locator('.history-reason').filter({hasText:'Synthetic first line'}).waitFor();
   await page.locator('[data-tab=billing]').click();

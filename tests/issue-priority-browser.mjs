@@ -19,7 +19,9 @@ const roster={
   person('Rowan',1,102,{activeIssue:issue('Follow up on the family meeting.')}),
   person('Morgan',2,107,{activeIssue:issue('Call the unit before rounds.')}),
   person('Avery',3,309,{activeIssue:issue('Return the family’s call before noon.',true),palliativeFlag:true,pFlag:true}),
-  person('Alex',4,226,{activeIssue:issue('Review the updated care plan.')})
+  person('Alex',4,226,{activeIssue:issue('Review the updated care plan.')}),
+  person('Jamie',7,126,{palliativeFlag:true}),
+  person('Quinn',8,278,{palliativeFlag:true})
  ],
  otherPatients:[
   person('Casey',5,208,{doctor:'Dr. Adam Siemens',activeIssue:issue('Review the weekend update.')}),
@@ -55,6 +57,9 @@ const root=page.locator('#patients-workspace'),editor=root.locator('#active-issu
 const checkbox=editor.getByRole('checkbox',{name:'Really urgent',exact:true});
 const row=id=>root.locator('.active-issue-priority [data-roster-patient="'+id+'"]');
 const flag=id=>row(id).locator('.active-issue-badge');
+const palliative=id=>root.locator('.palliative-section [data-roster-patient="'+id+'"]');
+const adp=id=>palliative(id).getByRole('checkbox',{name:/On ADP/});
+const palliativeOrder=async expected=>assert.deepEqual(await root.locator('.palliative-section [data-roster-patient]').evaluateAll(rows=>rows.map(r=>r.dataset.rosterPatient)),expected);
 const tab=name=>root.getByRole('button',{name,exact:true}).click();
 const order=async expected=>assert.deepEqual(await root.locator('.active-issue-priority [data-roster-patient]').evaluateAll(rows=>rows.map(r=>r.dataset.rosterPatient)),expected);
 const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
@@ -75,6 +80,21 @@ try{
  assert.equal(await root.locator('.palliative-section .really-urgent-flag').count(),1);
  assert.equal(await root.locator('.active-issue-priority').count(),2);
  await tab('My Patients');
+ await palliativeOrder(['Jamie','Quinn','Avery']);
+ await adp('Avery').press('Space');await ready();
+ await palliativeOrder(['Avery','Jamie','Quinn']);
+ await order(['Avery','Rowan','Morgan','Alex']);
+ assert.equal(await row('Avery').locator('.roster-adp').count(),0);
+ assert.match(await row('Avery').locator('.roster-flag-clear').getAttribute('aria-label'),/and ADP/);
+ await adp('Avery').hover();
+ await root.locator('.roster-tip:popover-open').filter({hasText:'Patient is on actively dying protocol.'}).waitFor();
+ await adp('Avery').click();await ready();
+ await palliativeOrder(['Jamie','Quinn','Avery']);
+ assert.equal(await palliative('Avery').locator('.flag-palliative').count(),1);
+ await adp('Quinn').click();await ready();
+ await palliativeOrder(['Quinn','Jamie','Avery']);
+ await root.locator('#roster-search').fill('ADP');await palliativeOrder(['Quinn']);
+ await root.locator('#roster-search').fill('');
  await flag('Morgan').press('Enter');
  assert.equal(await checkbox.isChecked(),false);
  await checkbox.press('Space');await ready();
@@ -86,6 +106,8 @@ try{
  assert.equal(await editor.locator('textarea').inputValue(),roster.patients[1].activeIssue.description);
  await screenshot('editor');
  await submit();await tab('My Patients');
+ assert.equal(await adp('Quinn').isChecked(),true);
+ await palliativeOrder(['Quinn','Jamie','Avery']);
  await order(['Morgan','Avery','Rowan','Alex']);
  assert.equal(await root.locator('.really-urgent-row').count(),2);
  assert.equal(await root.locator('.usec').first().getAttribute('aria-label'),'Palliative patients');
@@ -99,7 +121,12 @@ try{
    const border=getComputedStyle(tr.cells[0],'::after');
    return [border.borderWidth,border.pointerEvents,tr.cells.length,tr.cells[9].getBoundingClientRect().right-tr.getBoundingClientRect().right];
   });
-  assert.deepEqual(edges.slice(0,3),['2px','none',10]);assert.ok(Math.abs(edges[3])<1);
+  assert.deepEqual(edges.slice(0,3),['1px','none',10]);assert.ok(Math.abs(edges[3])<1);
+  assert.deepEqual(await palliative('Quinn').evaluate(tr=>{
+   const box=tr.querySelector('.roster-adp').getBoundingClientRect();
+   const heart=tr.querySelector('.roster-flag-clear').getBoundingClientRect();
+   return [getComputedStyle(tr.cells[0],'::after').borderWidth,box.right<=heart.left,box.width>=72];
+  }),['1px',true,true]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await screenshot('rows-'+width);
   await root.locator('.issue-descriptions-toggle').click();
@@ -118,8 +145,9 @@ try{
  await checkbox.check();await editor.locator('textarea').fill('Review before rounds.');await submit();
  await order(['Taylor','Casey']);await tab('All');
  await order(['Morgan','Avery','Rowan','Alex','Taylor','Casey']);
+ await adp('Avery').click();await ready();
  await row('Avery').getByRole('button',{name:/Clear palliative flag/}).click();await ready();
- await root.locator('.palliative-section').waitFor({state:'detached'});
+ await palliativeOrder(['Quinn','Jamie']);
  assert.equal(await row('Avery').locator('.flag-psych').count(),1);
  assert.equal(await row('Avery').locator('.really-urgent-flag').count(),1);
  assert.deepEqual(await read(),roster);
@@ -132,6 +160,8 @@ try{
  await writeFile(rosterPath,JSON.stringify(remote));
  await save();await reload();
  const persisted=await read();
+ assert.deepEqual(persisted.patients[5],{...roster.patients[5],onADP:true});
+ await palliativeOrder(['Quinn','Jamie']);
  assert.equal(persisted.patients[1].room,'110');
  assert.equal(persisted.patients[1].activeIssue.reallyUrgent,true);
  assert.equal(persisted.otherPatients[1].activeIssue.reallyUrgent,true);
@@ -159,6 +189,7 @@ try{
  assert.ok(!final.otherPatients[1].activeIssue.reallyUrgent);
  await root.getByRole('button',{name:/Past Lists/}).click();
  await root.locator('#snapshot-list button').first().click();await root.locator('#history-banner').waitFor();
+ assert.equal(await root.locator('.roster-adp input').count(),0);
  assert.equal(await row('Avery').locator('span.really-urgent-flag[role=img]').count(),1);
  assert.equal(await row('Avery').locator('button.really-urgent-flag,.roster-flag-clear').count(),0);
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),ledger);
