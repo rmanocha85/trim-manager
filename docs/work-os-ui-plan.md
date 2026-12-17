@@ -60,6 +60,10 @@ Field copying uses one shared icon, placement, hover/focus/touch behavior, feedb
 
 Work OS opens on Roster with Search patients focused after loading, except explicit app links or restored forms/dialogs. The TRIM action grid gives every action a coloured icon/tint: phone green, active issue red, palliative purple, psychiatric blue, hospital amber, documents teal, removal red and edit green. **Edit patient is bottom-right in its own final column**, with a subtle divider; removal precedes it. Keyboard order follows visual order. The patient editor uses aligned fields and visible flag checkboxes, separate Ava/Family contacts cards and a final Save/Cancel row. Contact editing preserves the same patient's unfinished general form. The shared contact panel adds written Edit/Make primary buttons across TRIM, Billing, Notes, MAID and facilities; OAT keeps its single-patient-phone workflow.
 
+## TMG and workspace search
+
+TMG follows Billing in the labelled header. Show active count, export date, reload, Add patient, Active, History and Review. Focus search on entry and leave the initial list empty until typing or Browse all. Render 25 matches per page. Find patient lives in the footer and opens above the current app. Preserve pending work, selection and focus when dismissed. Search all connected sources in memory and distinguish partial results from an empty match. Arrow keys select, Enter opens the selected linked name, Escape returns to the prior workspace. Multiple matches require a choice. Roster badges show confirmed overlaps and explicitly label history. Show exceptions inline and in TMG Review. [Directory contract](tmg-directory.md).
+
 ## Billing-focused design
 
 The code editor lists missing or invalid information only while an entry needs attention. When the issues clear, remove the message and its space. Keep the existing validation, code guidance, eligibility warnings and review workflow.

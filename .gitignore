@@ -21,5 +21,7 @@ runs/
 maid-roster.json
 active-maid-cases.json
 oat-fh-roster*.json
+tmg-roster*.json
+*panel*.csv
 
 TRIMNotesLauncher.exe
