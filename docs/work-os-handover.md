@@ -4,6 +4,8 @@ Updated Thursday, December 17, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
+**December 17 TMG and Find patient.** Implemented in the isolated `codex/tmg-search` checkout, with synthetic browser and unit coverage. Publication verification pending. See [directory intake and lookup](tmg-directory.md) for the private panel, cross-roster matching, local lookup installation and refresh. The permanent checkout retains its separate Notes work.
+
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Really urgent uses a smaller flag and a thin rose border. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release

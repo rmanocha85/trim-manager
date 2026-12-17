@@ -16,6 +16,8 @@ import {validateHandoff} from './public/notes-core.mjs';
 import {RosterStore} from './roster-storage.mjs';
 import {LocalBackupStore} from './backup-storage.mjs';
 import {snapshot,hash} from './public/backups.mjs';
+import {readTmgFile,writeTmgFile} from './tmg-storage.mjs';
+import {addTmgPatient} from './public/tmg-data.mjs';
 import {MaidStore} from './maid-storage.mjs';
 import {readFacilityFile,addToFacilityFile} from './il-storage.mjs';
 import {OatStore} from './oat-storage.mjs';
@@ -30,6 +32,7 @@ export const defaults={
 export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot?path.join(testRoot,'roster.json'):defaults.roster),billingPath=process.env.TRIM_BILLING_PATH||(testRoot?path.join(testRoot,'billing.json'):defaults.billing),lockPath=path.join(process.env.LOCALAPPDATA||os.tmpdir(),'TRIMBilling',`${digest(billingPath)}.lock`),notesPath=process.env.TRIM_NOTES_PATH,maidPath,oatPath,purplePath,snapshotPaths,chatgpt,onDemand=false,lifecycleOptions={}}={}) {
   const live=path.resolve(rosterPath)===path.resolve(defaults.roster)&&path.resolve(billingPath)===path.resolve(defaults.billing);
   maidPath ||= live?path.join(home,'My Drive','00. MAID','00. MAID info','MAID AI','maid-roster.json'):path.join(path.dirname(rosterPath),'maid-roster.json');
+  const tmgPath=live?path.join(home,'My Drive','01. Active List','TMG AI','Panel','tmg-roster.json'):path.join(path.dirname(rosterPath),'tmg-roster.json');
   const maidStore=new MaidStore(maidPath);
   oatPath ||= live?path.join(home,'My Drive','01. Active List','05. OAT','OAT AI','oat-fh-roster.json'):path.join(path.dirname(rosterPath),'oat-fh-roster.json');
   purplePath ||= live?path.join(home,'My Drive','01. Active List','07. Purple Medical OAT','oat-purple-roster.json'):path.join(path.dirname(rosterPath),'oat-purple-roster.json');
@@ -57,6 +60,7 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
   allowed.add('field-copy.mjs');
   allowed.add('il-roster.mjs');
   allowed.add('il-data.mjs');
+  for (const file of ['tmg-data.mjs','patient-directory.mjs','directory-ui.mjs','directory.css']) allowed.add(file);
   allowed.add('il-roster.css');
   allowed.add('maid-lifecycle.mjs');
   allowed.add('maid-assessment.mjs');
@@ -120,6 +124,14 @@ export function createServer({rosterPath=process.env.TRIM_ROSTER_PATH||(testRoot
         if(url.pathname==='/api/service/stop'&&req.method==='POST'){
           if(activeRequests>1||noteJobs.running||intake.running||chatgpt.aborters?.size)return json(409,{error:'TRIM is still processing or saving. Let it finish, then stop it.'});
           lifecycle.stopRequested=true;res.once('finish',()=>setImmediate(idleCheck));return json(200,{stopping:true});
+        }
+        if(url.pathname==='/api/tmg/roster'){
+          if(req.method==='GET')return json(200,await readTmgFile(tmgPath));
+          if(req.method==='POST'){
+            const input=await readJSON();
+            return json(200,await writeTmgFile(tmgPath,req.headers['if-match'],roster=>addTmgPatient(roster,input)));
+          }
+          return json(405,{error:'Unsupported TMG action.'});
         }
         if(oatStores.has(url.pathname)){
           const oatStore=oatStores.get(url.pathname);

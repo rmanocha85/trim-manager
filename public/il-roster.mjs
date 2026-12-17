@@ -232,5 +232,11 @@ export function facilityRoster(host, connection, link) {
       currentSite && fileForSite(currentSite) === fileForSite(site)
         ? load(currentSite,options) : session.load(site,options)));
   }
-  return {load,refresh,state:()=>({busy:saving||contactEditor.open||avaEditor.open,dirty:false})};
+  function directorySources(){
+    if(!connection()) return {};
+    const files=session.context().files;
+    return {il:files.get(fileForSite('carrington'))?.snapshot?.roster,
+      pleasantview:files.get(fileForSite('pleasantview'))?.snapshot?.roster};
+  }
+  return {load,refresh,directorySources,state:()=>({busy:saving||contactEditor.open||avaEditor.open,dirty:false})};
 }

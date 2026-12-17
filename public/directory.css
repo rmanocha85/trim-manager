@@ -1,0 +1,73 @@
+/* Directory controls are scoped to TMG and the workspace-wide finder. */
+#find-patient {margin-left:auto;gap:9px;color:var(--green);font-weight:650;padding-inline:12px;white-space:nowrap}
+#find-patient svg {width:18px;height:18px}
+#tmg-workspace {max-width:1280px;margin:auto;padding:26px clamp(18px,4vw,64px) 52px}
+.dir-heading,.dir-actions,.dir-tools,.dir-summary,.dir-pages,.dir-keys,.dir-keys span,.dir-heading>div {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dir-heading,.dir-summary {justify-content:space-between}
+.dir-heading h1,.dir-heading h2 {margin:0;line-height:1.3;letter-spacing:-.025em;color:var(--dark)}
+.dir-heading h1 {font-size:27px}
+.dir-heading h2 {font-size:21px}
+.dir-meta {padding-left:14px;border-left:1px solid #c5cabe;font-size:13px;color:#536053}
+.dir-status {color:var(--green);font-size:14px}
+.dir-status span:not(:empty) {display:inline-block;padding-top:14px}
+.dir-status [data-link] {margin-left:10px}
+#tmg-workspace .dir-panel {margin-top:20px;background:white;border:1px solid var(--line);border-radius:14px;padding:20px 24px 0;box-shadow:0 3px 12px #213b2710}
+.dir-tools {gap:16px}
+.dir-tools input.workos-search {flex:1 1 300px;font-size:16px;min-width:0;min-height:46px;border-radius:9px;background-color:#fcfdfb}
+.dir-tools input:focus {outline:2px solid #52946a;outline-offset:2px}
+.dir-filters {display:flex;padding:3px;gap:2px;border-radius:9px;border:1px solid var(--line);background:#f2f4ef}
+.dir-filters button {color:#546453;font-size:14px;font-weight:600;padding:8px 15px;background:none;border-color:transparent}
+.dir-filters button:hover {background:#e5ebdf}
+.dir-filters button[aria-pressed=true] {color:white;background:var(--green)}
+.dir-summary {min-height:43px;color:#546453;font-variant-numeric:tabular-nums;font-size:13px}
+.dir-summary button {font-size:13px;padding-right:0}
+.dir-scroll {overflow:auto;min-height:0;overscroll-behavior:contain}
+#tmg-workspace .dir-scroll {max-height:calc(100dvh - var(--billing-header-height) - var(--app-utility-height) - 276px);min-height:185px}
+.dir-panel table {border-collapse:separate;border-spacing:0;width:100%;text-align:left;table-layout:fixed;font-size:14px;min-width:720px}
+.dir-panel th,.dir-panel td {padding:12px 10px;text-align:left;vertical-align:middle;border:0;border-bottom:1px solid #e6ebe4;line-height:1.45;font-variant-numeric:tabular-nums}
+.dir-panel th {position:sticky;top:0;z-index:2;color:#445944;background:#f0f4ed;font-size:12px;font-weight:650}
+.dir-panel th:first-child {border-top-left-radius:7px;width:30%}
+.dir-panel th:nth-child(2) {width:15%}
+.dir-panel th:nth-child(3) {width:18%}
+.dir-panel th:nth-child(4) {width:14%}
+.dir-panel th:last-child {border-top-right-radius:7px}
+.dir-panel tbody tr {scroll-margin-top:48px}
+.dir-panel tr:hover td {background:#f5f9f2}
+.dir-panel tr[aria-selected=true] td {background:#e3f1e5}
+.dir-panel tr[aria-selected=true] td:first-child {box-shadow:inset 3px 0 var(--green)}
+.dir-panel td:first-child {overflow-wrap:anywhere}
+.dir-panel .identity-phn {font-size:13px}
+.dir-panel .identity-name {font-size:15px;line-height:1.4}
+.dir-tags,.dir-notices {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.dir-tag,.dir-warning {font-weight:600;font-size:12px;line-height:1.4;padding:3px 8px;border-radius:5px;color:#2f6241;background:#eaf2e9}
+.dir-warning {display:inline-block;color:#83460f;background:#fff0d9;margin-top:4px}
+.dir-partial {margin-top:12px;background:#fff4e1;color:#755013;border-radius:7px;padding:9px 12px;font-size:13px}
+.dir-pages {justify-content:center;padding:12px 0;gap:18px;font-size:13px}
+.dir-pages button {padding:6px 13px;font-size:13px}
+.dir-empty {display:grid;justify-items:center;text-align:center;align-content:center;gap:7px;min-height:184px;padding:20px;color:#566657;border-top:1px solid #e8ebe4}
+.dir-empty strong {font-size:17px;color:var(--dark)}
+.dir-empty svg {width:36px;height:36px;margin-bottom:7px;color:#6d8a70}
+#patient-finder {width:min(95vw,930px);max-width:none;border:0;box-shadow:0 18px 100px #11281455;background:white;max-height:88dvh}
+#patient-finder[open] {display:flex;flex-direction:column}
+#patient-finder::backdrop {background:#11261966}
+#patient-finder .dir-heading {padding:19px 24px 12px}
+#patient-finder .dir-heading button {border:none;color:var(--green);font-size:13px;padding:6px 0}
+#patient-finder .dir-panel {padding:0 24px;display:flex;flex-direction:column;min-height:0}
+#patient-finder .dir-scroll {max-height:51dvh}
+.dir-keys {background:#f4f6f1;color:#485948;gap:24px;padding:12px 24px;font-size:12px}
+.dir-keys span {gap:6px}
+#patient-finder kbd,#find-patient kbd {border-radius:4px;border:1px solid #ced7ca;color:#46614a;background:white;font:600 11px/1.5 var(--sans);padding:2px 6px}
+#tmg-add label {display:grid;gap:4px;margin:12px 0}
+#tmg-add [role=alert] {color:var(--red)}
+#tmg-add .dir-actions {margin-top:16px;justify-content:flex-end}
+@media(min-width:761px) and (max-width:1460px) {
+  #workspace>header .app-sections button {padding-inline:7px;font-size:13px}
+}
+@media(max-width:760px) {
+  #find-patient kbd {display:none}
+  #find-patient {white-space:normal}
+  #tmg-workspace {padding:14px}
+  #tmg-workspace .dir-panel {padding:12px}
+  .dir-tools {gap:10px}
+}
+@media print {#patient-finder[open],#tmg-workspace {display:none!important}}

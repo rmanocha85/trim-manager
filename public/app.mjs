@@ -1,3 +1,4 @@
+import {directoryUI} from './directory-ui.mjs?v=20261217-directory1';
 import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {refreshIdentities} from './patient-identity.mjs?v=20261217-adp1';
 import {documentIntakeUI,PROFILE_FILE_ID} from './intake-ui.mjs?v=20261206-roster-alignment1';
@@ -5,7 +6,7 @@ import {billingUI} from './billing-ui.mjs?v=20261217-adp1';
 import {patientsUI} from './patients-ui.mjs?v=20261217-adp2';
 import {Session,saveIndicator} from './session.mjs?v=20261115-manual1';
 import {clinicRosterUI} from './clinic-roster.mjs?v=20261212-reminders1';
-import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261130-roster-edit1';
+import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261217-directory1';
 import {oatWorkspaceUI} from './oat-workspace.mjs?v=20261212-reminders1';
 import {MaidRepository} from './clinic-roster-repository.mjs?v=20261129-fixes1';
 import {OatRepository,oatClinics} from './oat-roster-repository.mjs?v=20261212-reminders1';
@@ -15,12 +16,19 @@ if(laptopRuntime()){document.title='Work OS Notes';document.querySelector('link[
 const $=id=>document.getElementById(id);
 const requestedSection=new URLSearchParams(location.search).get('section');
 let billing,notes,patients,session,intake,maidRoster,maidRepository,maidSnapshot,maidPending,maidLoad=0,
-  section=['billing','notes','maid',...Object.keys(oatClinics),...facilityNames.keys()].includes(requestedSection)?requestedSection:'patients';
+  section=['billing','notes','tmg','maid',...Object.keys(oatClinics),...facilityNames.keys()].includes(requestedSection)?requestedSection:'patients';
 const oatViews=new Map();
-let facilityView;
+let facilityView,directory;
+function recordsConnection(){return intake?.recordsConnection?.()||billing?.state().adapter;}
+function directorySources(){
+  const adapter=recordsConnection();
+  return {trim:billing.state().roster,...facilityView.directorySources(),
+    maid:maidRepository?.adapter===adapter?maidSnapshot?.roster:null,
+    ...Object.fromEntries([...oatViews].map(([id,view])=>[id,view.directoryRoster(adapter)]))};
+}
 function createOatView(clinic){
   const {title,fileId}=oatClinics[clinic];
-  let repository,pending,version=0;
+  let repository,pending,version=0,loaded;
   const view=oatWorkspaceUI({host:$(clinic+'-workspace'),clinic,title,onChange:status,
     onLink:()=>linkClinicFile(fileId,refresh),
     onReload:async()=>{
@@ -32,16 +40,17 @@ function createOatView(clinic){
       const current=repository;
       ++version;
       const saved=await current.save(action);
+      if(current===repository)loaded=saved.roster;
       return {...saved,local:current.adapter.mode==='local'};
     }
   });
   async function refresh(){
     if(view.state().busy)return;
-    const adapter=intake?.recordsConnection?.()||billing?.state().adapter;
+    const adapter=recordsConnection();
     if(!adapter){view.error('Connect your workspace, then reload '+title+'.');return;}
     if(pending?.adapter===adapter)return pending.promise;
     const preserve=repository?.adapter===adapter,requestVersion=++version;
-    repository=new OatRepository(adapter,clinic);
+    loaded=null;repository=new OatRepository(adapter,clinic);
     view.loading({preserve});
     const request={adapter};pending=request;
     request.promise=(async()=>{
@@ -50,7 +59,7 @@ function createOatView(clinic){
         const data=await Promise.race([repository.load(),new Promise((_,reject)=>{
           timeout=setTimeout(()=>reject(new Error(title+' took too long to load. Please reload.')),30000);
         })]);
-        if(version===requestVersion)view.setRoster(data.roster);
+        if(version===requestVersion){loaded=data.roster;view.setRoster(data.roster);}
       }catch(error){
         if(version!==requestVersion)return;
         if(error.code==='LINK_OAT'){view.error(error.message,{link:true});return;}
@@ -61,12 +70,17 @@ function createOatView(clinic){
     })();
     return request.promise;
   }
-  return {refresh,state:view.state,needsLoad:()=>!repository};
+  return {refresh,state:view.state,directoryRoster:adapter=>repository?.adapter===adapter?loaded:null,needsLoad:()=>!repository};
 }
-function refreshClinics(options){return Promise.all([facilityView.refresh(options),refreshMaid(),...Array.from(oatViews.values(),view=>view.refresh())]);}
+function refreshClinics(options){
+  const tasks=[facilityView.refresh(options),refreshMaid(),...Array.from(oatViews.values(),view=>view.refresh())];
+  const update=()=>directory.sourcesChanged();
+  const done=Promise.all(tasks.map(task=>task.finally(update)));
+  return Promise.all([done,directory.refresh()]);
+}
 async function refreshMaid(){
   if(maidRoster?.state().busy)return;
-  const adapter=intake?.recordsConnection?.()||billing?.state().adapter;
+  const adapter=recordsConnection();
   if(!adapter){maidRoster.error('Connect your workspace, then reload MAID.');return;}
   if(maidPending?.adapter===adapter)return maidPending.promise;
   const preserve=maidRepository?.adapter===adapter,version=++maidLoad,repository=new MaidRepository(adapter);
@@ -97,7 +111,9 @@ function showSection(value){
   const facility = facilityNames.has(value);
   $('il-workspace').hidden = !facility;
   if (facility) void facilityView.load(value);
-  const clinic=facility || ['maid',...oatViews.keys()].includes(value);
+  $('tmg-workspace').hidden=value!=='tmg';
+  if(value==='tmg')directory.activate();
+  const clinic=facility || ['tmg','maid',...oatViews.keys()].includes(value);
   const enteringPatients=value==='patients'&&$('patients-workspace').hidden;
   $('patients-workspace').hidden=value!=='patients';
   if(enteringPatients)patients?.activate();
@@ -125,6 +141,7 @@ function navigate(tab){
 }
 function status(){
   if(!session||!billing)return;
+  directory?.sourcesChanged();
   const states=session.state(),pending=states.filter(s=>s.dirty),errors=states.filter(s=>s.error),busy=session.saving||states.some(s=>s.busy);
   const unfinished=patients?.state().draft;
   if(pending.length&&!session.saving&&session.message&&!session.message.includes('Remaining changes'))session.message='';
@@ -210,7 +227,7 @@ async function start(){
     void refreshClinics();void intake.profiles();void intake.refreshQueue();
     const wanted=new URLSearchParams(location.search).get('section');
     if(wanted==='notes')billing.switchTab('rounds');
-    else showSection(['patients','billing','maid',...oatViews.keys(),...facilityNames.keys()].includes(wanted)?wanted:section);
+    else showSection(['patients','billing','tmg','maid',...oatViews.keys(),...facilityNames.keys()].includes(wanted)?wanted:section);
     status();
     if(section==='patients'){if(patients.state().draft)patients.activate();patients.focusSearch();}
   },saveSession});
@@ -229,7 +246,9 @@ async function start(){
     };
   }
   intake=documentIntakeUI({onProfileStatus:profileStatus,state:()=>billing.state(),notes,onRecordsConnected:refreshClinics,onProfiles:()=>{refreshIdentities(document);refreshIdentities($('patients-workspace').shadowRoot);patients?.refreshProfiles(); }});
+  directory=directoryUI({connection:recordsConnection,sources:directorySources,onChange:status,link:linkClinicFile});
   session=new Session([
+    {name:'TMG',state:directory.state,save:async()=>{}},
     {name:'Roster',state:patients.state,save:patients.save},
     {name:'MAID',state:maidRoster.state,save:async()=>{}},
     {name:'Facility rosters',state:facilityView.state,save:async()=>{}},
@@ -258,7 +277,7 @@ async function start(){
     if(!laptop&&b.dataset.section==='notes'){
       billing.switchTab(lastTab.notes);status();return;
     }
-    if(['patients','maid',...oatViews.keys(),...facilityNames.keys()].includes(b.dataset.section))showSection(b.dataset.section);else billing.switchTab(lastTab[b.dataset.section]);
+    if(['patients','tmg','maid',...oatViews.keys(),...facilityNames.keys()].includes(b.dataset.section))showSection(b.dataset.section);else billing.switchTab(lastTab[b.dataset.section]);
     if(b.dataset.section==='maid'&&!maidSnapshot)void refreshMaid();
     const oat=oatViews.get(b.dataset.section);if(oat?.needsLoad())void oat.refresh();
     status();

@@ -4,7 +4,7 @@ Status: November 29, 2026 changes are implemented locally; release and validatio
 
 ## One product, several apps
 
-Treat TRIM Roster, TRIM Billing, Notes, OAT Fraser Health, OAT Purple and MAID as apps within Work OS. Shared actions use one maintained component and behaviour contract. Each app supplies its record adapter and applicable capabilities. A feature requested in one app must trigger a review of the other applicable apps; it must not trigger unrequested clinical or financial actions.
+Treat TRIM Roster, TRIM Billing, Notes, TMG, OAT Fraser Health, OAT Purple and MAID as apps within Work OS. Shared actions use one maintained component and behaviour contract. Each app supplies its record adapter and applicable capabilities. A feature requested in one app must trigger a review of the other applicable apps; it must not trigger unrequested clinical or financial actions.
 
 The goal is consistent placement, symbols, hover labels, keyboard behaviour, validation, save meaning and feedback. Similar controls must not perform different actions without a clear distinction.
 
@@ -35,6 +35,10 @@ Recording a new hospital return creates a separate medication reconciliation tas
 Marking **Med reconciliation done** records the completion date and removes that stay's reminder. It does not complete admission medication reconciliation/PMHx tasks, resolve another active issue, or create billing or clinical notes. Each later hospital stay gets its own task. Existing historical returns are not backfilled merely by loading the app. Changing a return date starts a fresh reminder; clearing the return date removes that stay's task. Undoing an unsaved return restores its exact previous state and is refused once reconciliation or hospital dates have changed.
 
 Hospital dates remain owned by the TRIM roster, including when opened through Billing's existing roster menu. This task is deliberately absent from Billing/Notes screens and independent OAT, MAID and facility rosters. Return and completion use the existing staged roster save/Save to Drive contract, recovery, conditional writes and hospital-history conflict detection. Contact and MOST controls are unchanged.
+
+## TMG and Find patient
+
+The TMG tab owns a separate panel, searchable history, review list and guarded Add patient form. The workspace footer's Find patient button and Ctrl+K open a temporary search across available rosters. Direct links use the shared name renderer, stored Ava number and authenticated chart route. Search, navigation and copying never save. An identity conflict suppresses the directory link. Missing data or access must remain visible. See [TMG intake and lookup](tmg-directory.md) for matching, release installation and refresh rules.
 
 ## Patient names
 

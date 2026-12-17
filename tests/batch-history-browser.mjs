@@ -28,7 +28,11 @@ try{
  await page.goto(`http://127.0.0.1:${server.address().port}/?connection=manual&section=billing`);await connect();
  await page.locator('[data-day="2026-10-08"]').click();assert.equal(await page.locator('#header-date-value').innerText(),'Thu, Oct 8, 2026');
  await page.locator('[data-tab=routine]').click();assert.equal(await page.locator('#add-patient-section').isVisible(),false);
- const rosterBox=await page.locator('#roster').boundingBox();assert.ok(rosterBox.y+rosterBox.height>820,'Routine list uses available height');
+ // Check the panel itself and clearance above the fixed Work OS footer.
+ const rosterBox=await page.locator('#roster').boundingBox(),area=await page.locator('.roster-area').boundingBox();
+ const bottom=rosterBox.y+rosterBox.height,footer=await page.locator('.app-utility').boundingBox();
+ assert.ok(Math.abs(area.y+area.height-bottom)<1,'Routine list fills its panel');
+ assert.ok(footer.y>=bottom && footer.y-bottom<=48,'Routine panel fits above the footer');
  await page.locator('#routine-batch').click();await page.locator('[data-routine-unit=a]').check();
  assert.equal(await page.locator('[data-routine-patient]').count(),2);assert.match(await page.locator('#routine-review').innerText(),/Needs review · 2/);
  await page.locator('[data-routine-patient]').last().uncheck();assert.equal(await page.locator('#routine-add').innerText(),'Add 114 for 1 patient');

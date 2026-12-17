@@ -1,8 +1,8 @@
 // Shared presentation only. Record owners remain responsible for guarded writes.
 export const fieldCapabilities=Object.freeze({trim:['familyContacts','ava'],billing:['familyContacts','ava'],notes:['familyContacts','ava'],maid:['contacts','ava'],facility:['contacts','ava'],'oat-fh':['phone','ava'],'oat-purple':['phone','ava']});
+export const normalizeSearch=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
 export function searchMatches(query,values){
- const normalized=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
- const words=normalized(query).trim().split(/[\s,]+/).filter(Boolean),text=values.map(normalized).join(' ');
+ const words=normalizeSearch(query).trim().split(/[\s,]+/).filter(Boolean),text=values.map(normalizeSearch).join(' ');
  const digits=String(query).replace(/\D/g,'');
  return words.every(word=>text.includes(word))||(/^[\d\s()+.-]+$/.test(query)&&digits.length>0&&values.some(v=>String(v??'').replace(/\D/g,'').includes(digits)));
 }
