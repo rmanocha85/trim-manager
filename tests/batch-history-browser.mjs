@@ -47,13 +47,21 @@ try{
  assert.equal(cloud.entries.filter(e=>e.date==='2026-10-08').length,3);assert.equal(cloud.entries.flatMap(e=>e.items).filter(i=>i.code==='13334').length,1);
  assert.equal(await page.locator('#undo-routine-batch').count(),0);
  await page.locator('[data-day="2026-10-10"]').click();assert.match(await page.locator('#routine-review').innerText(),/1 due/);assert.match(await page.locator('#routine-review').innerText(),/2 not yet due/);
+ // A visible service date and pending save must leave the last tab reachable.
+ const originalSize=page.viewportSize();
+ for(const width of [1200,1280,1366]){
+  await page.setViewportSize({width,height:900});
+  assert.ok(await page.locator('.app-sections').evaluate(nav=>
+    nav.lastElementChild.dataset.section==='tmg'&&nav.scrollWidth<=nav.clientWidth+1));
+ }
+ await page.setViewportSize(originalSize);
  await page.locator('[data-tab=history]').click();assert.equal(await page.locator('#history-by-date').getAttribute('aria-pressed'),'true');
  const timed=page.locator('.history-code').filter({has:page.locator('[data-history-code="13121"]')});
  assert.match(await timed.innerText(),/Synthetic reason/);assert.match(await timed.innerText(),/ICD-9: 250/);assert.match(await timed.innerText(),/Start 11:10 · End 11:20/);assert.match(await page.locator('#history-content').innerText(),/Synthetic comment/);
  await page.locator('#history-content [data-history-patient="'+patients[0].key+'"]').first().click();
  assert.equal(await page.locator('#history-by-patient').getAttribute('aria-pressed'),'true');assert.match(await page.locator('#history-patient-summary').innerText(),/Thu, Oct 8, 2026/);
  const rows=page.locator('#history-content tbody tr');assert.equal(await rows.count(),2);assert.equal(await rows.last().locator('[data-history-remove]').count(),0);assert.match(await rows.last().innerText(),/Historical synthetic concern/);
- await page.locator('#history-search').fill(patients[1].phn);assert.equal(await page.locator('#history-patient-results [data-history-patient]').count(),1);await page.locator('#history-patient-results [data-history-patient]').click();
+ await page.locator('#history-by-patient').click();await page.locator('#history-search').fill(patients[1].phn);assert.equal(await page.locator('#history-patient-results [data-history-patient]').count(),1);await page.locator('#history-patient-results [data-history-patient]').click();
  assert.match(await page.locator('#history-content').innerText(),/Synthetic reason/);await page.screenshot({path:'work/patient-history-preview.png',fullPage:true});
  await page.locator('[data-history-code="13121"]').click();await local();assert.match(await page.locator('#history-content').innerText(),/Removals waiting to save/);
  await page.locator('#local-changes').click();assert.doesNotMatch(await page.locator('#changes-list').innerText(),/Workspace/);assert.match(await page.locator('#local-changes').innerText(),/Changes pending/);

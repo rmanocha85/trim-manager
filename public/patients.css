@@ -19,8 +19,9 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .roster-table .col-contacts{width:104px}
 .contact-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light)}
 .contact-choices .actions{margin-top:14px}
-#tab-patients .roster-search{position:sticky;top:var(--billing-header-height,80px);z-index:4;background:#f6f7f4;padding:8px 0;margin-bottom:6px}
-@media(max-width:760px){#tab-patients .roster-search{top:0}}
+#tab-patients .roster-search-bar{position:sticky;top:var(--billing-header-height,80px);z-index:4;background:#f6f7f4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:6px}
+#tab-patients .roster-search-bar .roster-search{position:relative;margin:0}
+@media(max-width:760px){#tab-patients .roster-search-bar{top:0}}
 .family-contact-dialog{width:min(360px,90vw);border:1px solid var(--border);border-radius:9px;padding:20px;color:var(--text)}
 .family-contact-dialog::backdrop{background:#0005}
 .family-contact-dialog label{display:grid;gap:4px;margin:10px 0}
@@ -396,9 +397,16 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .patient-actions-menu .flag-toggle{min-height:42px}
 .active-issue-badge .active-issue-icon{width:16px;height:16px}
 /* Draw each priority border inside the row without adding a table column or intercepting clicks. */
-.roster-table .really-urgent-row{position:relative}
-.roster-table .really-urgent-row>td{padding-block:10px;border-bottom-color:transparent}
-.roster-table .really-urgent-row>td:first-child::after{content:"";position:absolute;inset:3px 4px;pointer-events:none;border:1px solid #dd99a6;border-radius:7px}
+#tab-patients{--adp-tint:#f1e9fa;--urgent-tint:#ffe9ee}
+.roster-colour-key{display:flex;gap:9px;margin-left:auto}
+.roster-colour-key span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:600}
+.roster-colour-key svg{width:17px;height:17px}
+.roster-colour-key .adp-key{color:#763e9c;background:var(--adp-tint)}
+.roster-colour-key .urgent-key{color:#a32b48;background:var(--urgent-tint)}
+.roster-table .adp-row{--row-tint:var(--adp-tint)}
+.roster-table .really-urgent-row{--row-tint:var(--urgent-tint)}
+.roster-table :is(.adp-row,.really-urgent-row)>td{background:var(--row-tint)}
+.roster-table :is(.adp-row,.really-urgent-row):hover>td{background:color-mix(in srgb,var(--row-tint) 96%,#213126)}
 .roster-issue-actions .active-issue-badge.really-urgent-flag,
 #active-issue-dialog .issue-priority:has(:checked) .issue-priority-preview{background:#fdf0f2;color:#b43650;border-radius:6px}
 .roster-table .roster-issue-actions .active-issue-badge.really-urgent-flag:is(:hover,:focus-visible){background:#fce8ed;color:#99283f;border-color:#dd99a6}

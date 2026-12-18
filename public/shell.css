@@ -95,15 +95,50 @@
 @media(min-width:761px) and (max-width:1279px){:root{--billing-header-height:118px}#workspace>header{grid-template-areas:"sections date" "actions actions";grid-template-columns:1fr auto;gap:4px 12px}#workspace>header .app-sections{justify-self:start}#workspace>header .header-actions{grid-template-columns:repeat(4,minmax(104px,120px)) 50px 90px}#workspace>header #header-billing-date{justify-self:end}}
 @media(max-width:760px){#workspace>header{grid-template-areas:"sections" "date" "actions";grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px;height:auto}#workspace>header .app-sections{justify-content:flex-start}#workspace>header .header-actions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}#workspace>header #saved-time{text-align:left;height:auto;white-space:normal}#workspace>header #header-billing-date{padding:0}}
 
-/* History has its own always-visible date browser, independent of the service date. */
-.history-date-filter{display:grid;grid-template-columns:minmax(230px,310px) minmax(0,1fr);align-items:center;gap:24px;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
-#history-calendar{min-width:0}.history-date-actions .actions{margin:12px 0}.history-date-actions p:last-child{margin:0}
+/* Billing History filters affect the displayed ledger only, never the service date. */
+#history .page-heading{align-items:center;flex-wrap:wrap;gap:10px}
+#history .page-heading h1{margin:0}
+#history-reset,.history-options button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#history-reset[aria-disabled=true]{color:var(--green);background:transparent;border-color:transparent;cursor:default}
+#history-reset svg,.history-options svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#history-filters,#history-patient-summary{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:15px 18px;margin-bottom:14px}
+#history-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 24px}
+.history-filter{position:relative;min-width:0;font-size:13px}
+.history-options{display:flex;margin-top:6px}
+.history-options button{flex:1 0 auto;border-radius:0;border-color:#b9c6b9;min-height:38px;padding:8px 10px}
+.history-options button+button{margin-left:-1px}
+.history-options button:first-child{border-radius:7px 0 0 7px}
+.history-options button:last-child{border-radius:0 7px 7px 0;flex:2 1 auto;min-width:0}
+.history-options button:last-child span{overflow-wrap:anywhere}
+.history-options button:last-child svg:last-child{width:14px}
+.history-options button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.history-options button[aria-pressed=true]{background:#e7f1e6;border-color:var(--green);box-shadow:inset 0 -2px var(--green);color:var(--dark);z-index:1}
+.history-options button:hover,.history-options button:focus-visible{border-color:var(--green);z-index:2}
+.history-picker{position:absolute;top:calc(100% + 6px);right:0;z-index:5;max-height:calc(100dvh - 165px);overflow:auto;padding:12px;border-radius:10px;border:1px solid #b9c6b9;background:var(--paper);box-shadow:0 6px 22px #162e2029}
+#history-patient-picker{width:min(100%,390px)}
+#history-search{width:100%}
+#history-patient-results{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:8px;max-height:250px;overflow:auto;padding:3px}
+#history-patient-results [data-history-patient]{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;text-align:left;padding:9px;border-color:transparent;overflow-wrap:anywhere}
+#history-patient-results small{font-size:12px;color:#57645b;font-weight:450}
+#history-patient-results [aria-pressed=true]{border-color:var(--green);background:var(--pale)}
+#history-calendar{width:min(100%,322px)}
 #history-calendar .calendar-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 #history-calendar .calendar-heading button{height:32px;width:32px;padding:0;font-size:22px}
-#history-calendar .calendar-days button{min-height:36px;font-size:13px}
-#history-calendar .calendar-days button[aria-pressed=true],#history-date-clear[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
-#history-calendar .calendar-days button.has-billing:after{background:currentColor}
-@media(max-width:600px){.history-date-filter{grid-template-columns:1fr;padding:14px;gap:14px}#history-calendar{max-width:360px;width:100%}}
+#history-calendar .calendar-days button{min-height:33px;font-size:13px}
+#history-calendar .calendar-days button:not([aria-pressed=true]):hover{background:var(--pale)}
+#history-calendar .calendar-days button.has-billing:after{background:currentColor;width:5px;height:5px;left:calc(50% - 2.5px)}
+#history-calendar .hint{margin:9px 0 0;font-size:12px}
+.history-scope{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;overflow-wrap:anywhere}
+.history-scope h2{margin:0;font-size:17px}
+#history-date-status,#history-record-count,#history-patient-notes p{color:#55665a;font-size:13px}
+#history-date-status:before{content:"·";margin-right:10px}
+#history-record-count{margin-left:auto;font-variant-numeric:tabular-nums}
+#history-patient-notes p{margin:5px 0 0}
+@media(max-width:560px){
+  #history-filters{padding:12px}
+  .history-options button{padding-inline:6px;gap:4px;font-size:12px}
+  .history-options svg:first-child{display:none}
+}
 /* Focused connection prompt; account/file recovery stays available on demand. */
 #connection-dialog{width:438px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 40px);overflow:auto;border:1px solid #dce5dd;border-radius:18px;background:#fffefa;color:#23382d;box-shadow:0 16px 50px #20352b22}
 #connection-dialog::backdrop{background:#20352b70;backdrop-filter:blur(3px)}
@@ -176,8 +211,17 @@ body:has(#connection-dialog[open]) #gate .gate-card{visibility:hidden}
 #document-intake-queue[aria-label]{width:40px;justify-content:center;position:relative}
 #document-intake-queue[aria-label] svg{width:20px;height:20px}
 
-#workspace>header .app-sections{min-width:0;max-width:100%;overflow-x:auto;box-sizing:border-box}
+#workspace>header .app-sections{min-width:0;max-width:100%;overflow-x:auto;box-sizing:border-box;justify-self:stretch}
+#workspace>header .app-sections [data-section=tmg]{margin-inline-start:auto}
+@media(min-width:1200px){
+  #workspace>header{grid-template-columns:minmax(0,1fr) auto auto}
+  #workspace>header:has(#header-billing-date[hidden]){grid-template-areas:"sections actions";grid-template-columns:minmax(0,1fr) auto}
+}
 #workspace>header .app-sections button{flex:none;min-height:44px}
+/* Leave space for the service date and the pending Save to Drive button. */
+@media(min-width:1200px) and (max-width:1340px){
+  #workspace>header:has(#header-billing-date:not([hidden])) .app-sections button{padding-inline:4px;font-size:12px}
+}
 
 #document-intake-queue[data-batch]:not(.intake-attention){background:#e5f1e8;color:#245737;font-weight:700}
 @keyframes intake-spin{to{transform:rotate(1turn)}}

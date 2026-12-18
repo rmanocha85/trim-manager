@@ -52,6 +52,7 @@ const countReads=()=>requests.filter(r=>r.endsWith('/api/tmg/roster')).length;
 try {
   assert.equal((await fetch(origin+'/api/tmg/roster')).status,401);
   await page.goto(origin+'/?section=tmg');
+  assert.deepEqual(await page.locator('.app-sections button').evaluateAll(tabs=>tabs.map(b=>b.dataset.section).slice(-2)),['pleasantview','tmg']);
   await t.getByText('1,062 active',{exact:false}).waitFor();
   assert.equal(await input.evaluate(el=>document.activeElement===el),true);
   assert.equal(await t.locator('tbody tr').count(),0);
