@@ -34,8 +34,9 @@ try{
  await page.locator('#history-patient-results [data-history-patient]').click();assert.equal(await page.locator('#history-content tbody tr').count(),4);
  assert.match(await page.locator('#history-content').innerText(),/Sep 5, 2026/);assert.match(await page.locator('#history-content').innerText(),/Sep 19, 2026/);
  assert.match(await page.locator('#history-patient-summary').innerText(),/Oct 10, 2026/);
- await page.locator('#history-by-date').click();await page.locator('[data-history-patient="roster:synthetic"]').first().click();
- assert.equal(await page.locator('#history-content tbody tr').count(),4);assert.equal(await page.locator('#history-patient-results [data-history-patient]').count(),1);
+ assert.equal(await page.locator('#history-record-count').innerText(),'1 patient · 4 records');
+ await page.locator('#history-by-date').click();await page.locator('#history-content [data-history-patient="roster:synthetic"]').first().click();
+ assert.equal(await page.locator('#history-content tbody tr').count(),4);assert.equal(await page.locator('#history-patient-picker').isVisible(),false);
  await page.locator('[data-section="billing"]').click();await page.locator('[data-tab=review]').click();
  assert.equal(await page.locator('#review-issues [data-review-entry]').count(),1);
  assert.match(await page.locator('#review-issues').innerText(),/Sep 22, 2026/);

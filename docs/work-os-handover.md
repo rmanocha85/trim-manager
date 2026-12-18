@@ -4,9 +4,11 @@ Updated Thursday, December 17, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
+**December 17 Billing History, Roster and navigation.** Implemented and checked locally with synthetic records. Deployment verification pending. **Show all history** clears both patient and date filters. TMG is the last app tab. ADP rows are lavender. Very urgent rows are rose without an outline. Rose wins when both apply and both icons remain visible.
+
 **December 17 TMG and Find patient.** Published and verified. TMG loads the private panel after connection. Use **Connect TMG roster** for a first-time Google file grant when prompted. The footer button or Ctrl+K searches all loaded rosters. Verified overlaps display together, unresolved identities stay separate and Review shows the reason. The local assistant lookup is installed on this computer. See [directory intake and lookup](tmg-directory.md). The separate laptop Notes checkout remains untouched.
 
-**December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Really urgent uses a smaller flag and a thin rose border. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
+**December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
 

@@ -44,11 +44,9 @@ function refreshFeedback(){clearTimeout(driveFeedbackTimer);driveFeedback.textCo
 const headerDate=document.createElement('div');headerDate.id='header-billing-date';headerDate.setAttribute('aria-live','polite');headerDate.innerHTML='<small>Billing for</small><strong id="header-date-value"></strong>';document.querySelector('.app-sections').after(headerDate);
 const routineViews=document.createElement('div');routineViews.id='routine-views';routineViews.className='view-tabs';routineViews.hidden=true;routineViews.innerHTML='<button id="routine-individual" aria-pressed="true">Individual</button><button id="routine-batch" aria-pressed="false">Batch by unit/floor</button>';$('billing-lock').after(routineViews);
 const routinePanel=document.createElement('section');routinePanel.id='routine-batch-panel';routinePanel.hidden=true;routinePanel.innerHTML='<div class="card"><h2>Choose units / floors</h2><p class="hint">Active TRIM Patients only. Counts use the selected billing date.</p><div id="routine-units"></div></div><div class="card"><h2>Review patients you saw</h2><div id="routine-review"></div><div class="batch-build-actions"><button id="routine-add" class="primary" disabled>Add 114 for 0 patients</button><p class="hint">Adds to local changes only. Save the session to Drive when finished.</p></div><div id="routine-result" role="status"></div></div>';$('billing').append(routinePanel);
-const historyViews=document.createElement('div');historyViews.className='view-tabs';historyViews.innerHTML='<button id="history-by-date" aria-pressed="true">By date</button><button id="history-by-patient" aria-pressed="false">By patient</button>';$('history-content').before(historyViews);
-const historyFilters=document.createElement('section');historyFilters.className='history-date-filter';historyFilters.setAttribute('aria-label','Browse billing history by date');historyFilters.innerHTML='<div id="history-calendar" aria-label="History calendar"><div class="calendar-heading"><button id="history-month-prev" aria-label="Previous history month">‹</button><strong id="history-calendar-month" aria-live="polite"></strong><button id="history-month-next" aria-label="Next history month">›</button></div><div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="history-calendar-days" class="calendar-days"></div></div><div class="history-date-actions"><p id="history-date-status" class="hint" role="status">Showing all dates</p><div class="actions"><button id="history-date-calendar">Today</button><button id="history-date-clear" aria-pressed="true">All dates</button></div><p class="hint">Select a day to view its billing. Dots mark dates with records.</p></div>';historyViews.after(historyFilters);
-const historySearch=document.createElement('section');historySearch.id='history-patient-picker';historySearch.hidden=true;historySearch.innerHTML='<label><span class="sr-only">Search patients</span><input aria-label="Search patients" id="history-search" type="search" placeholder="Search name or PHN" autocomplete="off"></label><div id="history-patient-results"></div><div id="history-patient-summary"></div>';$('history-content').before(historySearch);enhanceSearch(document);
+enhanceSearch(document);
 const startingDates=document.createElement('details');startingDates.id='starting-dates';const baselineHeading=$('baseline-patient').closest('.card').querySelector('h2');startingDates.innerHTML='<summary>Historical starting dates / corrections <span id="baseline-needed-count"></span></summary><p id="baseline-needed-status"></p><label class="check-line"><input id="baseline-show-all" type="checkbox"> Show all patients / correct a starting date</label>';baselineHeading.before(startingDates);let baselineNode=baselineHeading.nextSibling;baselineHeading.remove();while(baselineNode){const next=baselineNode.nextSibling;startingDates.append(baselineNode);if(baselineNode.id==='baseline-list')break;baselineNode=next;}startingDates.querySelector('p:not([id])').textContent='Only needed when there is no known qualifying billing date. Saved billings update routine due dates automatically.';const savedStartingDates=document.createElement('details');savedStartingDates.innerHTML='<summary>Saved starting dates</summary>';$('baseline-list').before(savedStartingDates);savedStartingDates.append($('baseline-list'));
-let routineView='individual',routineUnits=new Set(),routineExcluded=new Set(),routineReceipt=null,historyView='date',historyPatient=null,historyDate='',historyMonth=today().slice(0,7);
+let routineView='individual',routineUnits=new Set(),routineExcluded=new Set(),routineReceipt=null,historyPatient=null,historyDate='',historyMonth=today().slice(0,7);
 let savedBase=null,billingMode='concern',lastChecked=null,driveReachable=false,ocrBusy=false,ocrRun=0,ocrAbort=null,imageURL=null;
 const localChanges=()=>dirty&&ledger&&savedBase?sessionChanges(savedBase,ledger):[];
 function checkedDrive(){driveReachable=true;lastChecked=new Date();}
@@ -340,8 +338,9 @@ function renderReview(){
   $('review-issues').querySelectorAll('[data-review-entry]').forEach(b=>b.onclick=()=>openEntry(b.dataset.reviewEntry));
 }
 function sourceLabel(sources){return (sources||[]).map(s=>`${esc(s.file||'Source scan')} · page ${esc(s.page)}`).join('; ');}
-function historyPatientLink(key,fallback='Patient'){
-  return '<button class="text-button history-patient-link" data-history-patient="'+esc(key)+'">'+esc(patientName(person(key)||ledger.patients[key]||fallback))+'</button>'+nameCopy(person(key)||ledger.patients[key]||fallback);
+function historyPatientLink(byKey,key,fallback='Patient'){
+  const p=byKey.get(key)||ledger.patients[key]||fallback;
+  return '<button class="text-button history-patient-link" data-history-patient="'+esc(key)+'">'+esc(patientName(p))+'</button>'+nameCopy(p);
 }
 function historyCodeHTML(i,e,imported=false){
   // Show stored per-charge values. A legacy usual-code fallback is labelled,
@@ -355,9 +354,9 @@ function historyCodeHTML(i,e,imported=false){
     (i.start||i.end||codeInfo(i.code)?.timed||i.customTimed?'<small class="history-code-time">'+(i.start||i.end?'Start '+esc(i.start||'not recorded')+' · End '+esc(i.end||'not recorded'):'Time not recorded')+'</small>':'')+
     '</span>'+(!imported&&!e.batchId?'<button class="text-button danger" data-history-remove="'+esc(e.id)+'" data-history-code="'+esc(i.code)+'">Remove ×</button>':'')+'</div>';
 }
-function historyTable(records){
+function historyTable(records,byKey){
   return '<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Date</th><th>Patient</th><th>Billing details</th><th>Status</th><th></th></tr></thead><tbody>'+
-    records.map(({e,imported})=>'<tr><td>'+esc(formatDate(e.date))+'</td><td>'+historyPatientLink(e.patientKey,e.name)+'</td><td>'+
+    records.map(({e,imported})=>'<tr><td>'+esc(formatDate(e.date))+'</td><td>'+historyPatientLink(byKey,e.patientKey,e.name)+'</td><td>'+
       (imported?(e.codes||[]).map(code=>historyCodeHTML(e.items?.find(i=>i.code===code)||{code,diagnosis:e.diagnosis||e.icd9||''},e,true)).join(''):e.items.map(i=>historyCodeHTML(i,e,Boolean(e.correctionOf))).join(''))+
       (imported&&e.reason?'<p class="history-comment">'+esc(e.reason)+'</p>':'')+
       (e.comment?'<p class="history-comment">Comment: '+esc(e.comment)+'</p>':'')+
@@ -376,45 +375,87 @@ function openPatientBilling(key){
   switchTab('billing');
   $('editor').scrollIntoView({block:'nearest'});
 }
+function closeHistoryPickers(restoreFocus=false){
+  for(const button of $('history-filters').querySelectorAll('[aria-expanded="true"]')){
+    button.setAttribute('aria-expanded','false');
+    $(button.getAttribute('aria-controls')).hidden=true;
+    if(restoreFocus)button.focus({preventScroll:true});
+  }
+  $('history-search').value='';
+  $('history-patient-results').replaceChildren();
+}
 function showPatientHistory(key,allDates=false){
-  const group=patientHistoryGroups(ledger,people()).find(g=>g.keys.has(key));
-  if(allDates)historyDate='';historyPatient=group?.patient.key||key;historyView='patient';$('history-search').value=group?.patient.name||person(key)?.name||ledger.patients[key]?.name||'';switchTab('history');
+  closeHistoryPickers();
+  if(allDates){historyDate='';historyMonth=today().slice(0,7);}
+  historyPatient=key;
+  switchTab('history');
+  $('workspace').scrollTop=0;
+  $('history-by-patient').focus({preventScroll:true});
 }
-function renderHistoryCalendar(){
-  $('history-calendar-month').textContent=new Intl.DateTimeFormat('en-CA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(historyMonth+'-01T12:00:00Z'));
-  const groups=historyView==='patient'?patientHistoryGroups(ledger,people()).find(g=>g.keys.has(historyPatient)):null;
-  const days=new Set([...ledger.entries,...ledger.historicalBillings||[],...heldImports(ledger)].filter(e=>historyView!=='patient'||groups?.keys.has(e.patientKey)).map(e=>e.date));
-  $('history-calendar-days').innerHTML=calendarDays(historyMonth).map(d=>d?'<button data-history-day="'+d+'" aria-label="'+esc(new Intl.DateTimeFormat('en-CA',{dateStyle:'full',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')))+(days.has(d)?', billing recorded':'')+'" aria-pressed="'+(historyDate===d)+'" '+(d===today()?'aria-current="date"':'')+' class="'+(days.has(d)?'has-billing':'')+'">'+Number(d.slice(-2))+'</button>':'<span></span>').join('');
-  $('history-calendar-days').querySelectorAll('[data-history-day]').forEach(b=>b.onclick=()=>{historyDate=b.dataset.historyDay;renderHistory();});
-}
-function renderHistory(){
-  renderHistoryCalendar();
-  $('history-date-status').textContent=historyDate?'Showing billings for '+formatDate(historyDate):'Showing all dates';$('history-date-clear').setAttribute('aria-pressed',String(!historyDate));
-  const patientMode=historyView==='patient';
-  $('history-by-date').setAttribute('aria-pressed',String(!patientMode));$('history-by-patient').setAttribute('aria-pressed',String(patientMode));
-  $('history-patient-picker').hidden=!patientMode;
-  const groups=patientHistoryGroups(ledger,people()),group=groups.find(g=>g.keys.has(historyPatient));
-  if(group)historyPatient=group.patient.key;
+function renderHistoryChoices(){
+  const groups=patientHistoryGroups(ledger,people());
   const pts=groups.map(g=>g.patient).filter(p=>matchesPatientSearch(p,$('history-search').value)).sort((a,b)=>a.name.localeCompare(b.name));
-  $('history-patient-results').innerHTML=pts.map(p=>'<div class="history-patient-choice"><button data-history-patient="'+esc(p.key)+'" aria-pressed="'+(historyPatient===p.key)+'"><strong>'+esc(patientName(p))+'</strong><small>PHN '+esc(p.phn||'not recorded')+'</small></button>'+nameCopy(p)+'</div>').join('')||'<p>No matching patients.</p>';
-  const p=group?.patient,last=group?[...group.keys].map(key=>lastBilling(ledger,key)).filter(Boolean).sort().at(-1):null;
-  $('history-patient-summary').innerHTML=patientMode&&p?'<h2>'+esc(patientName(p))+nameCopy(p)+'</h2><p>Last recorded billing: <strong>'+esc(last?formatDate(last):'Unknown')+'</strong></p>'+
+  $('history-patient-results').innerHTML=pts.map(p=>'<div class="history-patient-choice"><button data-history-patient="'+esc(p.key)+'" aria-pressed="'+(historyPatient===p.key)+'"><strong>'+esc(patientName(p))+'</strong><small>PHN '+esc(p.phn||'not recorded')+'</small></button>'+nameCopy(p)+'</div>').join('')||'<p role="status">No matching patients.</p>';
+  $('history-patient-results').scrollTop=0;
+}
+function renderHistoryCalendar(group=patientHistoryGroups(ledger,people()).find(g=>g.keys.has(historyPatient))){
+  $('history-calendar-month').textContent=new Intl.DateTimeFormat('en-CA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(historyMonth+'-01T12:00:00Z'));
+  const records=[...ledger.entries,...(ledger.corrections||[]),...(ledger.historicalBillings||[])];
+  if(!historyPatient)records.push(...heldImports(ledger));
+  const days=new Set(records.filter(e=>!historyPatient||group?.keys.has(e.patientKey)).map(e=>e.date));
+  const format=new Intl.DateTimeFormat('en-CA',{dateStyle:'full',timeZone:'UTC'}),now=today();
+  $('history-calendar-days').innerHTML=calendarDays(historyMonth).map(d=>d?'<button data-history-day="'+d+'" aria-label="'+esc(format.format(new Date(d+'T12:00:00Z')))+(days.has(d)?', billing recorded':'')+'" aria-pressed="'+(historyDate===d)+'" '+(d===now?'aria-current="date"':'')+' class="'+(days.has(d)?'has-billing':'')+'">'+Number(d.slice(-2))+'</button>':'<span></span>').join('');
+}
+function renderHistoryScope(group,count,patientCount){
+  const p=group?.patient,patientMode=Boolean(historyPatient),all=!patientMode&&!historyDate;
+  const patientLabel=p?patientName(p):'Patient unavailable';
+  const isToday=historyDate===today(),customDate=Boolean(historyDate)&&!isToday;
+  const reset=$('history-reset');
+  reset.setAttribute('aria-disabled',String(all));
+  reset.querySelector('span').textContent=all?'Showing all history':'Show all history';
+  reset.querySelector('path').setAttribute('d',all?'m4 12 5 5L20 6':'M3 11a9 9 0 1 1 2.5 7.3M3 4v7h7');
+  $('history-by-date').setAttribute('aria-pressed',String(!patientMode));
+  $('history-by-patient').setAttribute('aria-pressed',String(patientMode));
+  $('history-by-patient').querySelector('span').textContent=patientMode?patientLabel:'Find patient';
+  $('history-by-patient').setAttribute('aria-label',patientMode?'Change patient, '+patientLabel+' selected':'Find patient');
+  $('history-date-clear').setAttribute('aria-pressed',String(!historyDate));
+  $('history-date-calendar').setAttribute('aria-pressed',String(isToday));
+  $('history-date-picker').setAttribute('aria-pressed',String(customDate));
+  $('history-date-picker').querySelector('span').textContent=customDate?formatDate(historyDate):'Pick date';
+  $('history-patient-summary').querySelector('h2').innerHTML=patientMode?esc(patientLabel)+(p?nameCopy(p):''):'All patients';
+  $('history-date-status').textContent=historyDate?formatDate(historyDate):'All dates';
+  $('history-record-count').textContent=count?patientCount+' patient'+(patientCount===1?'':'s')+' · '+count+' record'+(count===1?'':'s'):'0 records';
+  const last=group?[...group.keys].map(key=>lastBilling(ledger,key)).filter(Boolean).sort().at(-1):null;
+  $('history-patient-notes').innerHTML=p?'<p>Last recorded billing: <strong>'+esc(last?formatDate(last):'Unknown')+'</strong></p>'+
     (ledger.baselines[p.key]?'<p class="hint">Starting date: '+esc(formatDate(ledger.baselines[p.key].date))+' (no charge details recorded for this starting date).</p>':'')+
     (group.keys.size>1?'<p class="hint">Includes earlier billing recorded before the PHN was added. Original records are preserved.</p>':''):'';
+}
+function renderHistory(){
+  const patients=people(),byKey=new Map(patients.map(p=>[p.key,p]));
+  const groups=patientHistoryGroups(ledger,patients),group=groups.find(g=>g.keys.has(historyPatient));
+  if(group)historyPatient=group.patient.key;
+  const patientMode=Boolean(historyPatient);
+  renderHistoryCalendar(group||null);
+  if(!$('history-patient-picker').hidden)renderHistoryChoices();
   const matches=e=>(!patientMode||Boolean(group?.keys.has(e.patientKey)))&&(!historyDate||e.date===historyDate);
   const entries=newestBillingFirst([...ledger.entries,...ledger.corrections||[]]).filter(matches),historical=[...(ledger.historicalBillings||[])].filter(matches).sort((a,b)=>b.date.localeCompare(a.date));
   const currentRows=entries.map(e=>({e,imported:false})),oldRows=historical.map(e=>({e,imported:true}));
+  // Count confirmed identities once, even across a recorded change of patient key.
+  const identity=new Map();
+  for(const g of groups)for(const key of g.keys)identity.set(key,g.patient.key);
+  const records=[...currentRows,...oldRows];
+  renderHistoryScope(group,records.length,new Set(records.map(({e})=>identity.get(e.patientKey)||e.patientKey)).size);
   if(patientMode){
-    $('history-content').innerHTML=historyPatient?'<div class="card"><h2>Patient billing history</h2>'+historyTable([...currentRows,...oldRows].sort((a,b)=>b.e.date.localeCompare(a.e.date)||String(b.e.createdAt||'').localeCompare(String(a.e.createdAt||''))))+'</div>':'<div class="card empty">Select a patient to see their previous billings.</div>';
+    records.sort((a,b)=>b.e.date.localeCompare(a.e.date)||String(b.e.createdAt||'').localeCompare(String(a.e.createdAt||'')));
+    $('history-content').innerHTML='<div class="card">'+historyTable(records,byKey)+'</div>';
   }else{
     const held=heldImports(ledger).filter(h=>!historyDate||h.date===historyDate);
-    $('history-content').innerHTML='<div class="card"><h2>Billing records</h2><p class="hint">Newest billing date first.</p>'+historyTable(currentRows)+'</div><div class="card"><h2>Already billed · '+historical.length+' imported records</h2><p>Read-only. Missing historical details are not inferred.</p>'+historyTable(oldRows)+'</div>'+
+    $('history-content').innerHTML='<div class="card"><h2>Billing records</h2><p class="hint">Newest billing date first.</p>'+historyTable(currentRows,byKey)+'</div><div class="card"><h2>Already billed · '+historical.length+' imported records</h2><p>Read-only. Missing historical details are not inferred.</p>'+historyTable(oldRows,byKey)+'</div>'+
       '<div class="card"><h2>Held for clarification · '+held.length+'</h2><p>Not charges. Not included in reports or next-billing calculations.</p>'+held.map(h=>'<div class="history-row"><span>'+esc(formatDate(h.date))+' · '+esc(patientName(h.name))+nameCopy(h.name)+'<br>'+esc(h.reason)+'<br><small>'+sourceLabel([h.source])+'</small></span></div>').join('')+'</div>'+
       (historyDate?'':ledger.batches.map(b=>'<div class="card"><h3>'+esc(formatDate(b.from))+' → '+esc(formatDate(b.to))+'</h3><p>'+b.entryIds.length+' entries · Sent to Suzy '+esc(formatTimestamp(b.handedOverAt))+'</p></div>').join(''));
   }
   const recent=(ledger.cancellations||[]).filter(c=>!c.undoneAt&&!savedBase?.cancellations?.some(b=>b.id===c.id)&&matches(c.before));
   if(recent.length)$('history-content').insertAdjacentHTML('afterbegin','<section class="card history-removals"><h3>Removals waiting to save</h3><p>These changes are in this tab until you save the session to Drive.</p>'+recent.map(c=>'<div class="history-row"><span>'+esc(patientName(ledger.patients[c.before.patientKey]||'Patient'))+' · '+esc(formatDate(c.before.date))+'<small>Removed: '+c.before.items.filter(i=>!c.after?.items.some(a=>a.code===i.code)).map(i=>esc(i.code.replace(/^0+/,''))).join(', ')+'</small></span><button data-history-undo="'+esc(c.id)+'">Undo removal</button></div>').join('')+'</section>');
-  $('history').querySelectorAll('[data-history-patient]').forEach(b=>b.onclick=()=>showPatientHistory(b.dataset.historyPatient));
   $('history-content').querySelectorAll('[data-correction]').forEach(b=>b.onclick=safe(()=>correctionsUI.open(b.dataset.correction)));
   $('history-content').querySelectorAll('[data-history-remove]').forEach(b=>b.onclick=safe(()=>cancelCode(b.dataset.historyRemove,b.dataset.historyCode||null)));
   $('history-content').querySelectorAll('[data-history-undo]').forEach(b=>b.onclick=safe(()=>undoCancellation(b.dataset.historyUndo)));
@@ -499,12 +540,82 @@ $('routine-add').onclick=safe(()=>{
   guardWrite();const keys=selectedRoutineCandidates().map(c=>c.patient.key);
   const result=addRoutineBatch(ledger,people(),date(),keys);commit(result.ledger);routineReceipt=result.receipt;routineExcluded.clear();renderRoutineBatch();renderCalendar();renderHistory();notice(keys.length+' routine 114 billings added locally. Save the session to Drive when finished.');
 });
-$('history-by-date').onclick=()=>{historyView='date';renderHistory();};
-$('history-by-patient').onclick=()=>{historyView='patient';renderHistory();};
-$('history-search').oninput=()=>renderHistory();
-for(const [id,offset]of [['history-month-prev',-1],['history-month-next',1]])$(id).onclick=()=>{const month=new Date(historyMonth+'-01T12:00:00Z');month.setUTCMonth(month.getUTCMonth()+offset);historyMonth=month.toISOString().slice(0,7);renderHistoryCalendar();};
-$('history-date-clear').onclick=()=>{historyDate='';renderHistory();};
-$('history-date-calendar').onclick=()=>{historyDate=today();historyMonth=historyDate.slice(0,7);renderHistory();};
+function setHistoryDate(day){
+  closeHistoryPickers();
+  historyDate=day;
+  if(day)historyMonth=day.slice(0,7);
+  renderHistory();
+}
+$('history-reset').onclick=()=>{
+  if(!historyDate&&!historyPatient)return;
+  historyPatient=null;
+  historyMonth=today().slice(0,7);
+  setHistoryDate('');
+};
+$('history-by-date').onclick=()=>{closeHistoryPickers();historyPatient=null;renderHistory();};
+$('history-date-clear').onclick=()=>setHistoryDate('');
+$('history-date-calendar').onclick=()=>setHistoryDate(today());
+$('history').addEventListener('click',event=>{
+  const patient=event.target.closest('[data-history-patient]');
+  if(patient)showPatientHistory(patient.dataset.historyPatient);
+});
+for(const button of $('history-filters').querySelectorAll('button[aria-controls]')){
+  button.onclick=()=>{
+    const picker=$(button.getAttribute('aria-controls')),opening=picker.hidden;
+    closeHistoryPickers();
+    if(!opening)return;
+    button.setAttribute('aria-expanded','true');
+    picker.hidden=false;
+    if(picker===$('history-patient-picker')){
+      renderHistoryChoices();
+      $('history-search').focus({preventScroll:true});
+    }else{
+      historyMonth=(historyDate||today()).slice(0,7);
+      renderHistoryCalendar();
+      const days=$('history-calendar-days');
+      (days.querySelector('[aria-pressed=true]')||days.querySelector('[aria-current=date]')||days.querySelector('button')).focus({preventScroll:true});
+    }
+  };
+}
+for(const type of ['pointerdown','focusin'])document.addEventListener(type,event=>{
+  const open=$('history-filters').querySelector('[aria-expanded=true]');
+  if(open&&!open.contains(event.target)&&!$(open.getAttribute('aria-controls')).contains(event.target))closeHistoryPickers();
+});
+$('history-filters').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&$('history-filters').querySelector('[aria-expanded=true]')){
+    event.preventDefault();closeHistoryPickers(true);return;
+  }
+  if(event.target.matches('[data-history-day]')){
+    const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
+    if(!delta)return;
+    event.preventDefault();
+    const day=new Date(event.target.dataset.historyDay+'T12:00:00Z');
+    day.setUTCDate(day.getUTCDate()+delta);
+    const iso=day.toISOString().slice(0,10);
+    if(!iso.startsWith(historyMonth)){historyMonth=iso.slice(0,7);renderHistoryCalendar();}
+    $('history-calendar-days').querySelector('[data-history-day="'+iso+'"]').focus();
+  }else if(event.target.matches('#history-search,[data-history-patient]')){
+    const options=[...$('history-patient-results').querySelectorAll('[data-history-patient]')];
+    if(event.key==='Enter'&&event.target===$('history-search')&&options.length===1){
+      event.preventDefault();options[0].click();
+    }else if(['ArrowDown','ArrowUp'].includes(event.key)){
+      event.preventDefault();
+      const next=options.indexOf(event.target)+(event.key==='ArrowDown'?1:-1);
+      (next<0?$('history-search'):options[next])?.focus();
+    }
+  }
+});
+$('history-search').oninput=renderHistoryChoices;
+$('history-calendar-days').onclick=event=>{
+  const day=event.target.closest('[data-history-day]');
+  if(day){setHistoryDate(day.dataset.historyDay);$('history-date-picker').focus({preventScroll:true});}
+};
+for(const [id,offset]of [['history-month-prev',-1],['history-month-next',1]])$(id).onclick=()=>{
+  const month=new Date(historyMonth+'-01T12:00:00Z');
+  month.setUTCMonth(month.getUTCMonth()+offset);
+  historyMonth=month.toISOString().slice(0,7);
+  renderHistoryCalendar();
+};
 $('baseline-show-all').onchange=()=>renderSettings();
 $('connect').onclick=openConnectionDialog;
 $('local-option').hidden=!laptopRuntime();

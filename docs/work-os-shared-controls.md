@@ -12,7 +12,7 @@ The default Work OS entry opens TRIM Roster (All patients). After connection and
 
 In the combined TRIM Roster, render **My Patients** first and **Other Patients** in a separate section below the entire panel. Within each ownership group, Palliative patients comes first, followed by Active issues, outstanding hospital-return tasks, outstanding admission tasks and unit sections; search preserves these boundaries. Use ICD codes for the panel and Doctor for other patients. The owning roster collection determines membership, never the name, unit, prior billing or presence of a clinical profile. My/Other tabs remain scoped. Concern Billing intentionally remains a coverage search; Routine Billing and routine Notes retain their existing panel scope. Other clinic rosters are independent and do not inherit TRIM ownership.
 
-Palliative patients remain first even with pending admission or hospital-return tasks; their task icons stay in the palliative row. Patients with both palliative and active-issue flags retain their existing appearance in both sections, with independent row editors and unchanged task ownership. Search and My/Other tabs preserve this order. Expanded active-issue descriptions align with the patient name now that copy controls follow the name.
+Palliative patients remain first even with pending admission or hospital-return tasks; their task icons stay in the palliative row. Patients with both palliative and active-issue flags retain both icons in both sections, with independent row editors and unchanged task ownership. Search and My/Other tabs preserve this order. Expanded active-issue descriptions align with the patient name now that copy controls follow the name.
 
 ## TRIM palliative priority
 
@@ -23,6 +23,8 @@ Use the normal roster draft and Save to Drive workflow. Review a simultaneous pa
 ## TRIM active issue priority
 
 **Really urgent** is a checkbox in the existing Active issue editor. It belongs to the issue (`activeIssue.reallyUrgent`), independent of the palliative heart and psychiatric flag. Only an active issue with an explicit true value gets priority. Older records open unchecked. Editing the wording preserves priority, and unchecking the box keeps the issue open. Resolving preserves priority in the history, undo restores it and a new issue starts unchecked. Never infer priority from the text or from other flags.
+
+Only TRIM Roster applies full-row tints. Use the same ADP and really urgent predicates as the icons. Apply rose for an explicitly urgent active issue, otherwise lavender for ADP. The same patient keeps the same tint across sections. Ordinary palliative and active-issue rows retain the standard background. Tints and the colour key are display only.
 
 Use the existing draft recovery, Update issue, change review and Save to Drive steps. A priority-only edit appears in pending changes. Concurrent edits to the same issue require a choice between the complete issue versions. Unrelated field edits still merge. Past lists stay read-only. The Billing menu opens the same Roster editor. This setting leaves billing, messages, Notes, visit lists and independent clinic reminders unchanged.
 
@@ -38,7 +40,7 @@ Hospital dates remain owned by the TRIM roster, including when opened through Bi
 
 ## TMG and Find patient
 
-The TMG tab owns a separate panel, searchable history, review list and guarded Add patient form. The workspace footer's Find patient button and Ctrl+K open a temporary search across available rosters. Direct links use the shared name renderer, stored Ava number and authenticated chart route. Search, navigation and copying never save. An identity conflict suppresses the directory link. Missing data or access must remain visible. See [TMG intake and lookup](tmg-directory.md) for matching, release installation and refresh rules.
+TMG is the final app button in the shared header. The TMG tab owns a separate panel, searchable history, review list and guarded Add patient form. The workspace footer's Find patient button and Ctrl+K open a temporary search across available rosters. Direct links use the shared name renderer, stored Ava number and authenticated chart route. Search, navigation and copying never save. An identity conflict suppresses the directory link. Missing data or access must remain visible. See [TMG intake and lookup](tmg-directory.md) for matching, release installation and refresh rules.
 
 ## Patient names
 
@@ -87,6 +89,8 @@ Name, PHN and phone copy buttons sit to the right of their value (or phone icon)
 Shared controls do not require all apps to expose all features. Billing's left patient cards contain identity/chart links, family calling, the full current Roster menu and an icon-only patient history shortcut. General management opens the existing Roster workflow; returning to Billing retains unfinished billing. Contact/Ava writes retain the shared scoped-save contract. Ambiguous or missing roster owners have no editing actions.
 
 The right panel starts with the selected room, patient name and service date aligned with patient search. It contains billing codes, reason/ICD/time entry and billing warnings. Documents, Billing history, phone/Ava and hospital-management actions stay on the left. Hospital admission-day/114 restrictions remain visible as billing guidance.
+
+History quick filters belong to TRIM Billing. Keep the service date, pending work, identity grouping and current, imported, held and handed-over billing rules independent of view changes. Count distinct patients using existing confirmed identity groups. Exclude held imports and batch receipts from record counts. Other history views and the workspace-wide Find patient shortcut keep their own behaviour.
 
 A left-arrow calendar shows prior recorded billing before the selected date. A right-arrow calendar remains at the right edge and shows the next 114 due date under the existing interval rules. A separate checked calendar shows only complete saved or imported billed codes for the selected date, labelled Billed today when it is today; it never substitutes for the due date or labels unsaved input as billed. Unknown history stays unknown. Compact visible dates have full dates in hover/focus labels. The final Roster history symbol also reports its last billing date on hover/focus without changing its click destination.
 

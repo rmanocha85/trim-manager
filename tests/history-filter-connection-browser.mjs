@@ -1,6 +1,6 @@
 // Synthetic fixtures, fake AI connection, and isolated browser only.
 import {createRequire} from 'node:module';
-import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {mkdir,mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
@@ -18,22 +18,81 @@ const server=createServer({rosterPath,billingPath,notesPath:path.join(dir,'notes
 const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());page.setDefaultTimeout(10000);
 try{
   await page.route('https://accounts.google.com/**',r=>r.fulfill({contentType:'text/javascript',body:''}));
+  await mkdir('work',{recursive:true});
+  // Only fetch public UI modules. All records and account checks remain local fixtures.
+  if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{
+    const u=new URL(route.request().url());
+    if(u.hostname!=='127.0.0.1'||!/^\/(?:[\w.-]+\.(?:html|mjs|css))?$/.test(u.pathname))return route.fallback();
+    const r=await fetch(process.env.TRIM_ASSET_BASE+(u.pathname.slice(1)||'index.html')+u.search);
+    assert.ok(r.ok);
+    await route.fulfill({contentType:r.headers.get('content-type'),body:await r.text()});
+  });
   const url=`http://127.0.0.1:${server.address().port}/?connection=manual&section=billing`;
   const connect=async()=>{await page.locator('#connect').click();await page.locator('#connection-options > summary').click();await page.locator('#local-connect').click();await page.locator('.patient').first().waitFor();};
   await page.goto(url);await page.locator('#notes-setup-open').filter({hasText:'ChatGPT connected'}).waitFor();await page.reload();await page.locator('#notes-setup-open').filter({hasText:'ChatGPT connected'}).waitFor();assert.ok(checks>=2);await connect();
   await page.locator('[data-section="settings"]').click();await page.locator('#notes-ai-connect').filter({hasText:'ChatGPT connected'}).waitFor();assert.equal(await page.locator('#notes-ai-connect').isDisabled(),true);assert.equal(await page.locator('#baseline-patient option').count(),2);assert.match(await page.locator('#baseline-needed-count').innerText(),/2 need history/);
   await page.locator('[data-section="billing"]').click();await page.locator('[data-tab="history"]').click();assert.equal(await page.locator('#history-content tbody tr').count(),4);const serviceDate=await page.locator('#service-date').inputValue();
-  assert.equal(await page.locator('#history-calendar').isVisible(),true);assert.equal(await page.locator('.history-date-filter select,.history-date-filter input').count(),0);assert.equal(await page.locator('#calendar').isVisible(),false);
+  const byId=id=>page.locator('#history-'+id),rows=page.locator('#history-content tbody tr');
+  const pick=()=>byId('date-picker').click(),day=iso=>page.locator('[data-history-day="'+iso+'"]');
+  const verify=async(n,allPatients,allDates)=>{
+    assert.equal(await rows.count(),n);
+    assert.equal(await byId('by-date').getAttribute('aria-pressed'),String(allPatients));
+    assert.equal(await byId('date-clear').getAttribute('aria-pressed'),String(allDates));
+    assert.equal(await byId('reset').getAttribute('aria-disabled'),String(allDates&&allPatients));
+    assert.equal(await byId('calendar').isVisible(),false);
+    assert.equal(await byId('patient-picker').isVisible(),false);
+    assert.equal(await page.locator('#service-date').inputValue(),serviceDate);
+  };
+  await verify(4,true,true);
+  assert.equal(await byId('record-count').innerText(),'2 patients · 4 records');
+  assert.equal(await page.locator('#calendar').isVisible(),false);
+  await pick();
   const selectMonth=async target=>{for(let i=0;i<120;i++){const label=await page.locator('#history-calendar-month').innerText();const current=new Date(label+' 1').toISOString().slice(0,7);if(current===target)return;await page.locator(current<target?'#history-month-next':'#history-month-prev').click();}throw Error('History month navigation failed');};
   await selectMonth('2026-10');assert.equal(await page.locator('[data-history-day="2026-10-10"]').evaluate(e=>e.classList.contains('has-billing')),true);await page.locator('[data-history-day="2026-10-10"]').click();
   assert.equal(await page.locator('#history-content tbody tr').count(),2);assert.equal(await page.locator('#service-date').inputValue(),serviceDate);assert.match(await page.locator('#history-date-status').innerText(),/Oct 10, 2026/);
   await page.screenshot({path:'work/history-date-filter-synthetic.png',fullPage:true});
-  await page.locator('#history-month-prev').click();await page.locator('[data-history-day="2026-09-10"]').click();assert.equal(await page.locator('#history-content tbody tr').count(),2);assert.match(await page.locator('#history-date-status').innerText(),/Sep 10, 2026/);
-  await page.locator('#history-month-next').click();await page.locator('[data-history-day="2026-10-10"]').click();
-  await page.locator('[data-history-day="2026-10-11"]').click();assert.equal(await page.locator('#history-content tbody tr').count(),0);await page.locator('[data-history-day="2026-10-10"]').click();
-  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'work/history-calendar-mobile.png',fullPage:true});await page.setViewportSize({width:1440,height:1000});
-  await page.locator('#history-by-patient').click();await page.locator('#history-search').fill('Patient 1');await page.locator('#history-patient-results [data-history-patient]').click();assert.equal(await page.locator('#history-content tbody tr').count(),1);await page.locator('#history-date-clear').click();assert.equal(await page.locator('#history-content tbody tr').count(),2);await page.locator('#history-by-date').click();assert.equal(await page.locator('#history-content tbody tr').count(),4);
-  await page.locator('#history-date-calendar').click();assert.equal(await page.locator('[data-history-day="'+today()+'"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#service-date').inputValue(),serviceDate);await page.locator('#history-date-clear').click();assert.equal(await readFile(billingPath,'utf8'),original);
+  await pick();await byId('month-prev').click();await day('2026-09-10').click();
+  await verify(2,true,false);
+  assert.match(await byId('date-status').innerText(),/Sep 10, 2026/);
+  await pick();await byId('month-next').click();await day('2026-10-11').click();
+  await verify(0,true,false);
+  await pick();await page.keyboard.press('ArrowLeft');await page.keyboard.press('Enter');
+  await verify(2,true,false);
+  await byId('by-patient').click();await byId('search').fill('no matches');
+  assert.match(await byId('patient-results').innerText(),/No matching patients/);
+  await byId('search').press('Escape');
+  await verify(2,true,false);
+  await byId('by-patient').click();await byId('search').fill('Patient 1');
+  await byId('search').press('Enter');
+  await verify(1,false,false);
+  await byId('by-date').click();await verify(2,true,false);
+  await rows.first().locator('[data-history-patient]').click();await verify(1,false,false);
+  await byId('date-clear').click();await verify(2,false,true);
+  await byId('date-calendar').click();
+  assert.equal(await day(today()).getAttribute('aria-pressed'),'true');
+  assert.equal(await byId('by-patient').getAttribute('aria-pressed'),'true');
+  await byId('reset').press('Enter');await verify(4,true,true);
+  assert.equal(await byId('search').inputValue(),'');
+  await byId('by-patient').click();await byId('search').fill(patients[1].phn);
+  await byId('patient-results').locator('[data-history-patient]').click();
+  await verify(2,false,true);assert.match(await rows.first().innerText(),/Already billed/);
+  for(const width of [1440,1024]){
+    await page.setViewportSize({width,height:850});
+    await pick();await day(today()).waitFor();
+    assert.ok(await byId('calendar').evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.getBoundingClientRect().bottom<=innerHeight-50));
+    await page.screenshot({path:'work/quick-filters-'+width+'.png'});
+    await page.keyboard.press('Escape');await verify(2,false,true);
+    await byId('by-patient').click();await byId('search').fill('Patient');
+    await page.screenshot({path:'work/quick-search-'+width+'.png'});
+    await page.locator('#history h1').click();await verify(2,false,true);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  }
+  await page.setViewportSize({width:390,height:844});await pick();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.screenshot({path:'work/history-calendar-mobile.png',fullPage:true});
+  await page.keyboard.press('Escape');await page.setViewportSize({width:1440,height:1000});
+  await byId('reset').click();await verify(4,true,true);
+  assert.equal(await readFile(billingPath,'utf8'),original);
   await page.locator('[data-section="settings"]').click();await page.locator('#starting-dates>summary').click();for(let n=4;n<=5;n++){await page.locator('#baseline-patient').selectOption(patients[n-1].key);await page.locator('#baseline-date').evaluate(el=>{el.value='2026-09-25';el.dispatchEvent(new Event('change'));});await page.locator('#baseline-save').click();}
   assert.equal(await page.locator('#starting-dates').evaluate(el=>el.open),true);await page.locator('#starting-dates>summary').click();assert.match(await page.locator('#baseline-needed-count').innerText(),/Setup complete/);assert.equal(await page.locator('#baseline-save').isDisabled(),true);assert.equal(await readFile(billingPath,'utf8'),original);
   await page.locator('#starting-dates>summary').click();await page.locator('#baseline-show-all').check();assert.equal(await page.locator('#baseline-patient option').count(),5);assert.equal(await page.locator('#baseline-save').isEnabled(),true);

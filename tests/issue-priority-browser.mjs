@@ -76,7 +76,7 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await row('Morgan').waitFor();await ready();
  await order(['Avery','Rowan','Morgan','Alex','Casey']);
- assert.equal(await root.locator('.palliative-section .really-urgent-row').count(),0);
+ assert.equal(await root.locator('.palliative-section .really-urgent-row').count(),1);
  assert.equal(await root.locator('.palliative-section .really-urgent-flag').count(),1);
  assert.equal(await root.locator('.active-issue-priority').count(),2);
  await tab('My Patients');
@@ -84,7 +84,10 @@ try{
  await heart('Avery').press('Space');await ready();
  await palliativeOrder(['Avery','Jamie','Quinn']);
  await order(['Avery','Rowan','Morgan','Alex']);
- assert.equal(await root.locator('.roster-adp,.adp-row').count(),0);
+ for(const appearance of [row('Avery'),palliative('Avery')]){
+  assert.equal(await appearance.locator('.really-urgent-flag').count(),1);
+  assert.ok(await appearance.evaluate(tr=>tr.classList.contains('really-urgent-row')&&!tr.classList.contains('adp-row')));
+ }
  assert.match(await row('Avery').locator('.roster-heart').getAttribute('aria-label'),/and ADP/);
  await heart('Avery').hover();
  await root.locator('.roster-tip:popover-open').filter({hasText:'Patient is on actively dying protocol.'}).waitFor();
@@ -112,7 +115,7 @@ try{
  assert.equal(await heart('Jamie').locator('svg path[fill="currentColor"]').count(),0);
  await palliativeOrder(['Quinn','Jamie','Avery']);
  await order(['Morgan','Avery','Rowan','Alex']);
- assert.equal(await root.locator('.really-urgent-row').count(),2);
+ assert.equal(await root.locator('.really-urgent-row').count(),3);
  assert.equal(await root.locator('.usec').first().getAttribute('aria-label'),'Palliative patients');
  await flag('Morgan').hover();
  await root.locator('.roster-tip:popover-open').filter({hasText:'Really urgent · Call the unit before rounds.'}).waitFor();
@@ -120,11 +123,17 @@ try{
  await page.mouse.move(0,0);
  for(const width of [1440,1024]){
   await page.setViewportSize({width,height:1050});
-  const edges=await row('Morgan').evaluate(tr=>{
-   const border=getComputedStyle(tr.cells[0],'::after');
-   return [border.borderWidth,border.pointerEvents,tr.cells.length,tr.cells[9].getBoundingClientRect().right-tr.getBoundingClientRect().right];
-  });
-  assert.deepEqual(edges.slice(0,3),['1px','none',10]);assert.ok(Math.abs(edges[3])<1);
+  await page.mouse.move(0,0);
+  for(const [entry,colour] of [[row('Morgan'),'rgb(255, 233, 238)'],[palliative('Avery'),'rgb(255, 233, 238)'],[palliative('Quinn'),'rgb(241, 233, 250)']]){
+   const styles=await entry.evaluate(tr=>({
+    cells:[...new Set([...tr.cells].map(td=>getComputedStyle(td).backgroundColor))],
+    border:getComputedStyle(tr.cells[0],'::after').borderWidth,
+    width:tr.cells[9].getBoundingClientRect().right-tr.getBoundingClientRect().right
+   }));
+   assert.deepEqual(styles.cells,[colour]);assert.equal(styles.border,'0px');assert.ok(Math.abs(styles.width)<1);
+  }
+  assert.equal(await palliative('Jamie').evaluate(tr=>tr.matches('.adp-row,.really-urgent-row')),false);
+  assert.ok(await page.locator('.app-sections').evaluate(nav=>nav.lastElementChild.dataset.section==='tmg'&&nav.scrollWidth<=nav.clientWidth+1));
   for(const id of ['Quinn','Jamie']){
    assert.deepEqual(await palliative(id).evaluate(tr=>{
     const slot=tr.querySelector('.roster-tasks');
@@ -198,7 +207,7 @@ try{
  assert.equal(await row('Avery').locator('button.really-urgent-flag,.roster-heart').count(),0);
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),ledger);
  assert.deepEqual(errors,[]);
- console.log('PASS Really urgent creation, editor recovery, cancellation, both ownership groups, palliative removal, keyboard, border layout, failed save, merge, reload, downgrade, undo, history and unchanged billing.');
+ console.log('PASS Really urgent creation, editor recovery, cancellation, both ownership groups, palliative removal, keyboard, row tints and overlap, failed save, merge, reload, downgrade, undo, history and unchanged billing.');
 }catch(e){
  console.error(errors);await screenshot('failure');throw e;
 }finally{
