@@ -4,13 +4,15 @@ Updated Thursday, December 17, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 17 Billing History, Roster and navigation.** Implemented and checked locally with synthetic records. Deployment verification pending. **Show all history** clears both patient and date filters. TMG is the last app tab. ADP rows are lavender. Very urgent rows are rose without an outline. Rose wins when both apply and both icons remain visible.
+**December 17 Billing History, Roster and navigation.** Deployed and verified. **Show all history** clears both patient and date filters. TMG is the last app tab. ADP rows are lavender. Very urgent rows are rose without an outline. Rose wins when both apply and both icons remain visible.
 
 **December 17 TMG and Find patient.** Published and verified. TMG loads the private panel after connection. Use **Connect TMG roster** for a first-time Google file grant when prompted. The footer button or Ctrl+K searches all loaded rosters. Verified overlaps display together, unresolved identities stay separate and Review shows the reason. The local assistant lookup is installed on this computer. See [directory intake and lookup](tmg-directory.md). The separate laptop Notes checkout remains untouched.
 
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #25](https://github.com/rmanocha85/trim-manager/pull/25) deployed as `e321b43` with assets `20261217-quick1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/50230868672) succeeded. The homepage and all eight changed public files matched the merge. Six hosted synthetic suites passed for quick filters, history scrolling, Billing layout, priority colours, roster ownership and TMG. Release checkout `C:/Users/rmano/.codex/worktrees/history-quick-filters/work-os`.
 
 - [PR #24](https://github.com/rmanocha85/trim-manager/pull/24) deployed as `82ee4e3` with assets `20261217-directory1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/50132142338) succeeded. The homepage and eight changed public files matched the merge. Hosted synthetic tests passed for TMG, file linking and account changes, TRIM ownership, issue priority and OAT chart links. Release checkout `C:/Users/rmano/.codex/worktrees/tmg-search/work-os`.
 
