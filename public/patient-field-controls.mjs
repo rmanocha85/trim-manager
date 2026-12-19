@@ -7,6 +7,115 @@ import {phoneLink} from './clinic-contacts.mjs?v=20261129-fixes1';
 
 export const phoneAddIcon=handset.replace('</svg>','<path d="M17 2v8m-4-4h8" stroke-linecap="round"/></svg>');
 export const phoneEditIcon=handset.replace('</svg>','<path d="m14 7 5-5 3 3-5 5-4 1z" fill="white"/></svg>');
+
+export const quickNoteIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M9 21H4.8A1.8 1.8 0 0 1 3 19.2V5.8A1.8 1.8 0 0 1 4.8 4h10.4A1.8 1.8 0 0 1 17 5.8V7M7 2v4m6-4v4M6.8 10h5.7m-5.7 4H10"/>
+  <path d="m12 21.2.7-3.7 7.1-7.1a1.43 1.43 0 0 1 2 0l.35.35a1.43 1.43 0 0 1 0 2l-7.1 7.1Z"/><path d="m18.5 11.7 2.3 2.3" stroke-width="1.5"/>
+</svg>`;
+
+// Roster and Billing both supply the current roster record, never a billing snapshot.
+export function quickNoteHTML(patient,{readOnly=false}={}){
+  const note=patient.quickNote?.trim()||'';
+  if(readOnly&&!note)return '';
+  const label=(readOnly?'Quick note':note?'Edit quick note':'Add quick note')+' for '+patientName(patient);
+  const preview=note.replace(/\s+/g,' ');
+  const tip=preview.length>160?preview.slice(0,157)+'…':preview||'Add quick note';
+  const attrs=`class="quick-note" aria-label="${esc(label)}" aria-description="${esc(tip)}" data-roster-tip="${esc(tip)}"`;
+  if(readOnly)return `<span role="img" tabindex="0" ${attrs}>${quickNoteIcon}</span>`;
+  return `<button type="button" ${attrs} data-quick-note="${esc(patient.id)}" aria-haspopup="dialog" ${note?'':'data-flag-preview="quickNote"'}>${quickNoteIcon}</button>`;
+}
+
+export function quickNoteEditor(root,{onSave,onChange}){
+  const dialog=document.createElement('dialog');
+  dialog.id='quick-note-dialog';
+  dialog.setAttribute('aria-labelledby','quick-note-title');
+  dialog.setAttribute('aria-describedby','quick-note-patient');
+  dialog.innerHTML=`<form>
+    <div class="quick-note-heading"><span class="quick-note">${quickNoteIcon}</span>
+      <div><h2 id="quick-note-title">Quick note</h2><div id="quick-note-patient"></div></div>
+    </div>
+    <textarea rows="4" aria-label="Quick note text" placeholder="Write a brief note…" autocomplete="off" spellcheck="false" autofocus></textarea>
+    <div role="alert"></div>
+    <div class="quick-note-actions"><button type="button">Cancel</button><button type="submit">Save note</button></div>
+  </form>`;
+  root.append(dialog);
+  const form=dialog.querySelector('form'),text=form.querySelector('textarea');
+  const error=form.querySelector('[role=alert]'),cancel=form.querySelector('[type=button]'),save=form.querySelector('[type=submit]');
+  let target,busy=false;
+
+  // A save can re-render both views. Restore the same occurrence in a priority group.
+  function trigger(){
+    const {button,scope,index,selector}=target;
+    if(button.isConnected)return button;
+    const buttons=scope.querySelectorAll(selector);
+    return buttons[index]||buttons[0];
+  }
+  function position(){
+    if(!dialog.open)return;
+    const box=trigger()?.getBoundingClientRect();
+    const w=dialog.offsetWidth,h=dialog.offsetHeight;
+    const below=box&&box.bottom+12+h<=innerHeight-8;
+    const above=box&&box.top-12-h>=8;
+    const anchored=box?.width>0&&box.top>=0&&box.bottom<=innerHeight&&box.left>=0&&box.right<=innerWidth&&(below||above);
+    if(!anchored){
+      dialog.removeAttribute('data-side');
+      dialog.style.left=(innerWidth-w)/2+'px';
+      dialog.style.top=(innerHeight-h)/2+'px';
+      return;
+    }
+    const mid=box.left+box.width/2;
+    const left=Math.max(8,Math.min(mid-w/2,innerWidth-w-8));
+    dialog.dataset.side=below?'below':'above';
+    dialog.style.setProperty('--pointer-x',Math.min(w-22,Math.max(20,mid-left))+'px');
+    dialog.style.left=left+'px';
+    dialog.style.top=(below?box.bottom+10:box.top-10-h)+'px';
+  }
+  function update(){
+    const value=text.value.trim(),remove=!value&&Boolean(target.expected);
+    text.readOnly=cancel.disabled=busy;
+    save.disabled=busy||value===target.expected;
+    save.textContent=busy?'Saving…':remove?'Remove note':'Save note';
+    save.classList.toggle('remove-note',remove);
+  }
+  text.oninput=update;
+  text.onkeydown=event=>{
+    if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)&&!event.isComposing&&!save.disabled){
+      event.preventDefault();form.requestSubmit();
+    }
+  };
+  cancel.onclick=()=>dialog.close();
+  dialog.oncancel=event=>{if(busy)event.preventDefault();};
+  dialog.onclose=()=>{
+    window.removeEventListener('resize',position);
+    const opener=trigger();
+    opener?.removeAttribute('aria-expanded');
+    target=null;text.value='';error.textContent='';form.querySelector('#quick-note-patient').textContent='';
+    onChange();opener?.focus({preventScroll:true});
+  };
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(busy||!target||save.disabled)return;
+    busy=true;error.textContent='';update();position();
+    try{
+      await onSave(target.id,target.expected,text.value.trim());
+      dialog.close();
+    }catch(e){
+      error.textContent=e.message;position();text.focus();
+    }finally{busy=false;update();}
+  };
+  return {get open(){return dialog.open;},show(patient,unit,button){
+    if(dialog.open||busy)return;
+    const scope=button.getRootNode(),selector='[data-quick-note="'+CSS.escape(String(patient.id))+'"]';
+    target={id:patient.id,expected:patient.quickNote??'',button,selector,scope,index:[...scope.querySelectorAll(selector)].indexOf(button)};
+    form.querySelector('#quick-note-patient').textContent=[patientName(patient),[unit,patient.room].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    button.setAttribute('aria-expanded','true');
+    text.value=target.expected;update();dialog.showModal();position();
+    window.addEventListener('resize',position);
+    text.setSelectionRange(text.value.length,text.value.length);
+    onChange();
+  }};
+}
+
 const chartIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="14" height="18" rx="2"/><path d="M6 7h7M6 11h5m3 7 6-6 2 2-6 6-3 1z"/></svg>';
 export function avaEditHTML(patient,{disabled=false,showLabel=false}={}){
   const label=(patient.ava?'Edit':'Add')+' Ava EMR number';

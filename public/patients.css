@@ -13,8 +13,10 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .roster-ownership-group+.roster-ownership-group{margin-top:32px;padding-top:8px;border-top:2px solid var(--border)}
 /* The quick return stays beside the admission date in both live rosters. */
 .roster-table.roster-table{min-width:1370px}
-.roster-table.roster-table .col-name{width:190px}
-.roster-table .col-symbols{width:148px}
+/* Preserve the 1370px table width and the entire action rail with six icon slots. */
+.roster-table.roster-table .col-room{width:78px}
+.roster-table.roster-table .col-name{width:170px}
+.roster-table .col-symbols{width:176px}
 .roster-table.roster-table .roster-symbols-cell{padding-inline:6px;vertical-align:middle}
 .roster-table .col-contacts{width:104px}
 .contact-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light)}
@@ -396,20 +398,21 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .patient-actions-menu .flag-toggle .active-issue-icon{color:#b42323}
 .patient-actions-menu .flag-toggle{min-height:42px}
 .active-issue-badge .active-issue-icon{width:16px;height:16px}
-/* Draw each priority border inside the row without adding a table column or intercepting clicks. */
-#tab-patients{--adp-tint:#f1e9fa;--urgent-tint:#ffe9ee}
-.roster-colour-key{display:flex;gap:9px;margin-left:auto}
+/* Soft priority colours. A very urgent issue still takes precedence over ADP. */
+#tab-patients{--adp-tint:#f7f5fb;--urgent-tint:#fdf4f5}
+.roster-colour-key{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto}
 .roster-colour-key span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:600}
 .roster-colour-key svg{width:17px;height:17px}
-.roster-colour-key .adp-key{color:#763e9c;background:var(--adp-tint)}
-.roster-colour-key .urgent-key{color:#a32b48;background:var(--urgent-tint)}
+.roster-colour-key .quick-note-key{color:#29644e;background:#e6f1eb}
+.roster-colour-key .adp-key{color:#725886;background:var(--adp-tint)}
+.roster-colour-key .urgent-key{color:#955263;background:var(--urgent-tint)}
 .roster-table .adp-row{--row-tint:var(--adp-tint)}
 .roster-table .really-urgent-row{--row-tint:var(--urgent-tint)}
 .roster-table :is(.adp-row,.really-urgent-row)>td{background:var(--row-tint)}
 .roster-table :is(.adp-row,.really-urgent-row):hover>td{background:color-mix(in srgb,var(--row-tint) 96%,#213126)}
 .roster-issue-actions .active-issue-badge.really-urgent-flag,
-#active-issue-dialog .issue-priority:has(:checked) .issue-priority-preview{background:#fdf0f2;color:#b43650;border-radius:6px}
-.roster-table .roster-issue-actions .active-issue-badge.really-urgent-flag:is(:hover,:focus-visible){background:#fce8ed;color:#99283f;border-color:#dd99a6}
+#active-issue-dialog .issue-priority:has(:checked) .issue-priority-preview{background:#fefbfb;color:#b35f70;border-radius:6px}
+.roster-table .roster-issue-actions .active-issue-badge.really-urgent-flag:is(:hover,:focus-visible){background:#faedef;color:#965062;border-color:#dab0b9}
 .roster-issue-actions .active-issue-badge.really-urgent-flag svg,.issue-priority-preview svg{width:18px;height:18px;flex:none}
 #active-issue-dialog{margin:auto;width:500px;max-width:calc(100vw - 32px);max-height:85dvh;overflow:auto;padding:24px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
 #active-issue-dialog::backdrop{background:#0006}
@@ -448,7 +451,7 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 
 .roster-ownership{display:block;color:var(--muted);font-size:11px;margin-top:4px}.reconciliation-priority{border:1px solid #c89538}.reconciliation-priority .uhdr{background:#fff5df}.roster-billing-history{white-space:normal;font-size:11px}.roster-profile .med-reconciliation{margin-top:5px}#other-filter-label{display:block;margin:0 0 12px}#other-filter-label[hidden]{display:none}
 .roster-table .pnm.roster-name{flex-wrap:wrap!important;gap:3px 4px}.roster-name>.workos-copy-field{min-width:0;max-width:100%}
-.roster-tasks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:center}
+.roster-tasks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:center}
 .roster-symbol-slot{display:grid;place-items:center;min-height:24px}
 .roster-table .roster-symbol-slot .patient-flag{margin-left:0}
 /* Keep empty flags in the same slots as their active icons without enlarging the row. */
@@ -481,7 +484,7 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .return-reconciliation.overdue{border-color:#a33629;background:#fff1ef;color:#8f291f}.return-reconciliation.overdue::after{content:'!';position:absolute;right:-3px;bottom:-4px;border-radius:50%;background:#a33629;color:#fff;font:bold 10px/12px sans-serif;width:12px;height:12px;text-align:center}
 .roster-task:has(input:disabled),.roster-task input:disabled{cursor:default}
 .roster-tasks[data-admission-med-complete="yes"]:has([data-pmhx-uploaded]:checked) :is(label:has([data-pmhx-uploaded]),.admission-med-reconciliation){display:none}
-@media(pointer:coarse){.roster-table .col-symbols{width:248px}.roster-symbol-slot{min-height:44px}.roster-tasks .roster-task,.roster-new-patient{width:44px;height:44px}}
+@media(pointer:coarse){.roster-table .col-symbols{width:296px}.roster-symbol-slot{min-height:44px}.roster-tasks .roster-task,.roster-new-patient{width:44px;height:44px}}
 
 .roster-table .col-actions{width:148px}.roster-actions-cell{white-space:nowrap}.roster-billing-history{white-space:nowrap!important}.reconciliation-priority .uhdr,.reconciliation-priority .unm{color:#684100}.reconciliation-priority .uchev{color:#684100}
 

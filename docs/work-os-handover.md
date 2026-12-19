@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Thursday, December 17, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Saturday, December 19, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**December 19 TRIM quick notes and Soft flags.** Implemented and tested locally with synthetic records. Deployment pending verification. Hover or focus immediately left of the heart in Roster or Billing to add a note. The pad stays visible after saving. Save note updates only this patient’s roster note. ADP and very urgent rows and icons use the Soft colours.
 
 **December 17 Billing History, Roster and navigation.** Deployed and verified. **Show all history** clears both patient and date filters. TMG is the last app tab. ADP rows are lavender. Very urgent rows are rose without an outline. Rose wins when both apply and both icons remain visible.
 

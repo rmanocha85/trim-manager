@@ -67,7 +67,8 @@ try{
  await row('Casey').waitFor();
  await ready();
  assert.equal(await root.locator('.name-flag').count(),0);
- assert.equal(await root.locator('[data-roster-patient=Blair] [data-flag-preview]').count(),0);
+ assert.equal(await root.locator('[data-roster-patient=Blair] [data-flag-preview]:not([data-quick-note])').count(),0);
+ assert.equal(await opacity(preview('Blair','quickNote')),0);
  for(const width of [1440,1024]){
   await page.setViewportSize({width,height:940});
   await page.mouse.move(0,0);
