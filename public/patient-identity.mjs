@@ -80,9 +80,9 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
-const adpHeart=`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+const adpHeart=`<svg class="adp-heart" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M12 21.6 3.5 13C-2.5 6.1 6.2-.4 12 5.5 17.8-.4 26.5 6.1 20.5 13Z" fill="currentColor" stroke-width="1.3"/>
-  <path d="m12 5.5-3 3a2 2 0 0 0 2.9 2.8l1.7-1.7a2.5 2.5 0 0 1 3.5 0l3.1 3.2M17.5 16l-2-2M14.5 19l-2-2" fill="none" stroke="#f1e9f7" stroke-width="1.7"/>
+  <path d="m12 5.5-3 3a2 2 0 0 0 2.9 2.8l1.7-1.7a2.5 2.5 0 0 1 3.5 0l3.1 3.2M17.5 16l-2-2M14.5 19l-2-2" fill="none" stroke="#f8f5fb" stroke-width="1.7"/>
 </svg>`;
 export function flagIcon(flag,patient){
   if(flag==='palliativeFlag'&&isOnADP(patient))return adpHeart;

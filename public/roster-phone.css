@@ -85,6 +85,46 @@
 .patient-actions-menu hr{width:28px;margin:5px auto}
 .patient-message-feedback{position:fixed;right:20px;bottom:24px;z-index:1000;max-width:calc(100vw - 40px);padding:10px 16px;border-radius:8px;background:#243c30;color:#fff;box-shadow:0 4px 12px #17342628;pointer-events:none;opacity:0;font:14px/1.4 system-ui,sans-serif}
 .patient-message-feedback.visible{opacity:1}
+
+/* Shared TRIM flags. An empty note reserves exactly the space used by a saved note. */
+:is(.roster-table,.billing-card-name) .flag-palliative:has(.adp-heart){color:#856a9e;background:#f2eff4}
+.quick-note{display:inline-grid;place-items:center;box-sizing:border-box;vertical-align:middle;flex:none;width:24px;min-width:24px;height:24px;min-height:24px;margin:0;padding:0;border:1px solid transparent;border-radius:6px;color:#29644e;background:#e6f1eb}
+.quick-note svg{width:18px;height:18px;pointer-events:none}
+button.quick-note:enabled{cursor:pointer}
+button.quick-note:enabled:hover{background:#dfede5;border-color:#8db3a0}
+.quick-note:focus-visible{outline:2px solid #214d33;outline-offset:1px}
+button.quick-note[data-flag-preview]{opacity:.65}
+button.quick-note[data-flag-preview]:disabled{opacity:0}
+@media(hover:hover) and (pointer:fine){
+  button.quick-note[data-flag-preview]{opacity:0}
+  :host(:not([data-flag-focus])) button.quick-note[data-flag-preview]:enabled:hover,
+  :host([data-flag-focus]) button.quick-note[data-flag-preview]:enabled:focus,
+  #roster:not([data-flag-focus]) button.quick-note[data-flag-preview]:enabled:hover,
+  #roster[data-flag-focus] button.quick-note[data-flag-preview]:enabled:focus{opacity:.65}
+}
+@media(pointer:coarse){button.quick-note{width:44px;height:44px}}
+@media print{.quick-note,#quick-note-dialog{display:none!important}}
+#quick-note-dialog{position:fixed;inset:auto;margin:0;padding:0;box-sizing:border-box;width:min(356px,calc(100vw - 24px));max-width:none;max-height:none;border:1px solid #c5d0c8;border-radius:12px;background:white;color:#1c211e;box-shadow:0 12px 42px #12291c28,0 2px 6px #112e2020;overflow:visible;font:14px/1.4 var(--sans)}
+button.quick-note[data-flag-preview][aria-expanded=true]:disabled{opacity:1;border-color:#8db3a0}
+#quick-note-dialog::backdrop{background:#0b281413;backdrop-filter:none}
+#quick-note-dialog[data-side]::before{content:"";width:11px;height:11px;position:absolute;top:-7px;left:calc(var(--pointer-x) - 6px);background:white;border:inherit;border-width:1px 0 0 1px;transform:rotate(45deg)}
+#quick-note-dialog[data-side=above]::before{top:auto;bottom:-7px;transform:rotate(225deg)}
+#quick-note-dialog form{display:block;padding:17px;margin:0;max-height:calc(100dvh - 26px);overflow:auto}
+#quick-note-dialog .quick-note-heading{display:flex;gap:10px;align-items:center;margin-bottom:13px}
+#quick-note-dialog .quick-note{width:36px;height:36px;border-radius:8px}
+#quick-note-dialog .quick-note svg{width:22px;height:22px}
+#quick-note-dialog h2{font:700 16px/1.25 var(--sans);color:#1c211e;margin:0;letter-spacing:-.2px}
+#quick-note-patient{font-size:12px;color:#58675e;margin-top:2px;overflow-wrap:anywhere}
+#quick-note-dialog textarea{display:block;box-sizing:border-box;margin:0;border-radius:7px;width:100%;border:1px solid #c5d0c8;background:white;color:#1c211e;font:14px/1.48 var(--sans);padding:10px 11px;resize:none}
+#quick-note-dialog textarea:focus{border-color:#2c593e;outline:2px solid #2c593e26;outline-offset:0}
+#quick-note-dialog [role=alert]:not(:empty){margin-top:8px;font-size:13px;color:#893444;overflow-wrap:anywhere}
+#quick-note-dialog .quick-note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#quick-note-dialog button{border-radius:6px;border:1px solid #c5d0c8;color:#2c593e;background:white;font:600 13px/1.3 var(--sans);padding:9px 15px;cursor:pointer}
+#quick-note-dialog button[type=submit]{border-color:#2c593e;background:#2c593e;color:white}
+#quick-note-dialog button.remove-note{background:#904152;border-color:#904152}
+#quick-note-dialog button:disabled{cursor:default;opacity:.55}
+#quick-note-dialog button[type=button]:enabled:hover{background:#f2f6f2}
+#quick-note-dialog button[type=submit]:enabled:hover{filter:brightness(1.14)}
 .issue-descriptions-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;padding:6px;border:1px solid #b5bda8;border-radius:6px;background:#fffdf6;color:#2e5b40;cursor:pointer}
 .issue-descriptions-toggle svg{width:19px;height:19px;pointer-events:none}
 .issue-descriptions-toggle[aria-expanded=true]{background:#2e5b40;color:#fff;border-color:#2e5b40}

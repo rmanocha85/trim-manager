@@ -7,7 +7,8 @@ import {correctionUI} from './billing-corrections.mjs?v=20261130-names2';
 import {effectiveBillingEntries} from './core.mjs?v=20261217-adp1';
 import {exportUI} from './billing-export-ui.mjs?v=20261130-names2';
 import {billingHistoryIcon,lastBillingIcon,nextBillingIcon,billedTodayIcon} from './billing-icons.mjs?v=20261201-billing-focus1';
-import {nameHTML,phnHTML,demographicsHTML,nameCopy,bindIdentity} from './patient-identity.mjs?v=20261217-adp1';
+import {nameHTML,phnHTML,demographicsHTML,nameCopy,bindIdentity,patientFlagsHTML} from './patient-identity.mjs?v=20261219-quick-note1';
+import {quickNoteHTML} from './patient-field-controls.mjs?v=20261219-quick-note1';
 import {formatDate,formatTimestamp,enhanceDateInputs} from './dates.mjs?v=20261119-export1';
 import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261217-adp1';
 import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261217-adp1';
@@ -217,6 +218,10 @@ function renderStats(){const pts=people(),own=pts.filter(p=>p.panel),day=ledger.
 function billingEntryLabel(e,p){return e.batchId?'Handed over':entryIssues(e,ledger,p).length?'Needs information':'Charges entered';}
 function cardDate(value){return formatDate(value).replace(/^[^,]+, /,'');}
 function billingDateSymbol(icon,label){return `<span class="billing-date-icon" role="img" tabindex="0" aria-label="${esc(label)}" data-tooltip="${esc(label)}">${icon}</span>`;}
+function billingCardName(p,owner){
+  if(!owner||String(owner.id)!==p.id)return nameHTML(p);
+  return nameHTML(p,'',{flags:false})+'<span class="billing-card-flags">'+quickNoteHTML(owner)+patientFlagsHTML(owner)+'</span>';
+}
 function renderRoster(){
   const q=$('search').value.trim(),unit=$('unit-filter').value,dueOnly=$('due-filter').checked;
   // Concern search always spans the full roster, regardless of stale routine filters.
@@ -232,7 +237,7 @@ function renderRoster(){
       const billed=d.codes.length?`<span class="billed-today" aria-label="${esc(date()===today()?'Billed today':'Billed on '+formatDate(date()))}: ${esc(d.codes.join(', '))}">${billingDateSymbol(billedTodayIcon,date()===today()?'Billed today':'Billed on '+formatDate(date()))}<span>${d.codes.map(c=>esc(c.replace(/^0+/,''))).join(' · ')}</span></span>`:'';
       const owned=patients.roster?.(),matches=owned?[...(owned.patients||[]),...(owned.otherPatients||[])].filter(record=>patientKey(record)===p.key):[],owner=matches.length===1?matches[0]:null;
       const tools=owner?patients.billingActionsHTML(p.key)+'<span class="billing-card-phone">'+primaryPhoneHTML(owner.familyContacts||[])+'</span>':'';
-      return `<div class="patient-row${avaChartUrl(p)?' has-chart-link':''}"><div role="button" tabindex="0" aria-pressed="${selected===p.key}" class="patient ${selected===p.key?'selected':''}" data-patient="${esc(p.key)}"><span class="room">${esc(p.room||'—')}</span><span class="patient-name billing-card-name">${nameHTML(p)}</span><span class="billing-patient-tools" data-roster-owner-key="${esc(p.key)}"><button type="button" class="roster-icon patient-card-history" data-card-history="${esc(p.key)}" data-roster-tip="Billing history" aria-label="Billing history for ${esc(patientName(p))}">${billingHistoryIcon}</button>${tools}</span><span class="billing-card-details">${phnHTML(p)}${demographicsHTML(p)}${hospitalFlag(p,date())}${billed}</span></div><div class="billing-card-meta"><span class="patient-detail last-billing">${previous}</span><span class="next-billing ${d.kind==='due'?'billing-due':''}">${next}</span></div></div>`;
+      return `<div class="patient-row${avaChartUrl(p)?' has-chart-link':''}"><div role="button" tabindex="0" aria-pressed="${selected===p.key}" class="patient ${selected===p.key?'selected':''}" data-patient="${esc(p.key)}"><span class="room">${esc(p.room||'—')}</span><span class="patient-name billing-card-name">${billingCardName(p,owner)}</span><span class="billing-patient-tools" data-roster-owner-key="${esc(p.key)}"><button type="button" class="roster-icon patient-card-history" data-card-history="${esc(p.key)}" data-roster-tip="Billing history" aria-label="Billing history for ${esc(patientName(p))}">${billingHistoryIcon}</button>${tools}</span><span class="billing-card-details">${phnHTML(p)}${demographicsHTML(p)}${hospitalFlag(p,date())}${billed}</span></div><div class="billing-card-meta"><span class="patient-detail last-billing">${previous}</span><span class="next-billing ${d.kind==='due'?'billing-due':''}">${next}</span></div></div>`;
     }).join('')}</section>`;
   }).join('')||'<div class="empty">No patients match these filters.</div>';
   $('roster').querySelectorAll('[data-patient]').forEach(b=>{b.onclick=event=>{if(event.target.closest('a,button,[data-tooltip]')||saving||checking)return;selected=b.dataset.patient;editingId=null;renderRoster();renderEditor();};b.onkeydown=event=>{if(event.target===b&&['Enter',' '].includes(event.key)){event.preventDefault();b.click();}};});$('roster').querySelectorAll('[data-card-history]').forEach(b=>b.onclick=()=>{if(!saving&&!checking)showPatientHistory(b.dataset.cardHistory,true);});bindIdentity(document);updateWriteLock();
@@ -870,7 +875,13 @@ async function openLaptopWorkspace(){
     save:async()=>{await syncSession(true);if(dirty||blocked)throw new Error('Resolve the TRIM Billing conflict before finishing this save.');},
     status:()=>({dirty,busy:saving||checking||loadingLatest,error:mergeConflicts.length>0,ready:!!ledger,mode:adapter?.mode}),
     openPatientBilling,showPatientHistory:key=>showPatientHistory(key,true),switchTab,recordRoutine,notify:notice,chooseConnection:openConnectionDialog,loadLatest,
-    setRoster:raw=>{roster=normalizeRoster(raw);if(ledger){renderAll();notes.render();applyNewPatientPlans();}},
+    setRoster:(raw,{field}={})=>{
+      const next=normalizeRoster(raw);
+      // A quick note belongs only to the roster. Leave the active bill and filters intact.
+      if(ledger&&field==='quickNote'&&JSON.stringify(roster)===JSON.stringify(next)){renderRoster();return;}
+      roster=next;
+      if(ledger){renderAll();notes.render();applyNewPatientPlans();}
+    },
     connectionStatus:()=>({mode:adapter?.mode,connected:driveReachable&&navigator.onLine&&!adapter?.authExpired,reason:!navigator.onLine?'offline':adapter?.authExpired?'expired':!driveReachable?'network':null,ready:!!ledger,lastChecked:lastChecked?.toISOString()}),
     localChanges,
   };

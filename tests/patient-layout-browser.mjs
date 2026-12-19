@@ -32,7 +32,7 @@ const diagnosis=()=>page.locator('.code-details').filter({has:page.locator('[dat
 const row=p('#ulist tbody tr').first();
 try{
  await page.goto(`http://127.0.0.1:${server.address().port}/?section=billing`);await page.locator('.patient').first().waitFor();await saved();
- assert.deepEqual(await page.locator('.app-sections button').allTextContents(),['Roster','Billing','TMG','MAID','OAT Fraser Health','OAT Purple','Carrington','Cedarbrooke','The Cedars','Pleasantview']);
+ assert.deepEqual(await page.locator('.app-sections button').allTextContents(),['Roster','Billing','MAID','OAT Fraser Health','OAT Purple','Carrington','Cedarbrooke','The Cedars','Pleasantview','TMG']);
  assert.equal(await page.locator('.app-utility [data-section=notes]').innerText(),'TRIM Notes');
  for(const name of ['patients','billing','notes']){
    await section(name);const footer=await page.locator('.app-utility').boundingBox();assert.equal(footer.y+footer.height,1000);

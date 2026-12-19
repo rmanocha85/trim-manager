@@ -124,7 +124,9 @@ try{
  for(const width of [1440,1024]){
   await page.setViewportSize({width,height:1050});
   await page.mouse.move(0,0);
-  for(const [entry,colour] of [[row('Morgan'),'rgb(255, 233, 238)'],[palliative('Avery'),'rgb(255, 233, 238)'],[palliative('Quinn'),'rgb(241, 233, 250)']]){
+  assert.equal(await flag('Morgan').evaluate(el=>getComputedStyle(el).color),'rgb(179, 95, 112)');
+  assert.equal(await heart('Quinn').locator('.flag-palliative').evaluate(el=>getComputedStyle(el).color),'rgb(133, 106, 158)');
+  for(const [entry,colour] of [[row('Morgan'),'rgb(253, 244, 245)'],[palliative('Avery'),'rgb(253, 244, 245)'],[palliative('Quinn'),'rgb(247, 245, 251)']]){
    const styles=await entry.evaluate(tr=>({
     cells:[...new Set([...tr.cells].map(td=>getComputedStyle(td).backgroundColor))],
     border:getComputedStyle(tr.cells[0],'::after').borderWidth,

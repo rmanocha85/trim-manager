@@ -35,14 +35,14 @@ try{
   assert.equal(await row(id).locator('[data-med-reconciliation],[data-return-reconciliation]').count(),1);
   assert.equal(await row(id).locator('.roster-tasks').evaluate(el=>el.closest('td').cellIndex),2);
  }
- const expectedIcons=['.roster-new-patient','[data-pmhx-uploaded]','[data-med-reconciliation]','.flag-palliative','.flag-psych'];
+ const expectedIcons=['.roster-new-patient','[data-pmhx-uploaded]','[data-med-reconciliation]','[data-quick-note]','.flag-palliative','.flag-psych'];
  const slots=id=>row(id).locator('.roster-symbol-slot');
  for(const [index,selector] of expectedIcons.entries()){
   assert.equal(await slots('long').nth(index).locator(selector).count(),1);
  }
  assert.equal(await slots('return').nth(2).locator('[data-return-reconciliation]').count(),1);
  assert.equal(await slots('ordinary').locator(':scope > :not([data-flag-preview])').count(),0);
- assert.deepEqual(await slots('ordinary').locator('[data-flag-preview]').evaluateAll(buttons=>buttons.map(b=>b.dataset.flagPreview)),['palliativeFlag','pFlag']);
+ assert.deepEqual(await slots('ordinary').locator('[data-flag-preview]').evaluateAll(buttons=>buttons.map(b=>b.dataset.flagPreview)),['quickNote','palliativeFlag','pFlag']);
  for(const width of [1800,1440,1024]){
   await page.setViewportSize({width,height:1000});
   const rows=await root.locator('[data-roster-patient]').evaluateAll(rows=>rows.map(row=>{
@@ -51,7 +51,7 @@ try{
   }));
   for(const current of rows){
    assert.ok(current.nameRight<current.icons.left&&current.icons.right<current.phnLeft,'The icon column stays between the name and PHN');
-   assert.equal(current.slotCenters.length,5);
+   assert.equal(current.slotCenters.length,6);
    for(const [index,center] of current.slotCenters.entries())assert.ok(Math.abs(center-rows[0].slotCenters[index])<1,'All visible rows share the same icon positions');
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

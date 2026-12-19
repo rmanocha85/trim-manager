@@ -1,8 +1,8 @@
 import {patientNameSearchValues,patientName,formatNameInput as formatRosterName} from './patient-names.mjs?v=20261130-names2';
 import {rosterTaskIcon} from './roster-task-icons.mjs?v=20261206-name-symbols1';
 import {rosterMessageText,nurseMessageIcon,familyMessageIcon} from './roster-messages.mjs?v=20261217-adp1';
-import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261130-names2';
-import {prepareRosterFieldSave} from './roster-field-save.mjs?v=20261217-adp1';
+import {patientFieldEditor,avaEditHTML,quickNoteEditor,quickNoteHTML,quickNoteIcon} from './patient-field-controls.mjs?v=20261219-quick-note1';
+import {prepareRosterFieldSave} from './roster-field-save.mjs?v=20261219-quick-note1';
 import {visibleHospitalStay,hospitalSymbol,returnSymbol,hospitalShortDate} from './roster-hospital.mjs?v=20261125-pending-review1';
 import {nurseMessageDialog} from './nurse-messages-ui.mjs?v=20261130-names2';
 import {billingHistoryIcon} from './billing-icons.mjs?v=20261117-cards4';
@@ -12,13 +12,13 @@ import {prepareMenuToggle,searchMatches,savedFieldMessage} from './workos-ui.mjs
 import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {patientKey} from './core.mjs?v=20261217-adp1';
-import {activeIssueIcon,pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261217-adp1';
+import {activeIssueIcon,pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261219-quick-note1';
 import {updateHospitalStay,hospitalAt,latestHospitalStay,pendingReturnReconciliations,completeReturnReconciliation} from './hospital.mjs?v=20261205-layout2';
 import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from './hospital.mjs?v=20261205-layout2';
 import {hospitalEditor} from './hospital-entry.mjs?v=20261130-names2';
 import {formatDate,formatTimestamp} from './dates.mjs?v=20261119-export1';
 import {hospitalFlag,hospitalSummary} from './hospital-ui.mjs?v=20261024-hospital2';
-import * as TrimRoster from './patients-core.mjs?v=20261217-adp1';
+import * as TrimRoster from './patients-core.mjs?v=20261219-quick-note1';
 import {rosterPrintPages} from './roster-print.mjs';
 import {visitList} from './visit-list.mjs?v=20261130-names2';
 import {RosterRepository} from './roster-repository.mjs?v=20261217-adp1';
@@ -54,19 +54,23 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261217-quick1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261219-quick-note1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261213-roster-flags1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
   root.querySelector('.roster-colour-key').innerHTML=
+    '<span class="quick-note-key" data-roster-tip="Hover just left of the palliative heart to add a quick note">'+quickNoteIcon+'Quick note</span>'+
     '<span class="adp-key">'+flagIcon('palliativeFlag',{palliativeFlag:true,onADP:true})+'On ADP</span>'+
     '<span class="urgent-key">'+urgentIssueIcon+'Very urgent</span>';
-  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261213-roster-flags1',import.meta.url);root.append(phoneStyles);
+  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261219-quick-note1',import.meta.url);root.append(phoneStyles);
   const hideRosterTip=bindRosterTips(root);
   // A stationary pointer and a keyboard focus can be on different flags.
   // Let the most recent interaction reveal just one preview.
-  root.addEventListener('focusin',event=>host.toggleAttribute('data-flag-focus',event.target.matches('[data-flag-preview]')));
-  root.addEventListener('pointermove',()=>host.removeAttribute('data-flag-focus'),{passive:true});
+  function bindFlagFocus(container,owner){
+    container.addEventListener('focusin',event=>owner.toggleAttribute('data-flag-focus',event.target.matches('[data-flag-preview]')));
+    container.addEventListener('pointermove',()=>owner.removeAttribute('data-flag-focus'),{passive:true});
+  }
+  bindFlagFocus(root,host);
   let state={patients:[],otherPatients:[],removedPatients:[],units:[],billingDates:[]};
   let delId=null,editId=null,pendingDateKey=null,calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
   let rosterDocument=null,loadedRosterJSON=null,repository,etag,key,ready=false,dirty=false,writeBlocked=false,pendingSaves=0,saving=false,localError='',message='',serial=Promise.resolve();
@@ -108,8 +112,9 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
       if(merged.conflicts.length)throw new Error('Save needs review. Reload to check the saved roster.');
       etag=saved.etag;loadedRosterJSON=JSON.stringify(saved.roster);applyRoster(merged.roster);
       dirty=!TrimRoster.sameRosterContent(merged.roster,saved.roster);
-      await persist();onRoster(liveRoster());
-      fieldFeedback(savedFieldMessage(field==='ava'?'Ava EMR number':'Contact',repository.mode==='local'));
+      await persist();onRoster(liveRoster(),{field});
+      const label={ava:'Ava EMR number',familyContacts:'Contact',quickNote:next?'Quick note':'Quick note removal'}[field];
+      fieldFeedback(savedFieldMessage(label,repository.mode==='local'));
     }finally{saving=false;renderKeepingPatientForm();updateStatus();}
   }
   function renderKeepingPatientForm(){
@@ -128,8 +133,21 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     await savePatientField(patient.id,'familyContacts',JSON.parse(target.expected),updateContact(contacts,target.index,fields),target);
   },{onChange:identityFieldChanged});
   const avaEditor=patientFieldEditor(document.body,{kind:'ava',onChange:identityFieldChanged,duplicateAva:(patient,value)=>[...liveRoster().patients,...liveRoster().otherPatients,...liveRoster().removedPatients].some(p=>p.id!==patient.id&&String(p.ava||'')===value),onSave:async(patient,fields,context)=>savePatientField(patient.id,'ava',patient.ava||'',fields.ava,context)});
+  const noteEditor=quickNoteEditor(document.body,{
+    onSave:(id,expected,next)=>savePatientField(id,'quickNote',expected,next),
+    onChange:updateStatus
+  });
+  let billingCards;
+  function openQuickNote(button,patient){
+    if(!hospitalEditable())return fieldFeedback('Finish or resolve the current roster operation before editing a note.');
+    if(button.dataset.quickNote!==String(patient.id))return fieldFeedback('Patient identity changed. Reopen the patient list.');
+    const unit=liveRoster().units.find(u=>u.id===patient.unit);
+    noteEditor.show(patient,unit?.name||patient.unit,button);
+  }
   function editFamilyContact(button){if(hospitalEditable())contactEditor.show(hospitalPatient(button.closest('tr').dataset.rosterPatient));}
   root.addEventListener('click',event=>{
+    const note=event.target.closest?.('[data-quick-note]');
+    if(note)return openQuickNote(note,hospitalPatient(note.closest('[data-roster-patient]').dataset.rosterPatient));
     const contact=event.target.closest?.('[data-contact-index]'),ava=event.target.closest?.('.ava-edit');
     const contactSection=contact?.closest('[data-patient-edit-contacts]');
     if(contactSection){
@@ -176,10 +194,13 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     return `<button type="button" class="roster-icon patient-actions-toggle" data-billing-patient-menu aria-label="Actions for ${esc(patientName(p))}" data-roster-tip="Patient actions">⋯</button>`+patientActionsMenu(p,otherPatients().some(o=>o.id===p.id),true);
   }
   function bindBillingActions(container){
+    billingCards=container;
+    bindFlagFocus(container,container);
     container.addEventListener('click',async event=>{
-      const button=event.target.closest('[data-billing-patient-menu],.patient-actions-menu button');
+      const button=event.target.closest('[data-quick-note],[data-billing-patient-menu],.patient-actions-menu button');
       if(!button||button.disabled)return;
       try{
+        if(button.hasAttribute('data-quick-note'))return openQuickNote(button,billingOwner(button.closest('[data-patient]').dataset.patient));
         const wrapper=button.closest('[data-roster-owner-key]'),p=billingOwner(wrapper.dataset.rosterOwnerKey);
         let menu=wrapper.querySelector('.patient-actions-menu');
         if(button.hasAttribute('data-billing-patient-menu')){
@@ -238,7 +259,9 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   function updateStatus(){
     setSS(localError?'Local recovery failed — keep this tab open':writeBlocked?'Conflict — local changes retained':pendingSaves?'Saving locally…':dirty?'Saved locally · not yet in Drive':ready?(repository.mode==='local'?'Saved in Drive folder · sync unverified':'Saved in Drive'):'Open the workspace to load patients',!dirty&&!writeBlocked&&!localError);
     g('btn-connect').disabled=saving||pendingSaves>0;g('btn-connect').dataset.state=writeBlocked?'error':'ok';
-    root.querySelectorAll('[data-flag-preview],[data-active-issue-action],[data-hospital-roster-action],[data-patient-flag-action],[data-roster-edit-action],[data-med-reconciliation],[data-pmhx-uploaded]').forEach(button=>button.disabled=!hospitalEditable());
+    const editable=hospitalEditable();
+    root.querySelectorAll('[data-quick-note],[data-flag-preview],[data-active-issue-action],[data-hospital-roster-action],[data-patient-flag-action],[data-roster-edit-action],[data-med-reconciliation],[data-pmhx-uploaded]').forEach(button=>button.disabled=!editable);
+    billingCards?.querySelectorAll('[data-quick-note]').forEach(button=>button.disabled=!editable);
     for(const id of ['roster-search','other-doctor-filter'])g(id).disabled=editId!==null;
     root.querySelectorAll('[data-pmhx-uploaded]').forEach(input=>{input.dataset.pmhxEditable=hospitalEditable()?'yes':'no';input.dataset.pmhxManual=[...state.patients,...otherPatients()].find(p=>String(p.id)===input.dataset.pmhxUploaded)?.pmhxUploadedDate||'';});refreshPmhxUploads(root);
     onChange();
@@ -246,7 +269,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   function liveRoster(){return inHistoryView&&liveStateBackup?{...currentRoster(),...liveStateBackup}:currentRoster();}
   const isForm=el=>/^(in-|en-|ep-|eu-|er-|ec-|ea-|edob-|emost-|epf-|epal-)/.test(el.id||'');
   function formValues(){return Object.fromEntries([...root.querySelectorAll('input[id],select[id]')].filter(isForm).map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));}
-  function hasForm(){return contactEditor.open||avaEditor.open||issueDraft!==null||editId!==null||newPatientFields.some(id=>g(id).value.trim())||g('in-pflag').checked||g('in-palliative').checked;}
+  function hasForm(){return noteEditor.open||contactEditor.open||avaEditor.open||issueDraft!==null||editId!==null||newPatientFields.some(id=>g(id).value.trim())||g('in-pflag').checked||g('in-palliative').checked;}
   function persist(){
     if(!ready)return Promise.resolve();pruneHospitalReturns();const snapshot={roster:structuredClone(liveRoster()),etag,base:loadedRosterJSON,dirty,editId,activeRosterTab,form:formValues(),hospitalReturns:structuredClone(hospitalReturns),issueDraft:issueDraft?structuredClone(issueDraft):null};pendingSaves++;
     serial=serial.catch(()=>{}).then(()=>saveRecovery(key,snapshot)).then(()=>{pendingSaves--;localError='';updateStatus();}).catch(e=>{pendingSaves--;localError=e.message;updateStatus();throw e;});updateStatus();return serial;
@@ -293,7 +316,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(!ready||saving||writeBlocked)throw new Error('Resolve the roster operation before printing.');
     const dialog=document.getElementById('patients-print-dialog');
     document.getElementById('patients-print-title').textContent=title;
-    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261217-quick1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
+    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261219-quick-note1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
     dialog.showModal();
   }
   const actions={activateFlagPreview,completeHospitalReconciliation,toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,changeUnitFloor,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,showTab,addPatient,addUnit,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,delUnit,editSeen,exitHistoryView,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,viewSnapshot,renderOtherPatients};
@@ -835,7 +858,7 @@ function rosterSymbolsCell(p){
  const newSymbol=isNew?`<span class="roster-new-patient" role="img" tabindex="0" aria-label="New patient" data-roster-tip="New patient · Added ${esc(formatDate(p.panelAddedDate))}">${rosterTaskIcon('new-patient')}</span>`:'';
  const admissionNote=showAdmission?pmhxUploadedHTML(p,hospitalEditable()):'';
  const admissionMed=showAdmission&&!returned?`<label class="med-reconciliation roster-task admission-med-reconciliation" title="Admission · Medication reconciliation · ${p.medReconciliationDate?'Completed '+esc(formatDate(p.medReconciliationDate)):'Not yet marked complete'}"><input type="checkbox" data-med-reconciliation="${esc(p.id)}" data-change="toggleMedReconciliation('${esc(p.id)}')" aria-label="Admission med reconciliation done for ${esc(patientName(p))}" ${p.medReconciliationDate?'checked':''} ${hospitalEditable()?'':'disabled'}><span class="roster-task-symbol">${rosterTaskIcon('medication')}</span></label>`:'';
- const symbols=[newSymbol,admissionNote,returned||admissionMed,rosterFlagSlot(p,'palliativeFlag'),rosterFlagSlot(p,'pFlag')];
+ const symbols=[newSymbol,admissionNote,returned||admissionMed,quickNoteHTML(p,{readOnly:inHistoryView}),rosterFlagSlot(p,'palliativeFlag'),rosterFlagSlot(p,'pFlag')];
  return `<td class="roster-symbols-cell"><div class="roster-tasks" data-admission-med-complete="${p.medReconciliationDate?'yes':'no'}">${symbols.map(symbol=>`<span class="roster-symbol-slot">${symbol}</span>`).join('')}</div></td>`;
 }
 function rosterDemographics(p){return demographicsHTML(p,TrimRoster.today(),{showNew:false});}
