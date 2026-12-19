@@ -4,7 +4,7 @@ Updated Saturday, December 19, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 19 TRIM quick notes and Soft flags.** Implemented and tested locally with synthetic records. Deployment pending verification. Hover or focus immediately left of the heart in Roster or Billing to add a note. The pad stays visible after saving. Save note updates only this patient’s roster note. ADP and very urgent rows and icons use the Soft colours.
+**December 19 TRIM quick notes and Soft flags.** Deployed and verified. Hover or focus immediately left of the palliative heart in Roster or Billing to add a quick note. The pad stays visible after saving. Hover to preview, click to edit or clear the text and choose Remove note. Save note updates just that patient’s roster note. ADP and very urgent rows and icons use the Soft colours.
 
 **December 17 Billing History, Roster and navigation.** Deployed and verified. **Show all history** clears both patient and date filters. TMG is the last app tab. ADP rows are lavender. Very urgent rows are rose without an outline. Rose wins when both apply and both icons remain visible.
 
@@ -13,6 +13,8 @@ Updated Saturday, December 19, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #26](https://github.com/rmanocha85/trim-manager/pull/26) deployed as `88891bc` with assets `20261219-quick-note1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/50496519572) succeeded. The homepage and all 11 changed public files matched the merge. Seven browser suites passed with hosted assets and synthetic records, including Roster and both Billing modes. Release checkout `C:/Users/rmano/.codex/worktrees/trim-quick-notes/work-os`.
 
 - [PR #25](https://github.com/rmanocha85/trim-manager/pull/25) deployed as `e321b43` with assets `20261217-quick1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/50230868672) succeeded. The homepage and all eight changed public files matched the merge. Six hosted synthetic suites passed for quick filters, history scrolling, Billing layout, priority colours, roster ownership and TMG. Release checkout `C:/Users/rmano/.codex/worktrees/history-quick-filters/work-os`.
 
