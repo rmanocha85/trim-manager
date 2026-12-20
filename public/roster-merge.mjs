@@ -1,4 +1,4 @@
-import {normalize,validate} from './patients-core.mjs?v=20261217-adp1';
+import {normalize,validate} from './patients-core.mjs?v=20261220-roster1';
 const stable=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const equal=(a,b)=>stable(a)===stable(b);
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -14,6 +14,18 @@ export function mergeRoster(base,local,remote,choices={}){
     // Resolving an issue must not silently resolve a concurrently revised follow-up.
     if(!atomic&&object(b)&&object(l)&&object(r)&&!path.endsWith('.activeIssue')){
       const out={},keys=new Set([...Object.keys(r),...Object.keys(l),...Object.keys(b)]);
+      // Do not attach a staged note or nickname to a concurrently changed identity.
+      if(path.startsWith('patient:')&&keys.has('id')){
+        const identity=['name','phn','firstName','lastName'],details=['quickNote','preferredName'];
+        const changed=(fields,p)=>fields.some(k=>!equal(p[k],b[k]));
+        if(identity.some(k=>!equal(l[k],r[k]))&&
+           ((changed(identity,l)&&changed(details,r))||(changed(identity,r)&&changed(details,l)))){
+          const group=[...identity,...details];
+          const values=p=>Object.fromEntries(group.filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));
+          Object.assign(out,pick(path+'.identityDetails',values(b),values(l),values(r),label+' · Patient identity and details',true));
+          for(const key of group)keys.delete(key);
+        }
+      }
       // Raising ADP on one computer and clearing palliative on another is one conflict.
       if(keys.has('onADP')&&keys.has('palliativeFlag')){
         const protocol=p=>Object.fromEntries(['palliativeFlag','onADP'].filter(k=>Object.hasOwn(p,k)).map(k=>[k,p[k]]));

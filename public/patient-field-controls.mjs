@@ -25,22 +25,33 @@ export function quickNoteHTML(patient,{readOnly=false}={}){
   return `<button type="button" ${attrs} data-quick-note="${esc(patient.id)}" aria-haspopup="dialog" ${note?'':'data-flag-preview="quickNote"'}>${quickNoteIcon}</button>`;
 }
 
-export function quickNoteEditor(root,{onSave,onChange}){
+export function quickNoteEditor(root,{onSave,onChange,undoButton}){
   const dialog=document.createElement('dialog');
   dialog.id='quick-note-dialog';
-  dialog.setAttribute('aria-labelledby','quick-note-title');
+  dialog.setAttribute('aria-label','Quick note');
   dialog.setAttribute('aria-describedby','quick-note-patient');
   dialog.innerHTML=`<form>
     <div class="quick-note-heading"><span class="quick-note">${quickNoteIcon}</span>
-      <div><h2 id="quick-note-title">Quick note</h2><div id="quick-note-patient"></div></div>
+      <div id="quick-note-patient"><strong></strong><span></span></div>
+      <button type="button" class="note-cancel" aria-label="Cancel" title="Cancel (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
     </div>
     <textarea rows="4" aria-label="Quick note text" placeholder="Write a brief note…" autocomplete="off" spellcheck="false" autofocus></textarea>
     <div role="alert"></div>
-    <div class="quick-note-actions"><button type="button">Cancel</button><button type="submit">Save note</button></div>
+    <div class="quick-note-actions">
+      <button type="button" class="note-trash" aria-label="Remove note" title="Remove note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5.5 6 6.4 19a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2L18.5 6M10 10v7m4-7v7"/></svg>
+      </button>
+      <button type="submit" aria-label="Save note" title="Save note locally (Ctrl+Enter)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5.2 5.2L20 6.7" stroke-width="2.4"/></svg>
+      </button>
+    </div>
   </form>`;
   root.append(dialog);
   const form=dialog.querySelector('form'),text=form.querySelector('textarea');
-  const error=form.querySelector('[role=alert]'),cancel=form.querySelector('[type=button]'),save=form.querySelector('[type=submit]');
+  const error=form.querySelector('[role=alert]'),cancel=form.querySelector('.note-cancel'),trash=form.querySelector('.note-trash'),save=form.querySelector('[type=submit]');
+  const name=form.querySelector('#quick-note-patient strong'),location=form.querySelector('#quick-note-patient span');
   let target,busy=false;
 
   // A save can re-render both views. Restore the same occurrence in a priority group.
@@ -71,11 +82,9 @@ export function quickNoteEditor(root,{onSave,onChange}){
     dialog.style.top=(below?box.bottom+10:box.top-10-h)+'px';
   }
   function update(){
-    const value=text.value.trim(),remove=!value&&Boolean(target.expected);
-    text.readOnly=cancel.disabled=busy;
-    save.disabled=busy||value===target.expected;
-    save.textContent=busy?'Saving…':remove?'Remove note':'Save note';
-    save.classList.toggle('remove-note',remove);
+    text.readOnly=cancel.disabled=trash.disabled=busy;
+    trash.hidden=!target.expected.trim();
+    save.disabled=busy||!text.value.trim();
   }
   text.oninput=update;
   text.onkeydown=event=>{
@@ -87,27 +96,31 @@ export function quickNoteEditor(root,{onSave,onChange}){
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.onclose=()=>{
     window.removeEventListener('resize',position);
-    const opener=trigger();
+    const opener=trigger(),focusTarget=target.removed?undoButton()||opener:opener;
     opener?.removeAttribute('aria-expanded');
-    target=null;text.value='';error.textContent='';form.querySelector('#quick-note-patient').textContent='';
-    onChange();opener?.focus({preventScroll:true});
+    target=null;text.value='';error.textContent='';name.textContent=location.textContent='';
+    onChange();focusTarget?.focus({preventScroll:true});
   };
-  form.onsubmit=async event=>{
-    event.preventDefault();
-    if(busy||!target||save.disabled)return;
+  form.onsubmit=event=>{event.preventDefault();if(!save.disabled)void commit(text.value.trim());};
+  trash.onclick=()=>{if(!trash.hidden)void commit('');};
+  async function commit(value){
+    if(busy||!target)return;
     busy=true;error.textContent='';update();position();
     try{
-      await onSave(target.id,target.expected,text.value.trim());
+      if(value!==target.expected)await onSave(target.patient,value);
+      target.removed=!value;
       dialog.close();
     }catch(e){
       error.textContent=e.message;position();text.focus();
     }finally{busy=false;update();}
-  };
+  }
   return {get open(){return dialog.open;},show(patient,unit,button){
     if(dialog.open||busy)return;
     const scope=button.getRootNode(),selector='[data-quick-note="'+CSS.escape(String(patient.id))+'"]';
-    target={id:patient.id,expected:patient.quickNote??'',button,selector,scope,index:[...scope.querySelectorAll(selector)].indexOf(button)};
-    form.querySelector('#quick-note-patient').textContent=[patientName(patient),[unit,patient.room].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    target={patient,expected:patient.quickNote??'',button,selector,scope,index:[...scope.querySelectorAll(selector)].indexOf(button)};
+    name.textContent=patientName(patient);
+    const place=[unit,patient.room].filter(Boolean).join(' ');
+    location.textContent=place?' · '+place:'';
     button.setAttribute('aria-expanded','true');
     text.value=target.expected;update();dialog.showModal();position();
     window.addEventListener('resize',position);

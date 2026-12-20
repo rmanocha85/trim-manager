@@ -212,7 +212,6 @@ body:has(#connection-dialog[open]) #gate .gate-card{visibility:hidden}
 #document-intake-queue[aria-label] svg{width:20px;height:20px}
 
 #workspace>header .app-sections{min-width:0;max-width:100%;overflow-x:auto;box-sizing:border-box;justify-self:stretch}
-#workspace>header .app-sections [data-section=tmg]{margin-inline-start:auto}
 @media(min-width:1200px){
   #workspace>header{grid-template-columns:minmax(0,1fr) auto auto}
   #workspace>header:has(#header-billing-date[hidden]){grid-template-areas:"sections actions";grid-template-columns:minmax(0,1fr) auto}

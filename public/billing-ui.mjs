@@ -8,7 +8,7 @@ import {effectiveBillingEntries} from './core.mjs?v=20261217-adp1';
 import {exportUI} from './billing-export-ui.mjs?v=20261130-names2';
 import {billingHistoryIcon,lastBillingIcon,nextBillingIcon,billedTodayIcon} from './billing-icons.mjs?v=20261201-billing-focus1';
 import {nameHTML,phnHTML,demographicsHTML,nameCopy,bindIdentity,patientFlagsHTML} from './patient-identity.mjs?v=20261219-quick-note1';
-import {quickNoteHTML} from './patient-field-controls.mjs?v=20261219-quick-note1';
+import {quickNoteHTML} from './patient-field-controls.mjs?v=20261220-roster1';
 import {formatDate,formatTimestamp,enhanceDateInputs} from './dates.mjs?v=20261119-export1';
 import {normalizeRoster,CODES,COMMON_CODES,CONFERENCE_CODES,REASON_PRESETS,timeDefaults,roundedPacificTime,tenMinutesLater,editBillingTime,calendarDays,codeInfo,clone,sameBillingContent,today,validDate,patientKey,rosterView,dueState,lastBilling,upsertInteractiveEntry,removeEntry,batchEntries,entryIssues,finalizeBatch,escapeHTML as esc,validateLedger,parseImport,mergeImport,importSummary,heldImports,blankLedger} from './core.mjs?v=20261217-adp1';
 import {cancelBillingCodes,undoBillingCancellation,inheritConferenceDiagnoses} from './core.mjs?v=20261217-adp1';
@@ -23,7 +23,7 @@ import {renderReport} from './reports.mjs?v=20261130-names2';
 import {sessionChanges,routineCandidates,addRoutineBatch,undoRoutineBatch,coveragePatient,extractDemographics,matchesPatientSearch,newestBillingFirst,patientHistoryGroups} from './workspace.mjs?v=20261130-names2';
 import {mergeSession} from './merge.mjs?v=20261130-names2';
 import {laptopRuntime} from './runtime.mjs';
-import {sameRosterContent} from './patients-core.mjs?v=20261217-adp1';
+import {sameRosterContent} from './patients-core.mjs?v=20261220-roster1';
 import {RosterRepository} from './roster-repository.mjs?v=20261127-names1';
 
 import {hospitalAt,hospitalBlocks114,assertHospital114} from './hospital.mjs?v=20261024-hospital2';
@@ -875,11 +875,8 @@ async function openLaptopWorkspace(){
     save:async()=>{await syncSession(true);if(dirty||blocked)throw new Error('Resolve the TRIM Billing conflict before finishing this save.');},
     status:()=>({dirty,busy:saving||checking||loadingLatest,error:mergeConflicts.length>0,ready:!!ledger,mode:adapter?.mode}),
     openPatientBilling,showPatientHistory:key=>showPatientHistory(key,true),switchTab,recordRoutine,notify:notice,chooseConnection:openConnectionDialog,loadLatest,
-    setRoster:(raw,{field}={})=>{
-      const next=normalizeRoster(raw);
-      // A quick note belongs only to the roster. Leave the active bill and filters intact.
-      if(ledger&&field==='quickNote'&&JSON.stringify(roster)===JSON.stringify(next)){renderRoster();return;}
-      roster=next;
+    setRoster:raw=>{
+      roster=normalizeRoster(raw);
       if(ledger){renderAll();notes.render();applyNewPatientPlans();}
     },
     connectionStatus:()=>({mode:adapter?.mode,connected:driveReachable&&navigator.onLine&&!adapter?.authExpired,reason:!navigator.onLine?'offline':adapter?.authExpired?'expired':!driveReachable?'network':null,ready:!!ledger,lastChecked:lastChecked?.toISOString()}),

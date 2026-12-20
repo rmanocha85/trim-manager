@@ -32,7 +32,11 @@ Use the existing draft recovery, Update issue, change review and Save to Drive s
 
 Each active TRIM roster patient may have one optional plain-text `quickNote`. Roster rows and left-hand Billing cards use the same editor in `patient-field-controls.mjs`. Billing requires a unique matching current roster owner. Keep the text out of the billing ledger, clinical Notes, messages, printouts and independent clinics. Past Lists are read-only. Other flags and priority remain independent of the note.
 
-**Save note** or Ctrl+Enter commits only this field through `roster-field-save.mjs` and the verified roster save. Emptying an existing note changes the action to **Remove note**. Cancel or Escape discards the edit. Preserve other local work, report errors in the popup and retain the draft on failure. A concurrent edit or an identity or ownership change must never be overwritten. Preserve the active bill, service date and filters when refreshing note indicators.
+The checkmark or Ctrl+Enter stages the note through the existing encrypted local roster recovery. The trash can clears an existing note in one click and offers Undo for 12 seconds. The × or Escape cancels. Keep local failures in the editor for retry. Refresh the affected pads in both views without disturbing the active bill, service date or filters. Only **Save to Drive** writes the staged changes to roster JSON. Merge unrelated changes and require review of concurrent edits to a note, identity or ownership.
+
+## TRIM preferred names
+
+In My Patients and Other Patients, **Edit patient** includes an optional **Preferred name** field. The Billing menu opens this same form. Keep the full name, identity keys and historical records intact. Save stages the edit with the rest of the form. Save to Drive writes it to the TRIM roster. A blank preferred name restores the normal fallback for existing nicknames. Use the shared name display and search logic across the roster and Billing. Other clinics keep their own data and editor permissions.
 
 ## TRIM hospital-return medication reconciliation
 

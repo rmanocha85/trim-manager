@@ -400,12 +400,6 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .active-issue-badge .active-issue-icon{width:16px;height:16px}
 /* Soft priority colours. A very urgent issue still takes precedence over ADP. */
 #tab-patients{--adp-tint:#f7f5fb;--urgent-tint:#fdf4f5}
-.roster-colour-key{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto}
-.roster-colour-key span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:600}
-.roster-colour-key svg{width:17px;height:17px}
-.roster-colour-key .quick-note-key{color:#29644e;background:#e6f1eb}
-.roster-colour-key .adp-key{color:#725886;background:var(--adp-tint)}
-.roster-colour-key .urgent-key{color:#955263;background:var(--urgent-tint)}
 .roster-table .adp-row{--row-tint:var(--adp-tint)}
 .roster-table .really-urgent-row{--row-tint:var(--urgent-tint)}
 .roster-table :is(.adp-row,.really-urgent-row)>td{background:var(--row-tint)}
@@ -496,7 +490,7 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .roster-edit-heading strong{font-size:17px;color:#294d36}.roster-edit-heading span{font-size:14px;color:var(--muted)}
 .roster-edit .roster-edit-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px;align-items:end}
 .roster-edit .roster-edit-fields>label,.roster-edit .roster-location-fields label{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0;color:var(--muted);font:12px/1.4 var(--sans)}
-.roster-edit .roster-edit-name,.roster-edit .roster-edit-phn,.roster-edit .roster-edit-most{grid-column:span 2}
+.roster-edit .roster-edit-name,.roster-edit .roster-edit-most,.roster-edit.location-edit .roster-edit-preferred{grid-column:span 2}
 .roster-edit .roster-edit-fields :is(input:not([type=checkbox]),select){box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;margin:0;padding:9px 11px;border:1px solid #7e9981;border-radius:7px;background:#fff;color:var(--text);font:14px/1.4 var(--sans)}
 .roster-edit .roster-edit-fields :is(input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .roster-table .roster-edit .roster-location-fields :is(input,select){height:44px;min-height:44px}
@@ -518,7 +512,9 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .roster-edit .roster-edit-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:14px;border-top:1px solid #d3dfcd}.roster-edit-footer>p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
 .roster-edit .roster-edit-footer .pact{gap:8px;margin-left:auto}.roster-edit .roster-edit-footer .btn{box-sizing:border-box;min-height:44px;height:auto;margin:0;padding:9px 18px;font:14px/1.4 var(--sans);border-radius:7px}
 .roster-table .roster-edit .roster-edit-footer .pact .btn{height:44px;min-height:44px;border-radius:7px}
-@media(max-width:900px){.roster-edit .roster-edit-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.roster-edit .roster-edit-name,.roster-edit .roster-edit-phn{grid-column:auto}.roster-edit .roster-edit-most{grid-column:1/-1}}
+@media(max-width:900px){.roster-edit .roster-edit-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.roster-edit .roster-edit-name{grid-column:1/-1}.roster-edit .roster-edit-most{grid-column:1/-1}}
 @media(max-width:650px){.roster-table .roster-edit,.roster-table .roster-edit.location-edit{width:calc(100vw - 64px);max-width:100%;padding:14px;gap:16px}.roster-edit .roster-edit-fields,.roster-edit .roster-edit-connections,.roster-edit .roster-edit-flags{grid-template-columns:minmax(0,1fr)}.roster-edit .roster-edit-fields>*{grid-column:1/-1}.roster-edit .roster-edit-fields input,.roster-edit .roster-edit-fields select{font-size:16px}}
 
 .roster-edit-card>.roster-contact-buttons{flex-direction:row;flex-wrap:wrap;gap:8px}
+.roster-table .roster-edit.location-edit .roster-location-fields{grid-column:span 2}
+@media(max-width:650px){.roster-table .roster-edit.location-edit .roster-edit-fields>*{grid-column:1/-1}}

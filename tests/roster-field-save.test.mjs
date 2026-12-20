@@ -1,3 +1,6 @@
+import {editQuickNote,edit,editOtherLocation,pendingRosterChanges} from '../public/patients-core.mjs';
+import {patientName} from '../public/patient-names.mjs';
+import {matchesPatientSearch} from '../public/workspace.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepareRosterFieldSave} from '../public/roster-field-save.mjs';
@@ -30,41 +33,59 @@ test('lost acknowledgement can be retried idempotently without losing other pend
   const result=prepareRosterFieldSave(a);assert.equal(result.pending.patients[0].room,'2');assert.deepEqual(result.saved,a.remote);
 });
 
-test('one optional plain-text quick note per active roster record, isolated from Billing and pending edits',()=>{
-  for(const [collection,patientId] of [['patients','one'],['otherPatients','two']]){
-    const a={...args(),patientId,field:'quickNote',expected:'',next:'  First line\n<Second> & "last"  '};
-    a.local[collection][0].pFlag=true;
-    a.remote[collection][0].familyContacts=[contact];
-    const result=prepareRosterFieldSave(a);
-    const patient=result.saved[collection][0];
-    assert.deepEqual(patient,{...a.remote[collection][0],quickNote:a.next.trim()});
-    assert.deepEqual(result.pending[collection][0],{...patient,pFlag:true});
-    assert.equal(a.base[collection][0].quickNote,undefined);
-    const normalized=normalizeRoster(result.saved);
+test('quick notes stay local through scoped saves, clear cleanly and never enter Billing',()=>{
+  for(const collection of ['patients','otherPatients']){
+    const a=args(),original=a.local[collection][0];
+    const staged=editQuickNote(a.local,original,'  First line\n<Second> & "last"  ');
+    const patient=staged[collection][0];
+    assert.equal(patient.quickNote,'First line\n<Second> & "last"');
+    assert.deepEqual(a.local,a.base);
+    assert.throws(()=>prepareRosterFieldSave({...a,field:'quickNote'}),/Unsupported/);
+    const result=prepareRosterFieldSave({...a,local:staged});
+    assert.equal(result.saved[collection][0].quickNote,undefined);
+    assert.equal(result.pending[collection][0].quickNote,patient.quickNote);
+    const normalized=normalizeRoster(staged);
     assert.equal('quickNote' in normalized[collection][0],false);
     assert.equal(JSON.stringify(planNewPatients(blankLedger('test'),normalized)).includes('First line'),false);
-    const retry=prepareRosterFieldSave({...a,remote:result.saved});
-    assert.deepEqual(retry,result);
-    const clear={...a,base:result.saved,local:result.pending,remote:result.saved,expected:patient.quickNote,next:'  '};
-    const removed=prepareRosterFieldSave(clear);
-    assert.deepEqual(removed.saved,a.remote);
-    assert.equal('quickNote' in removed.pending[collection][0],false);
-    assert.equal(removed.pending[collection][0].pFlag,true);
+    assert.deepEqual(editQuickNote(staged,patient,'  '),a.base);
+    assert.throws(()=>editQuickNote(staged,original,'overwrite'),/changed/);
+    assert.throws(()=>editQuickNote(staged,patient,{}),/plain text/);
   }
 });
 
-test('quick note saves reject concurrent replacements, removals, changed identities and invalid text',()=>{
-  const a={...args(),field:'quickNote',expected:'',next:'My draft'};
-  a.remote.patients[0].quickNote='New saved note';
-  assert.throws(()=>prepareRosterFieldSave(a),/changed elsewhere/);
-  assert.throws(()=>prepareRosterFieldSave({...a,next:{}}),/plain text/);
-  a.local.patients[0].quickNote=a.next;
-  assert.equal(mergeRoster(a.base,a.local,a.remote).conflicts.length,1);
-  assert.throws(()=>prepareRosterFieldSave(a),/while the editor was open/);
-  a.remote.otherPatients.push(a.remote.patients.pop());
-  assert.throws(()=>prepareRosterFieldSave(a),/placement/);
-  a.remote.otherPatients.pop();
-  assert.throws(()=>prepareRosterFieldSave(a),/no longer/);
-  a.remote=fixture();a.remote.patients[0].name='Example, Other';
-  assert.throws(()=>prepareRosterFieldSave(a),/identity/);
+test('preferred names leave full names, identity keys, legacy nicknames and unrelated fields intact',()=>{
+  const base=fixture();
+  base.patients[0].name='Example, Alex Lee (Lex)';
+  const local=edit(base,'one',{preferredName:'  Ally  '});
+  const person=local.patients[0];
+  assert.equal(patientName(person),'Example, Alex (Ally)');
+  assert.deepEqual(person,{...base.patients[0],preferredName:'Ally'});
+  const normalized=normalizeRoster(local).patients[0];
+  assert.equal(normalized.key,normalizeRoster(base).patients[0].key);
+  for(const query of ['Ally','LEX','Alex Lee','Example'])assert.ok(matchesPatientSearch(normalized,query));
+  assert.equal(pendingRosterChanges(base,local)[0].fields[0].label,'Preferred name');
+  assert.equal(patientName(edit(local,'one',{preferredName:'Lex'}).patients[0]),'Example, Alex (Lex)');
+  assert.deepEqual(edit(local,'one',{preferredName:''}),base);
+  const other=editOtherLocation(base,'two',{preferredName:'Rob',unit:'',room:'42'});
+  assert.equal(patientName(other.otherPatients[0]),'Example, Robin (Rob)');
+  assert.equal(other.otherPatients[0].ava,'1234567');
+});
+
+test('staged notes and preferred names merge unrelated edits and guard changed identities, moves and conflicts',()=>{
+  for(const field of ['quickNote','preferredName']){
+    const {base,local,remote}=args();
+    local.patients[0][field]='Local';
+    remote.patients[0].room='7';
+    const merged=mergeRoster(base,local,remote);
+    assert.equal(merged.conflicts.length,0);
+    assert.deepEqual(merged.roster.patients[0],{...local.patients[0],room:'7'});
+    for(const change of [{[field]:'Remote'},{phn:'0000000003'},{name:'Different, Person'}]){
+      const concurrent=structuredClone(remote);Object.assign(concurrent.patients[0],change);
+      assert.equal(mergeRoster(base,local,concurrent).conflicts.length,1);
+    }
+    remote.otherPatients.push(remote.patients.pop());
+    assert.equal(mergeRoster(base,local,remote).conflicts.length,1);
+    remote.otherPatients.pop();
+    assert.equal(mergeRoster(base,local,remote).conflicts.length,1);
+  }
 });

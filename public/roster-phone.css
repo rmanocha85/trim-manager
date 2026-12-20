@@ -109,22 +109,31 @@ button.quick-note[data-flag-preview][aria-expanded=true]:disabled{opacity:1;bord
 #quick-note-dialog::backdrop{background:#0b281413;backdrop-filter:none}
 #quick-note-dialog[data-side]::before{content:"";width:11px;height:11px;position:absolute;top:-7px;left:calc(var(--pointer-x) - 6px);background:white;border:inherit;border-width:1px 0 0 1px;transform:rotate(45deg)}
 #quick-note-dialog[data-side=above]::before{top:auto;bottom:-7px;transform:rotate(225deg)}
-#quick-note-dialog form{display:block;padding:17px;margin:0;max-height:calc(100dvh - 26px);overflow:auto}
-#quick-note-dialog .quick-note-heading{display:flex;gap:10px;align-items:center;margin-bottom:13px}
-#quick-note-dialog .quick-note{width:36px;height:36px;border-radius:8px}
-#quick-note-dialog .quick-note svg{width:22px;height:22px}
-#quick-note-dialog h2{font:700 16px/1.25 var(--sans);color:#1c211e;margin:0;letter-spacing:-.2px}
-#quick-note-patient{font-size:12px;color:#58675e;margin-top:2px;overflow-wrap:anywhere}
+#quick-note-dialog form{display:block;padding:11px 17px 17px;margin:0;max-height:calc(100dvh - 26px);overflow:auto}
+#quick-note-dialog .quick-note-heading{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#quick-note-dialog .quick-note{width:30px;height:30px;border-radius:7px}
+#quick-note-dialog .quick-note svg{width:21px;height:21px}
+#quick-note-patient{font:600 16px/1.3 var(--sans);letter-spacing:-.2px;overflow-wrap:anywhere}
+#quick-note-patient strong{font-weight:600}
+#quick-note-patient span{font-size:14px;font-weight:400;color:#58675e}
 #quick-note-dialog textarea{display:block;box-sizing:border-box;margin:0;border-radius:7px;width:100%;border:1px solid #c5d0c8;background:white;color:#1c211e;font:14px/1.48 var(--sans);padding:10px 11px;resize:none}
 #quick-note-dialog textarea:focus{border-color:#2c593e;outline:2px solid #2c593e26;outline-offset:0}
 #quick-note-dialog [role=alert]:not(:empty){margin-top:8px;font-size:13px;color:#893444;overflow-wrap:anywhere}
 #quick-note-dialog .quick-note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-#quick-note-dialog button{border-radius:6px;border:1px solid #c5d0c8;color:#2c593e;background:white;font:600 13px/1.3 var(--sans);padding:9px 15px;cursor:pointer}
-#quick-note-dialog button[type=submit]{border-color:#2c593e;background:#2c593e;color:white}
-#quick-note-dialog button.remove-note{background:#904152;border-color:#904152}
-#quick-note-dialog button:disabled{cursor:default;opacity:.55}
-#quick-note-dialog button[type=button]:enabled:hover{background:#f2f6f2}
-#quick-note-dialog button[type=submit]:enabled:hover{filter:brightness(1.14)}
+#quick-note-dialog button{display:grid;place-items:center;flex:none;min-width:38px;min-height:38px;border-radius:7px;border:0;background:white;cursor:pointer;padding:0}
+#quick-note-dialog button[hidden]{display:none}
+#quick-note-dialog button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#quick-note-dialog .note-cancel{margin-left:auto;color:#59685d}
+#quick-note-dialog .note-trash{color:#9a3849;background:#fff1f2;width:42px}
+#quick-note-dialog button[type=submit]{background:#2c593e;color:white;width:54px}
+#quick-note-dialog button[type=submit] svg{stroke-width:2.4}
+#quick-note-dialog button:disabled{cursor:default;opacity:.5}
+#quick-note-dialog button:enabled:hover{filter:brightness(.94);box-shadow:0 0 0 2px #c6d1c8}
+#quick-note-dialog button:focus-visible,.patient-message-feedback button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#quick-note-dialog button[type=submit]:focus-visible{outline-color:#2c593e}
+.patient-message-feedback:has(button){bottom:calc(var(--app-utility-height,50px) + 12px)}
+.patient-message-feedback.visible button{pointer-events:auto;margin-left:14px;background:transparent;color:white;font:600 14px var(--sans);text-decoration:underline;border:0;cursor:pointer;padding:6px}
+@media(pointer:coarse){#quick-note-dialog button,.patient-message-feedback button{min-height:44px;min-width:44px}}
 .issue-descriptions-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;padding:6px;border:1px solid #b5bda8;border-radius:6px;background:#fffdf6;color:#2e5b40;cursor:pointer}
 .issue-descriptions-toggle svg{width:19px;height:19px;pointer-events:none}
 .issue-descriptions-toggle[aria-expanded=true]{background:#2e5b40;color:#fff;border-color:#2e5b40}
