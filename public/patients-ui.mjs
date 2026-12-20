@@ -1,8 +1,8 @@
 import {patientNameSearchValues,patientName,formatNameInput as formatRosterName} from './patient-names.mjs?v=20261130-names2';
 import {rosterTaskIcon} from './roster-task-icons.mjs?v=20261206-name-symbols1';
 import {rosterMessageText,nurseMessageIcon,familyMessageIcon} from './roster-messages.mjs?v=20261217-adp1';
-import {patientFieldEditor,avaEditHTML,quickNoteEditor,quickNoteHTML,quickNoteIcon} from './patient-field-controls.mjs?v=20261219-quick-note1';
-import {prepareRosterFieldSave} from './roster-field-save.mjs?v=20261219-quick-note1';
+import {patientFieldEditor,avaEditHTML,quickNoteEditor,quickNoteHTML} from './patient-field-controls.mjs?v=20261220-roster1';
+import {prepareRosterFieldSave} from './roster-field-save.mjs?v=20261220-roster1';
 import {visibleHospitalStay,hospitalSymbol,returnSymbol,hospitalShortDate} from './roster-hospital.mjs?v=20261125-pending-review1';
 import {nurseMessageDialog} from './nurse-messages-ui.mjs?v=20261130-names2';
 import {billingHistoryIcon} from './billing-icons.mjs?v=20261117-cards4';
@@ -18,11 +18,11 @@ import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from '
 import {hospitalEditor} from './hospital-entry.mjs?v=20261130-names2';
 import {formatDate,formatTimestamp} from './dates.mjs?v=20261119-export1';
 import {hospitalFlag,hospitalSummary} from './hospital-ui.mjs?v=20261024-hospital2';
-import * as TrimRoster from './patients-core.mjs?v=20261219-quick-note1';
+import * as TrimRoster from './patients-core.mjs?v=20261220-roster1';
 import {rosterPrintPages} from './roster-print.mjs';
 import {visitList} from './visit-list.mjs?v=20261130-names2';
 import {RosterRepository} from './roster-repository.mjs?v=20261217-adp1';
-import {mergeRoster} from './roster-merge.mjs?v=20261217-adp1';
+import {mergeRoster} from './roster-merge.mjs?v=20261220-roster1';
 import {saveRecovery,loadRecovery} from './recovery.mjs?v=20261129-workos1';
 
 const resolveIssueIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></svg>';
@@ -54,15 +54,11 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261219-quick-note1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261220-roster1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.history-mode/g,':host(.history-mode)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261213-roster-flags1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
-  root.querySelector('.roster-colour-key').innerHTML=
-    '<span class="quick-note-key" data-roster-tip="Hover just left of the palliative heart to add a quick note">'+quickNoteIcon+'Quick note</span>'+
-    '<span class="adp-key">'+flagIcon('palliativeFlag',{palliativeFlag:true,onADP:true})+'On ADP</span>'+
-    '<span class="urgent-key">'+urgentIssueIcon+'Very urgent</span>';
-  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261219-quick-note1',import.meta.url);root.append(phoneStyles);
+  const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261220-roster1',import.meta.url);root.append(phoneStyles);
   const hideRosterTip=bindRosterTips(root);
   // A stationary pointer and a keyboard focus can be on different flags.
   // Let the most recent interaction reveal just one preview.
@@ -93,7 +89,30 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     catch{fieldFeedback('Could not copy. Allow clipboard access and try again.');}
   }
   function openNurseMessages(){if(!ready||inHistoryView)return;nurseDialog.show(()=>({roster:liveRoster(),dirty}),activeRosterTab==='patients'?'patients':activeRosterTab==='other-patients'?'otherPatients':'all');}
-  function fieldFeedback(text){messageFeedback.textContent=text;messageFeedback.classList.add('visible');clearTimeout(messageFeedbackTimer);messageFeedbackTimer=setTimeout(()=>messageFeedback.classList.remove('visible'),5500);}
+  function hideFieldFeedback(){
+    clearTimeout(messageFeedbackTimer);
+    messageFeedback.classList.remove('visible');
+    messageFeedback.replaceChildren();
+  }
+  function fieldFeedback(text,undo){
+    hideFieldFeedback();messageFeedback.textContent=text;
+    if(undo){
+      const button=document.createElement('button');
+      button.type='button';button.textContent='Undo';
+      button.onclick=async()=>{
+        if(!hospitalEditable()){
+          button.textContent='Undo when ready';
+          return;
+        }
+        button.disabled=true;
+        try{await undo();fieldFeedback('Note restored');}
+        catch(e){fieldFeedback(e.message,e.retryable?undo:null);}
+      };
+      messageFeedback.append(button);
+    }
+    messageFeedback.classList.add('visible');
+    messageFeedbackTimer=setTimeout(hideFieldFeedback,undo?12000:5500);
+  }
   async function savePatientField(id,field,expected,next,{patientEditId}={}){
     if(!canEdit())throw new Error('The roster is busy. Try saving again.');
     const fromPatientEdit=['ava','familyContacts'].includes(field)&&patientEditId===id&&editId===id;
@@ -113,7 +132,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
       etag=saved.etag;loadedRosterJSON=JSON.stringify(saved.roster);applyRoster(merged.roster);
       dirty=!TrimRoster.sameRosterContent(merged.roster,saved.roster);
       await persist();onRoster(liveRoster(),{field});
-      const label={ava:'Ava EMR number',familyContacts:'Contact',quickNote:next?'Quick note':'Quick note removal'}[field];
+      const label={ava:'Ava EMR number',familyContacts:'Contact'}[field];
       fieldFeedback(savedFieldMessage(label,repository.mode==='local'));
     }finally{saving=false;renderKeepingPatientForm();updateStatus();}
   }
@@ -134,14 +153,43 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   },{onChange:identityFieldChanged});
   const avaEditor=patientFieldEditor(document.body,{kind:'ava',onChange:identityFieldChanged,duplicateAva:(patient,value)=>[...liveRoster().patients,...liveRoster().otherPatients,...liveRoster().removedPatients].some(p=>p.id!==patient.id&&String(p.ava||'')===value),onSave:async(patient,fields,context)=>savePatientField(patient.id,'ava',patient.ava||'',fields.ava,context)});
   const noteEditor=quickNoteEditor(document.body,{
-    onSave:(id,expected,next)=>savePatientField(id,'quickNote',expected,next),
-    onChange:updateStatus
+    onSave:stageQuickNote,onChange:updateStatus,undoButton:()=>messageFeedback.querySelector('button')
   });
+  async function stageQuickNote(patient,value){
+    if(!ready||inHistoryView||saving||refreshing||writeBlocked||pendingSaves)
+      throw new Error('Finish the current roster operation, then try again.');
+    const previous=liveRoster(),wasDirty=dirty;
+    const updated=TrimRoster.editQuickNote(previous,patient,value);
+    applyRoster(updated);
+    dirty=!loadedRosterJSON||!TrimRoster.sameRosterContent(updated,JSON.parse(loadedRosterJSON));
+    try{await persist();}
+    catch{
+      // No other form or write can start during the recovery transaction. Its
+      // previous snapshot still matches this rollback, so retry stays available.
+      applyRoster(previous);dirty=wasDirty;localError='';serial=Promise.resolve();updateStatus();
+      throw Object.assign(new Error('Could not save locally. Try again.'),{retryable:true});
+    }
+    // Only replace this patient's pads. Leave the active bill, scroll and search intact.
+    const current=hospitalPatient(patient.id);
+    const selector='button[data-quick-note="'+CSS.escape(String(patient.id))+'"]';
+    for(const container of [root,billingCards]){
+      container?.querySelectorAll(selector).forEach(button=>{button.outerHTML=quickNoteHTML(current);});
+    }
+    if(!value){
+      const other=otherPatients().includes(current);
+      fieldFeedback('Note cleared',()=>{
+        if(otherPatients().includes(hospitalPatient(current.id))!==other)
+          throw new Error('The patient moved. Reopen the patient list.');
+        return stageQuickNote(current,patient.quickNote);
+      });
+    }
+  }
   let billingCards;
   function openQuickNote(button,patient){
     if(!hospitalEditable())return fieldFeedback('Finish or resolve the current roster operation before editing a note.');
     if(button.dataset.quickNote!==String(patient.id))return fieldFeedback('Patient identity changed. Reopen the patient list.');
     const unit=liveRoster().units.find(u=>u.id===patient.unit);
+    hideFieldFeedback();
     noteEditor.show(patient,unit?.name||patient.unit,button);
   }
   function editFamilyContact(button){if(hospitalEditable())contactEditor.show(hospitalPatient(button.closest('tr').dataset.rosterPatient));}
@@ -267,7 +315,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     onChange();
   }
   function liveRoster(){return inHistoryView&&liveStateBackup?{...currentRoster(),...liveStateBackup}:currentRoster();}
-  const isForm=el=>/^(in-|en-|ep-|eu-|er-|ec-|ea-|edob-|emost-|epf-|epal-)/.test(el.id||'');
+  const isForm=el=>/^(in-|en-|epref-|ep-|eu-|er-|ec-|ea-|edob-|emost-|epf-|epal-)/.test(el.id||'');
   function formValues(){return Object.fromEntries([...root.querySelectorAll('input[id],select[id]')].filter(isForm).map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));}
   function hasForm(){return noteEditor.open||contactEditor.open||avaEditor.open||issueDraft!==null||editId!==null||newPatientFields.some(id=>g(id).value.trim())||g('in-pflag').checked||g('in-palliative').checked;}
   function persist(){
@@ -316,7 +364,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(!ready||saving||writeBlocked)throw new Error('Resolve the roster operation before printing.');
     const dialog=document.getElementById('patients-print-dialog');
     document.getElementById('patients-print-title').textContent=title;
-    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261219-quick-note1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
+    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261220-roster1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
     dialog.showModal();
   }
   const actions={activateFlagPreview,completeHospitalReconciliation,toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,changeUnitFloor,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,showTab,addPatient,addUnit,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,delUnit,editSeen,exitHistoryView,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,viewSnapshot,renderOtherPatients};
@@ -655,21 +703,24 @@ function cancelEdit(){editId=null;render();void persist().catch(()=>{});}
 async function saveEdit(id){
   if(!canEdit())return;
   const other=otherPatients().find(x=>x.id===id);
+  const patient=other||state.patients.find(x=>x.id===id);
+  if(!patient)return;
+  const preferred=g(`epref-${id}`).value.trim();
+  const preference=preferred===(patient.preferredName||'')?{}:{preferredName:formatRosterName(preferred)};
   if(other){
-    try{applyRoster(TrimRoster.editOtherLocation(currentRoster(),id,{unit:g(`eu-${id}`).value,room:g(`er-${id}`).value}));}catch(e){alert(e.message);return;}
+    try{applyRoster(TrimRoster.editOtherLocation(currentRoster(),id,{...preference,unit:g(`eu-${id}`).value,room:g(`er-${id}`).value}));}catch(e){alert(e.message);return;}
     editId=null;stageRoster();render();return;
   }
-  const p=state.patients.find(x=>x.id===id);if(!p)return;
   const enteredName=g(`en-${id}`).value.trim();
   try{const fields=validateDemographics({
-    name:enteredName && enteredName!==p.name ? formatRosterName(enteredName).trim() : p.name,phn:g(`ep-${id}`).value.trim(),unit:g(`eu-${id}`).value,
-    room:g(`er-${id}`).value.trim(),codes:g(`ec-${id}`).value.trim(),ava:p.ava||'',pFlag:g(`epf-${id}`).checked,palliativeFlag:g(`epal-${id}`).checked,dateOfBirth:g(`edob-${id}`).value,mostStatus:g(`emost-${id}`).disabled?p.mostStatus||'':g(`emost-${id}`).value
+    ...preference,name:enteredName && enteredName!==patient.name ? formatRosterName(enteredName).trim() : patient.name,phn:g(`ep-${id}`).value.trim(),unit:g(`eu-${id}`).value,
+    room:g(`er-${id}`).value.trim(),codes:g(`ec-${id}`).value.trim(),ava:patient.ava||'',pFlag:g(`epf-${id}`).checked,palliativeFlag:g(`epal-${id}`).checked,dateOfBirth:g(`edob-${id}`).value,mostStatus:g(`emost-${id}`).disabled?patient.mostStatus||'':g(`emost-${id}`).value
   });
   const initial=g(`edob-${id}`).defaultValue;
   if(fields.dateOfBirth===initial)delete fields.dateOfBirth;
   const updated=TrimRoster.edit(currentRoster(),id,fields);
   if(Object.hasOwn(fields,'dateOfBirth')){
-    const before=JSON.stringify(currentRoster()),phn=String(p.phn).replace(/\D/g,'');
+    const before=JSON.stringify(currentRoster()),phn=String(patient.phn).replace(/\D/g,'');
     if(String(fields.phn).replace(/\D/g,'')!==phn)throw new Error('Save the identity correction before editing the DOB.');
     await onBirthDate(phn,initial,fields.dateOfBirth);
     if(before!==JSON.stringify(currentRoster()))throw new Error('Roster changed during the DOB edit. Reopen this patient to finish the roster edit.');
@@ -913,10 +964,11 @@ function rosterEditFooter(p){
  return `<div class="roster-edit-connections">${rosterAvaSection(p)}${rosterContactSection(p)}</div><footer class="roster-edit-footer"><p>Save patient details here, then use Save to Drive.</p><div class="pact"><button class="btn btn-ghost btn-sm" data-click="cancelEdit()">Cancel</button><button class="btn btn-green btn-sm" data-click="saveEdit('${esc(p.id)}')">Save</button></div></footer>`;
 }
 function rosterEditRow(p,other=false){
+ const preferred=`<label class="roster-edit-preferred">Preferred name<input class="einp" id="epref-${esc(p.id)}" value="${esc(p.preferredName||'')}" autocomplete="off" maxlength="100"></label>`;
  const heading=`<div class="roster-edit-heading"><strong>Edit patient</strong><span>${esc(patientName(p))}</span></div>`;
- if(other){const unknown=p.unit&&!state.units.some(u=>u.id===p.unit);return `<tr data-location-edit="${esc(p.id)}"><td colspan="10"><div class="roster-edit location-edit">${heading}<div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}"><option value=""${!p.unit?' selected':''}>Unit not recorded</option>${unknown?'<option value="'+esc(p.unit)+'" selected>Unit not recorded · '+esc(p.unit)+'</option>':''}${state.units.map(u=>'<option value="'+esc(u.id)+'"'+(p.unit===u.id?' selected':'')+'>'+esc(u.name)+'</option>').join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room||'')}" placeholder="Not recorded"></label></div>${rosterEditFooter(p)}</div></td></tr>`;}
+ if(other){const unknown=p.unit&&!state.units.some(u=>u.id===p.unit);return `<tr data-location-edit="${esc(p.id)}"><td colspan="10"><div class="roster-edit location-edit">${heading}<div class="roster-edit-fields">${preferred}<div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}"><option value=""${!p.unit?' selected':''}>Unit not recorded</option>${unknown?'<option value="'+esc(p.unit)+'" selected>Unit not recorded · '+esc(p.unit)+'</option>':''}${state.units.map(u=>'<option value="'+esc(u.id)+'"'+(p.unit===u.id?' selected':'')+'>'+esc(u.name)+'</option>').join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room||'')}" placeholder="Not recorded"></label></div></div>${rosterEditFooter(p)}</div></td></tr>`;}
  return `<tr><td colspan="10"><div class="roster-edit">${heading}<div class="roster-edit-fields">
-<label class="roster-edit-name">Name<input class="einp" id="en-${esc(p.id)}" value="${esc(p.name)}"></label><label class="roster-edit-phn">PHN<input class="einp" id="ep-${esc(p.id)}" value="${esc(p.phn||'')}"></label>
+<label class="roster-edit-name">Name<input class="einp" id="en-${esc(p.id)}" value="${esc(p.name)}"></label>${preferred}<label class="roster-edit-phn">PHN<input class="einp" id="ep-${esc(p.id)}" value="${esc(p.phn||'')}"></label>
 <div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}">${state.units.map(u=>`<option value="${esc(u.id)}"${p.unit===u.id?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room)}"></label></div>
 <label>ICD codes<input class="einp" id="ec-${esc(p.id)}" value="${esc(p.codes||'')}"></label><label>Date of birth<input class="einp" type="date" id="edob-${esc(p.id)}" value="${esc(withProfile(p).dateOfBirth||'')}"></label>
 <label class="roster-edit-most">MOST<select class="sel" id="emost-${esc(p.id)}" ${withProfile(p).structuredMost?'disabled title="From patient history. Update through Documents."':''}>${MOST_OPTIONS.map(v=>`<option value="${esc(v)}"${(withProfile(p).mostStatus||'')===v?' selected':''}>${esc(v||'Not recorded')}</option>`).join('')}</select></label><div class="roster-edit-flags"><label class="p-toggle roster-flag-choice"><input id="epf-${esc(p.id)}" type="checkbox"${p.pFlag?' checked':''}>${flagIcon('pFlag')}<span>Psychiatric consult</span></label><label class="p-toggle roster-flag-choice"><input id="epal-${esc(p.id)}" type="checkbox"${p.palliativeFlag?' checked':''}>${flagIcon('palliativeFlag')}<span>Palliative protocol</span></label></div>
