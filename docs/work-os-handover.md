@@ -4,7 +4,7 @@ Updated Sunday, December 20, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**December 20 TRIM Roster and Billing.** Implemented and tested locally. Deployment pending. Edit patient accepts a searchable preferred name. The checkmark stages quick notes locally, the trash can offers Undo and Save to Drive writes the pending roster. The Roster legend is gone. TMG sits beside Pleasantview. The laptop Notes checkout remains separate.
+**December 20 TRIM Roster and Billing.** Deployed and verified on the hosted site. Edit patient accepts a searchable preferred name. The checkmark saves quick notes locally, the trash can offers Undo and Save to Drive writes the pending roster. The Roster legend is gone. TMG sits beside Pleasantview. The laptop Notes checkout remains separate.
 
 **December 17 Billing History, Roster and navigation.** Deployed and verified. **Show all history** clears both patient and date filters. TMG is the last app tab. ADP rows are lavender. Very urgent rows are rose without an outline. Rose wins when both apply and both icons remain visible.
 
@@ -13,6 +13,8 @@ Updated Sunday, December 20, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #27](https://github.com/rmanocha85/trim-manager/pull/27) deployed as `55b1a04` with assets `20261220-roster1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/50693884107) succeeded. The homepage and all 12 changed public files matched the merge. All 408 unit tests, 16 local browser suites and six browser suites with hosted assets passed using synthetic records.
 
 - [PR #26](https://github.com/rmanocha85/trim-manager/pull/26) deployed as `88891bc` with assets `20261219-quick-note1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/50496519572) succeeded. The homepage and all 11 changed public files matched the merge. Seven browser suites passed with hosted assets and synthetic records, including Roster and both Billing modes. Release checkout `C:/Users/rmano/.codex/worktrees/trim-quick-notes/work-os`.
 
