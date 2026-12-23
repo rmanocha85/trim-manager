@@ -140,7 +140,12 @@ header .version{display:none}
 .history-code-label{gap:5px;overflow-wrap:anywhere}
 .history-code-label small{font-size:12px;color:var(--muted)}
 .history-reason,.history-comment{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.history-patient-link{padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.history-patient-tools{display:inline-flex;align-items:center;max-width:100%}
+.history-patient-tools .workos-copy-field{min-width:0}
+.history-patient-tools .workos-field-icon{padding:5px}
+#history .identity-name{min-width:0;padding:0;font-size:inherit;white-space:normal;overflow-wrap:anywhere}
+#history .history-scope .identity-name{font-weight:inherit}
+#history .history-table a.identity-name{text-decoration:underline;text-underline-offset:3px}
 #starting-dates>summary{font-size:20px;font-weight:700;margin-bottom:14px;cursor:pointer}#baseline-needed-count{font-size:13px;font-weight:500;color:var(--muted)}#starting-dates details{margin-top:18px}#starting-dates details>summary{cursor:pointer;font-weight:600}
 @media(max-width:1150px) and (min-width:761px){:root{--billing-header-height:112px}header{flex-wrap:wrap}header .brand strong{display:block}#header-billing-date{margin-right:0}.header-actions{margin-left:auto}.header-actions .save-control,.header-actions .session-save{width:174px;min-width:174px;flex-basis:174px}}
 @media(pointer:coarse) and (max-width:1150px) and (min-width:761px){:root{--billing-header-height:128px}}

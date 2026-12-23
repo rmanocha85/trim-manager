@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Sunday, December 20, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Wednesday, December 23, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**December 23 TRIM Billing History.** Implemented and tested locally on `codex/billing-history-ava`. Names with a valid Ava ID open the chart in a new tab. In All patients, the separate history icon filters by patient and keeps the selected date. The Billing card shortcut still shows all dates. Deployment pending.
 
 **December 20 TRIM Roster and Billing.** Deployed and verified on the hosted site. Edit patient accepts a searchable preferred name. The checkmark saves quick notes locally, the trash can offers Undo and Save to Drive writes the pending roster. The Roster legend is gone. TMG sits beside Pleasantview. The laptop Notes checkout remains separate.
 

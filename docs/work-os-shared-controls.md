@@ -102,6 +102,8 @@ The right panel starts with the selected room, patient name and service date ali
 
 History quick filters belong to TRIM Billing. Keep the service date, pending work, identity grouping and current, imported, held and handed-over billing rules independent of view changes. Count distinct patients using existing confirmed identity groups. Exclude held imports and batch receipts from record counts. Other history views and the workspace-wide Find patient shortcut keep their own behaviour.
 
+Billing History uses the shared patient name and copy controls. Resolve each chart by the existing billing patient key, with current roster data taking precedence over retained details. Missing or invalid Ava numbers leave a plain, copyable name. Never match a chart by name. The [history shortcuts](work-os-ui-plan.md#shared-interaction-rules) and patient picker control filtering separately from chart navigation.
+
 A left-arrow calendar shows prior recorded billing before the selected date. A right-arrow calendar remains at the right edge and shows the next 114 due date under the existing interval rules. A separate checked calendar shows only complete saved or imported billed codes for the selected date, labelled Billed today when it is today; it never substitutes for the due date or labels unsaved input as billed. Unknown history stays unknown. Compact visible dates have full dates in hover/focus labels. The final Roster history symbol also reports its last billing date on hover/focus without changing its click destination.
 
 TRIM Notes is a labelled footer control beside Work OS. Preserve its local process/deep-link behaviour and clinical draft recovery.

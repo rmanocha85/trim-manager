@@ -11,12 +11,19 @@ const dir=await mkdtemp(path.join(os.tmpdir(),'trim-history-filter-')),rosterPat
 const patients=[1,2,3,4,5].map(n=>({id:'synthetic-'+n,key:'phn:'+String(n).padStart(10,'0'),phn:String(n).padStart(10,'0'),name:'SYNTHETIC, Patient '+n,unit:'test',room:String(n),codes:'401',panel:true}));
 let ledger=blankLedger('history-filter-synthetic');for(const date of ['2026-09-10','2026-10-10'])ledger=upsertEntry(ledger,patients[0],date,[{code:'00114',units:1}]);
 ledger.patients[patients[1].key]=patients[1];ledger.historicalBillings=['2026-09-10','2026-10-10'].map((date,n)=>({id:'synthetic-import-'+n,patientKey:patients[1].key,date,status:'already_billed',codes:['00114'],sources:[]}));ledger.baselines[patients[2].key]={date:'2026-09-01'};
-await writeFile(rosterPath,JSON.stringify({patients,units:[{id:'test',name:'SYNTHETIC UNIT'}]}));const original=JSON.stringify(ledger);await writeFile(billingPath,original);
+// The first two names display identically. Only the roster has the current chart IDs.
+const rosterPatients=patients.map((p,i)=>({...p,ava:String(800001+i)}));
+ledger.patients[patients[0].key].ava='900001';
+const rosterFile=JSON.stringify({patients:rosterPatients,units:[{id:'test',name:'SYNTHETIC UNIT'}]});
+await writeFile(rosterPath,rosterFile);const original=JSON.stringify(ledger);await writeFile(billingPath,original);
 let connected=true,modelError=false,checks=0;
 const chatgpt={status:async()=>{checks++;return {connected,planEnabled:connected,email:'synthetic@example.invalid'};},models:async()=>{if(modelError)throw new Error('Synthetic renewal failed');return [{id:'synthetic',name:'Synthetic model'}];},logout:async()=>{connected=false;return {message:'Disconnected'};}};
 const server=createServer({rosterPath,billingPath,notesPath:path.join(dir,'notes'),lockPath:path.join(dir,'billing.lock'),chatgpt});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());page.setDefaultTimeout(10000);
 try{
+  // Intercept new tabs at context level so no synthetic identifiers reach Ava.
+  await page.context().route('https://www.avaemr.ca/**',r=>r.fulfill({contentType:'text/html',body:'Synthetic chart'}));
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copied=value;}}}));
   await page.route('https://accounts.google.com/**',r=>r.fulfill({contentType:'text/javascript',body:''}));
   await mkdir('work',{recursive:true});
   // Only fetch public UI modules. All records and account checks remain local fixtures.
@@ -45,6 +52,29 @@ try{
   };
   await verify(4,true,true);
   assert.equal(await byId('record-count').innerText(),'2 patients · 4 records');
+  const openChart=async(container,expected,keyboard=false)=>{
+    const link=container.getByRole('link',{name:'Open Ava chart for Synthetic, Patient',exact:true});
+    assert.equal(await link.count(),1);
+    assert.equal(await link.getAttribute('href'),expected);
+    assert.equal(await link.getAttribute('target'),'_blank');
+    assert.match(await link.getAttribute('rel'),/noopener/);
+    const popup=page.context().waitForEvent('page',{timeout:5000});
+    if(keyboard)await link.press('Enter');else await link.click();
+    const chart=await popup;
+    await chart.waitForLoadState();
+    assert.equal(chart.url(),expected);
+    assert.equal(await chart.locator('body').innerText(),'Synthetic chart');
+    await chart.close();
+  };
+  const firstChart='https://www.avaemr.ca/patients/800001',secondChart='https://www.avaemr.ca/patients/800002';
+  await openChart(rows.first(),firstChart);
+  await verify(4,true,true);
+  await rows.first().locator('.name-copy').click();
+  assert.equal(await page.evaluate(()=>window.copied),'Synthetic, Patient');
+  assert.equal(page.context().pages().length,1);
+  await verify(4,true,true);
+  await openChart(rows.last(),secondChart,true);
+  await verify(4,true,true);
   assert.equal(await page.locator('#calendar').isVisible(),false);
   await pick();
   const selectMonth=async target=>{for(let i=0;i<120;i++){const label=await page.locator('#history-calendar-month').innerText();const current=new Date(label+' 1').toISOString().slice(0,7);if(current===target)return;await page.locator(current<target?'#history-month-next':'#history-month-prev').click();}throw Error('History month navigation failed');};
@@ -66,7 +96,17 @@ try{
   await byId('search').press('Enter');
   await verify(1,false,false);
   await byId('by-date').click();await verify(2,true,false);
-  await rows.first().locator('[data-history-patient]').click();await verify(1,false,false);
+  const historyButton=rows.first().getByRole('button',{name:'Filter history to Synthetic, Patient'});
+  await historyButton.focus();
+  await page.locator('#history .roster-tip').filter({hasText:'Show only this patient'}).waitFor();
+  assert.ok((await historyButton.locator('svg').boundingBox()).width>=17);
+  await historyButton.click();await verify(1,false,false);
+  assert.match(await byId('date-status').innerText(),/Oct 10, 2026/);
+  await openChart(rows.first(),firstChart);
+  await openChart(byId('patient-summary'),firstChart,true);
+  assert.match(await byId('date-status').innerText(),/Oct 10, 2026/);
+  assert.equal(await rows.locator('[data-history-patient]').count(),0);
+  await verify(1,false,false);
   await byId('date-clear').click();await verify(2,false,true);
   await byId('date-calendar').click();
   assert.equal(await day(today()).getAttribute('aria-pressed'),'true');
@@ -76,6 +116,9 @@ try{
   await byId('by-patient').click();await byId('search').fill(patients[1].phn);
   await byId('patient-results').locator('[data-history-patient]').click();
   await verify(2,false,true);assert.match(await rows.first().innerText(),/Already billed/);
+  await openChart(byId('patient-summary'),secondChart);
+  await verify(2,false,true);
+  assert.equal(await readFile(rosterPath,'utf8'),rosterFile);
   for(const width of [1440,1024]){
     await page.setViewportSize({width,height:850});
     await pick();await day(today()).waitFor();
@@ -98,5 +141,5 @@ try{
   await page.locator('#starting-dates>summary').click();await page.locator('#baseline-show-all').check();assert.equal(await page.locator('#baseline-patient option').count(),5);assert.equal(await page.locator('#baseline-save').isEnabled(),true);
   modelError=true;await page.locator('#notes-ai-refresh').click();await page.locator('#notes-ai-status').filter({hasText:'Synthetic renewal failed'}).waitFor();assert.equal(await page.locator('#notes-ai-connect').isDisabled(),false);assert.match(await page.locator('#notes-ai-connect').innerText(),/Reconnect/);modelError=false;await page.locator('#notes-ai-refresh').click();await page.locator('#notes-ai-connect').filter({hasText:'ChatGPT connected'}).waitFor();
   await page.locator('#notes-ai-disconnect').click();await page.locator('#notes-ai-connect').filter({hasText:'Continue with ChatGPT'}).waitFor();assert.equal(await page.locator('#notes-ai-connect').isEnabled(),true);assert.deepEqual(errors,[]);
-  console.log('PASS persistent connection indication and failed renewal, exact date filtering for current/imported/patient history without mutations, missing-only starting dates and automatic completion collapse.');
+  console.log('PASS Ava chart links, independent name copy and patient filtering, current/imported dates, unchanged files, connection renewal and starting dates.');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});}

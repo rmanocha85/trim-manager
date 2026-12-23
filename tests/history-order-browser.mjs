@@ -5,6 +5,7 @@ import {createServer} from './server-fixture.mjs';
 import {blankLedger,upsertEntry} from '../public/core.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const patients=[1,2,3].map(n=>({id:`synthetic-${n}`,key:`phn:${String(n).padStart(10,'0')}`,phn:String(n).padStart(10,'0'),name:`SYNTHETIC, ${n}`,unit:'test',room:String(n),codes:'401',panel:true}));
+patients[2].ava='invalid';
 let ledger=blankLedger('history-order-synthetic');
 for(const [i,p] of patients.entries()){
  ledger=upsertEntry(ledger,p,i===2?'2026-09-22':'2026-10-08',[{code:'00114',units:1}]);
@@ -27,7 +28,10 @@ try{
  assert.equal(await rows.first().locator('td').first().textContent(),'Thu, Oct 8, 2026');
  assert.equal(await rows.last().locator('td').first().textContent(),'Tue, Sep 22, 2026');
  assert.match(await page.locator('#history-content').innerText(),/Newest billing date first/);
- await page.locator('.history-table [data-history-patient]').filter({hasText:'Synthetic, 3'}).first().click();
+ assert.equal(await rows.locator('a.ava-chart-link').count(),0);
+ await rows.last().getByRole('button',{name:'Filter history to Synthetic, 3'}).press('Enter');
+ assert.equal(await page.locator('#history-patient-summary a.ava-chart-link').count(),0);
+ assert.equal(await page.locator('#history-patient-summary .name-copy').getAttribute('data-copy-value'),'Synthetic, 3');
  assert.equal(await page.locator('.history-table tbody tr').first().locator('td').first().textContent(),'Tue, Sep 22, 2026');
  assert.equal(writes,0);assert.deepEqual(ledger,original);assert.deepEqual(errors,[]);
  console.log('PASS History newest-billing-date ordering, same-day and backdated entries, actual date preserved, no billing writes.');
