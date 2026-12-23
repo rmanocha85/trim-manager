@@ -4,7 +4,7 @@ Updated Wednesday, December 23, 2026. Start with `$work-os`, [AGENTS.md](../AGEN
 
 ## Current change batch
 
-**December 23 TRIM Roster and Billing History.** Implemented and tested locally on `codex/billing-history-ava`. Roster has one pinned header with six icon labels and slim coloured section bars. Billing History names open Ava when linked. Copy appears on hover or focus. The clock filters the current history by patient. The dollar sign opens that patient's Concern Billing at the current service date. Hosted verification pending.
+**December 23 TRIM Roster and Billing History.** Deployed and verified. Roster has one pinned header with six icon labels and slim coloured section bars. Billing History names open Ava when linked. Copy appears on hover or focus. The clock filters the current history by patient. The dollar sign opens that patient's Concern Billing at the current service date.
 
 **December 20 TRIM Roster and Billing.** Deployed and verified on the hosted site. Edit patient accepts a searchable preferred name. The checkmark saves quick notes locally, the trash can offers Undo and Save to Drive writes the pending roster. The Roster legend is gone. TMG sits beside Pleasantview. The laptop Notes checkout remains separate.
 
@@ -15,6 +15,8 @@ Updated Wednesday, December 23, 2026. Start with `$work-os`, [AGENTS.md](../AGEN
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #28](https://github.com/rmanocha85/trim-manager/pull/28) deployed as `2da4232` with app version `20261223-slim1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51388767766) succeeded. The homepage and all eight changed public files matched the merge. All 408 unit tests passed. Seven browser suites passed with hosted assets and synthetic patients, including Ava links, billing navigation and pinned roster headings.
 
 - [PR #27](https://github.com/rmanocha85/trim-manager/pull/27) deployed as `55b1a04` with assets `20261220-roster1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/50693884107) succeeded. The homepage and all 12 changed public files matched the merge. All 408 unit tests, 16 local browser suites and six browser suites with hosted assets passed using synthetic records.
 
