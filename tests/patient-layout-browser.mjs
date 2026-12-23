@@ -61,7 +61,7 @@ try{
  await p('#in-unit').selectOption('cedar');await p('#in-doctor').selectOption('Dr. Adam Siemens');await p('#in-most').selectOption('DNACPR M3');await p('[data-click="addPatient()"]').click();await save();
  const coverage=JSON.parse(await readFile(rosterPath,'utf8'));assert.deepEqual(coverage.patients,panelBefore);assert.equal(coverage.otherPatients.length,2);assert.equal(coverage.otherPatients[1].doctor,'Dr. Adam Siemens');assert.deepEqual(await readBilling(),billingBefore);
  assert.match(await p('#roster-count').innerText(),/2 other patients/);await p('#other-doctor-filter').selectOption('Dr. Adam Siemens');assert.equal(await p('#other-list tbody tr').count(),1);assert.equal(await p('#other-list .identity-most').innerText(),'MOST unavailable');assert.equal(await p('#other-list [data-med-reconciliation]').count(),1);assert.equal(await p('#other-list [data-pmhx-uploaded]').count(),1);
- const center=async locator=>{const b=await locator.boundingBox();return b.x+b.width/2;};assert.ok(Math.abs(await center(p('#other-list .roster-demographic-head>span').first())-await center(p('#other-list .identity-age')))<1);
+ const center=async locator=>{const b=await locator.boundingBox();return b.x+b.width/2;};assert.ok(Math.abs(await center(p('#roster-columns .roster-demographic-head>span').first())-await center(p('#other-list .identity-age')))<1);
  const cells=p('#other-list tbody tr').first().locator('td');
  assert.ok(await cells.nth(1).evaluate(cell=>cell.querySelector('.identity-name')&&cell.scrollWidth<=cell.clientWidth));
  assert.equal(await cells.nth(2).evaluate(cell=>cell.matches('.roster-symbols-cell')),true);

@@ -59,6 +59,8 @@ try{
   await page.screenshot({path:'work/roster-name-symbols-'+width+'.png',fullPage:true});
  }
  await page.setViewportSize({width:1800,height:1000});
+ // Resize dismisses hints. Focus the badge after the resize event has settled.
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
  const badge=row('new').getByRole('img',{name:'New patient',exact:true});await badge.focus();await root.locator('.roster-tip:popover-open').filter({hasText:'New patient · Added'}).waitFor();
  await row('new').locator('[data-med-reconciliation]').focus();await page.keyboard.press('Space');await save();
  await row('new').locator('[data-pmhx-uploaded]').check();await save();

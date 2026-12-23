@@ -43,7 +43,7 @@ try{
  await quickFlag.click();
  await r('#active-issue-dialog .issue-patient-name').filter({hasText:'Coverage, Casey'}).waitFor();
  await r('[data-close-issue]').click();
- for(const table of await r('.roster-table').all()){
+ for(const table of await r('.usec .roster-table').all()){
   assert.deepEqual((await table.locator('thead th').allTextContents()).slice(0,5),['Room','Name','','PHN','Family contacts']);
   for(const row of await table.locator('tbody [data-roster-patient]').all()){
    assert.equal(await row.locator('.pphn').evaluate(e=>e.closest('td').cellIndex),3);
@@ -55,7 +55,8 @@ try{
  assert.deepEqual(await ids('[data-roster-owner=other] [data-roster-patient]'),['other-two','other-two','other-one']);
  assert.ok(await r('[data-roster-owner=other]').evaluate(e=>e.previousElementSibling?.dataset.rosterOwner==='mine'));
  assert.equal(await r('[data-roster-owner=mine] [data-other-doctor]').count(),0);
- assert.ok((await r('[data-roster-owner=mine] thead').first().innerText()).includes('ICD CODES'));
+ assert.equal(await r('#roster-columns .roster-owner-column').innerText(),'ICD codes');
+ assert.equal(await r('.roster-divider .roster-owner-column').innerText(),'Doctor');
  assert.equal(await r('[data-roster-owner=other] [data-other-doctor="other-one"]').inputValue(),'Dr. Adam Siemens');
  for(const owner of ['mine','other'])assert.equal(await r('[data-roster-owner='+owner+'] .usec').first().getAttribute('aria-label'),'Palliative patients');
  assert.equal(await r('[data-roster-patient=own-three]').count(),1);assert.equal(await r('[data-roster-patient=own-three] .roster-task').count(),2);

@@ -6,7 +6,7 @@ import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
 import {correctionUI} from './billing-corrections.mjs?v=20261130-names2';
 import {effectiveBillingEntries} from './core.mjs?v=20261217-adp1';
 import {exportUI} from './billing-export-ui.mjs?v=20261130-names2';
-import {billingHistoryIcon,lastBillingIcon,nextBillingIcon,billedTodayIcon} from './billing-icons.mjs?v=20261201-billing-focus1';
+import {billingHistoryIcon,openBillingIcon,lastBillingIcon,nextBillingIcon,billedTodayIcon} from './billing-icons.mjs?v=20261223-slim1';
 import {nameHTML,phnHTML,demographicsHTML,nameCopy,bindIdentity,patientFlagsHTML} from './patient-identity.mjs?v=20261219-quick-note1';
 import {quickNoteHTML} from './patient-field-controls.mjs?v=20261220-roster1';
 import {formatDate,formatTimestamp,enhanceDateInputs} from './dates.mjs?v=20261119-export1';
@@ -69,6 +69,7 @@ const backups=backupUI({state:()=>({adapter,saved:savedBase,dirty,busy:saving||c
   }finally{saving=false;updateWriteLock();}
 }});
 bindRosterTips($('billing'));
+bindRosterTips($('history'));
 patients.bindBillingActions?.($('roster'));
 let exportsUI;
 exportsUI=exportUI({state:()=>({ledger,roster,dirty,locked:writeUnavailable()||saving||checking}),save:async next=>{guardWrite();commit(next);await flush();if(dirty||writeUnavailable())throw Error($('notice').textContent||'Export status could not be saved. Reload / reconnect before continuing.');renderAll();},chosen,issues:issuesFor,guard:guardWrite,notice,refresh:updateWriteLock,account:()=>adapter?.accountEmail||preferredDriveAccount()});
@@ -343,9 +344,14 @@ function renderReview(){
   $('review-issues').querySelectorAll('[data-review-entry]').forEach(b=>b.onclick=()=>openEntry(b.dataset.reviewEntry));
 }
 function sourceLabel(sources){return (sources||[]).map(s=>`${esc(s.file||'Source scan')} · page ${esc(s.page)}`).join('; ');}
-function historyPatientLink(byKey,key,fallback='Patient'){
-  const p=byKey.get(key)||ledger.patients[key]||fallback;
-  return '<button class="text-button history-patient-link" data-history-patient="'+esc(key)+'">'+esc(patientName(p))+'</button>'+nameCopy(p);
+function historyName(p){return nameHTML(p,'',{flags:false});}
+function historyPatientTools(p){
+  const name=historyName(p);
+  if(!p?.key)return name;
+  const key=esc(p.key),label=esc(patientName(p));
+  const bill=`<button type="button" class="workos-field-icon" data-history-billing="${key}" aria-label="Open billing for ${label}" data-roster-tip="Open billing">${openBillingIcon}</button>`;
+  const filter=historyPatient?'':`<button type="button" class="workos-field-icon" data-history-patient="${key}" aria-label="Filter history to ${label}" data-roster-tip="Show only this patient">${billingHistoryIcon}</button>`;
+  return `<span class="history-patient-tools">${name}${bill}${filter}</span>`;
 }
 function historyCodeHTML(i,e,imported=false){
   // Show stored per-charge values. A legacy usual-code fallback is labelled,
@@ -361,7 +367,7 @@ function historyCodeHTML(i,e,imported=false){
 }
 function historyTable(records,byKey){
   return '<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Date</th><th>Patient</th><th>Billing details</th><th>Status</th><th></th></tr></thead><tbody>'+
-    records.map(({e,imported})=>'<tr><td>'+esc(formatDate(e.date))+'</td><td>'+historyPatientLink(byKey,e.patientKey,e.name)+'</td><td>'+
+    records.map(({e,imported})=>'<tr><td>'+esc(formatDate(e.date))+'</td><td>'+historyPatientTools(byKey.get(e.patientKey)||e.name||'Patient')+'</td><td>'+
       (imported?(e.codes||[]).map(code=>historyCodeHTML(e.items?.find(i=>i.code===code)||{code,diagnosis:e.diagnosis||e.icd9||''},e,true)).join(''):e.items.map(i=>historyCodeHTML(i,e,Boolean(e.correctionOf))).join(''))+
       (imported&&e.reason?'<p class="history-comment">'+esc(e.reason)+'</p>':'')+
       (e.comment?'<p class="history-comment">Comment: '+esc(e.comment)+'</p>':'')+
@@ -427,7 +433,7 @@ function renderHistoryScope(group,count,patientCount){
   $('history-date-calendar').setAttribute('aria-pressed',String(isToday));
   $('history-date-picker').setAttribute('aria-pressed',String(customDate));
   $('history-date-picker').querySelector('span').textContent=customDate?formatDate(historyDate):'Pick date';
-  $('history-patient-summary').querySelector('h2').innerHTML=patientMode?esc(patientLabel)+(p?nameCopy(p):''):'All patients';
+  $('history-patient-summary').querySelector('h2').innerHTML=p?historyPatientTools(p):patientMode?esc(patientLabel):'All patients';
   $('history-date-status').textContent=historyDate?formatDate(historyDate):'All dates';
   $('history-record-count').textContent=count?patientCount+' patient'+(patientCount===1?'':'s')+' · '+count+' record'+(count===1?'':'s'):'0 records';
   const last=group?[...group.keys].map(key=>lastBilling(ledger,key)).filter(Boolean).sort().at(-1):null;
@@ -460,7 +466,7 @@ function renderHistory(){
       (historyDate?'':ledger.batches.map(b=>'<div class="card"><h3>'+esc(formatDate(b.from))+' → '+esc(formatDate(b.to))+'</h3><p>'+b.entryIds.length+' entries · Sent to Suzy '+esc(formatTimestamp(b.handedOverAt))+'</p></div>').join(''));
   }
   const recent=(ledger.cancellations||[]).filter(c=>!c.undoneAt&&!savedBase?.cancellations?.some(b=>b.id===c.id)&&matches(c.before));
-  if(recent.length)$('history-content').insertAdjacentHTML('afterbegin','<section class="card history-removals"><h3>Removals waiting to save</h3><p>These changes are in this tab until you save the session to Drive.</p>'+recent.map(c=>'<div class="history-row"><span>'+esc(patientName(ledger.patients[c.before.patientKey]||'Patient'))+' · '+esc(formatDate(c.before.date))+'<small>Removed: '+c.before.items.filter(i=>!c.after?.items.some(a=>a.code===i.code)).map(i=>esc(i.code.replace(/^0+/,''))).join(', ')+'</small></span><button data-history-undo="'+esc(c.id)+'">Undo removal</button></div>').join('')+'</section>');
+  if(recent.length)$('history-content').insertAdjacentHTML('afterbegin','<section class="card history-removals"><h3>Removals waiting to save</h3><p>These changes are in this tab until you save the session to Drive.</p>'+recent.map(c=>'<div class="history-row"><span>'+historyName(byKey.get(c.before.patientKey)||'Patient')+' · '+esc(formatDate(c.before.date))+'<small>Removed: '+c.before.items.filter(i=>!c.after?.items.some(a=>a.code===i.code)).map(i=>esc(i.code.replace(/^0+/,''))).join(', ')+'</small></span><button data-history-undo="'+esc(c.id)+'">Undo removal</button></div>').join('')+'</section>');
   $('history-content').querySelectorAll('[data-correction]').forEach(b=>b.onclick=safe(()=>correctionsUI.open(b.dataset.correction)));
   $('history-content').querySelectorAll('[data-history-remove]').forEach(b=>b.onclick=safe(()=>cancelCode(b.dataset.historyRemove,b.dataset.historyCode||null)));
   $('history-content').querySelectorAll('[data-history-undo]').forEach(b=>b.onclick=safe(()=>undoCancellation(b.dataset.historyUndo)));
@@ -561,6 +567,13 @@ $('history-by-date').onclick=()=>{closeHistoryPickers();historyPatient=null;rend
 $('history-date-clear').onclick=()=>setHistoryDate('');
 $('history-date-calendar').onclick=()=>setHistoryDate(today());
 $('history').addEventListener('click',event=>{
+  const billing=event.target.closest('[data-history-billing]');
+  if(billing){
+    // Only a confirmed identity correction may route an older bill to a newer patient key.
+    const group=patientHistoryGroups(ledger,people()).find(g=>g.keys.has(billing.dataset.historyBilling));
+    if(!group)return notice('This patient is no longer available. Refresh the roster and try again.');
+    return openPatientBilling(group.patient.key);
+  }
   const patient=event.target.closest('[data-history-patient]');
   if(patient)showPatientHistory(patient.dataset.historyPatient);
 });
