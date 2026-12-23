@@ -67,6 +67,19 @@ try{
     await chart.close();
   };
   const firstChart='https://www.avaemr.ca/patients/800001',secondChart='https://www.avaemr.ca/patients/800002';
+  const openBilling=async(container,patient,keyboard=false)=>{
+    const button=container.getByRole('button',{name:'Open billing for Synthetic, Patient',exact:true});
+    assert.equal(await button.getAttribute('data-history-billing'),patient.key);
+    if(keyboard)await button.press('Enter');else await button.click();
+    assert.equal(await page.locator('#billing').getAttribute('data-mode'),'concern');
+    assert.equal(await page.locator('#roster .patient.selected').getAttribute('data-patient'),patient.key);
+    assert.equal(await page.locator('#search').inputValue(),patient.phn);
+    assert.equal(await page.locator('#service-date').inputValue(),serviceDate);
+    assert.equal(await page.locator('#editor').isVisible(),true);
+    await page.locator('[data-tab="history"]').click();
+  };
+  await openBilling(rows.last(),patients[1]);
+  await verify(4,true,true);
   await openChart(rows.first(),firstChart);
   await verify(4,true,true);
   await rows.first().locator('.name-copy').click();
@@ -104,6 +117,8 @@ try{
   assert.match(await byId('date-status').innerText(),/Oct 10, 2026/);
   await openChart(rows.first(),firstChart);
   await openChart(byId('patient-summary'),firstChart,true);
+  await openBilling(rows.first(),patients[0],true);
+  await openBilling(byId('patient-summary'),patients[0]);
   assert.match(await byId('date-status').innerText(),/Oct 10, 2026/);
   assert.equal(await rows.locator('[data-history-patient]').count(),0);
   await verify(1,false,false);
@@ -117,6 +132,7 @@ try{
   await byId('patient-results').locator('[data-history-patient]').click();
   await verify(2,false,true);assert.match(await rows.first().innerText(),/Already billed/);
   await openChart(byId('patient-summary'),secondChart);
+  await openBilling(byId('patient-summary'),patients[1],true);
   await verify(2,false,true);
   assert.equal(await readFile(rosterPath,'utf8'),rosterFile);
   for(const width of [1440,1024]){
@@ -141,5 +157,5 @@ try{
   await page.locator('#starting-dates>summary').click();await page.locator('#baseline-show-all').check();assert.equal(await page.locator('#baseline-patient option').count(),5);assert.equal(await page.locator('#baseline-save').isEnabled(),true);
   modelError=true;await page.locator('#notes-ai-refresh').click();await page.locator('#notes-ai-status').filter({hasText:'Synthetic renewal failed'}).waitFor();assert.equal(await page.locator('#notes-ai-connect').isDisabled(),false);assert.match(await page.locator('#notes-ai-connect').innerText(),/Reconnect/);modelError=false;await page.locator('#notes-ai-refresh').click();await page.locator('#notes-ai-connect').filter({hasText:'ChatGPT connected'}).waitFor();
   await page.locator('#notes-ai-disconnect').click();await page.locator('#notes-ai-connect').filter({hasText:'Continue with ChatGPT'}).waitFor();assert.equal(await page.locator('#notes-ai-connect').isEnabled(),true);assert.deepEqual(errors,[]);
-  console.log('PASS Ava chart links, independent name copy and patient filtering, current/imported dates, unchanged files, connection renewal and starting dates.');
+  console.log('PASS Ava chart links, direct Concern Billing, independent name copy and filtering, current/imported dates, unchanged files, connection renewal and starting dates.');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});}

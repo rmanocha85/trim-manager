@@ -4,7 +4,7 @@ Updated Wednesday, December 23, 2026. Start with `$work-os`, [AGENTS.md](../AGEN
 
 ## Current change batch
 
-**December 23 TRIM Billing History.** Implemented and tested locally on `codex/billing-history-ava`. Names with a valid Ava ID open the chart in a new tab. In All patients, the separate history icon filters by patient and keeps the selected date. The Billing card shortcut still shows all dates. Deployment pending.
+**December 23 TRIM Roster and Billing History.** Implemented and tested locally on `codex/billing-history-ava`. Roster has one pinned header with six icon labels and slim coloured section bars. Billing History names open Ava when linked. Copy appears on hover or focus. The clock filters the current history by patient. The dollar sign opens that patient's Concern Billing at the current service date. Hosted verification pending.
 
 **December 20 TRIM Roster and Billing.** Deployed and verified on the hosted site. Edit patient accepts a searchable preferred name. The checkmark saves quick notes locally, the trash can offers Undo and Save to Drive writes the pending roster. The Roster legend is gone. TMG sits beside Pleasantview. The laptop Notes checkout remains separate.
 

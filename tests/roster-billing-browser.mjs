@@ -41,8 +41,9 @@ try {
   await page.mouse.move(650,400);
   await page.mouse.wheel(0,500);
   await page.waitForFunction(()=>document.querySelector('#workspace').scrollTop>200);
-  const header=await page.locator('#workspace>header').boundingBox(),box=await search.boundingBox();
-  assert.ok(box.y>=header.y+header.height-1 && box.y<header.y+header.height+35,'Search pinned below header');
+  const header=await page.locator('#workspace>header').boundingBox(),tabs=await root.locator('.tabs-bar').boundingBox(),box=await search.boundingBox();
+  assert.ok(Math.abs(tabs.y-header.y-header.height)<1,'Roster tabs pinned below header');
+  assert.ok(box.y>=tabs.y+tabs.height-1 && box.y<tabs.y+tabs.height+35,'Search pinned below roster tabs');
   await page.mouse.wheel(0,100000);
   await page.waitForFunction(()=>{const el=document.querySelector('#workspace');return el.scrollHeight-el.scrollTop-el.clientHeight<2;});
   await workspace.evaluate(el=>el.scrollTop=0);await page.setViewportSize({width:1440,height:1000});
@@ -80,6 +81,9 @@ try {
   assert.equal(await form.getByRole('link').getAttribute('href'),'tel:6045550188');
   await form.getByRole('button',{name:'Cancel'}).click();await page.getByRole('button',{name:'Close phone numbers',exact:true}).click();
   assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).patients[0].familyContacts.length,2);
+  // Closing the dialog restores the menu trigger and can briefly replace the row.
+  await record.locator('.patient-actions-toggle').waitFor({state:'visible'});
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   for (const label of ['Open billing','Billing history']) {
     const action = record.getByRole('button',{name:label,exact:true});
     await action.focus();

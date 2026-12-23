@@ -8,11 +8,17 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
 #removed-list{overflow-x:auto;margin-top:16px}
-.roster-ownership-heading{display:flex;align-items:baseline;gap:12px;margin:18px 0 12px;font:600 18px/1.4 var(--sans);color:var(--text)}
-.roster-ownership-heading span{font-size:12px;font-weight:400;color:var(--muted)}
-.roster-ownership-group+.roster-ownership-group{margin-top:32px;padding-top:8px;border-top:2px solid var(--border)}
+.roster-ownership-heading{display:flex;align-items:baseline;gap:10px;font:600 16px/1.4 var(--sans);color:var(--text);margin-right:auto}
+.roster-ownership-heading span{font-size:12px;font-weight:400;color:#59695f}
+.roster-ownership-group{min-width:calc(var(--roster-width) + 2px)}
+.roster-divider{border-inline:1px solid transparent}
+.roster-divider table{border-collapse:collapse}
+.roster-divider .roster-ownership-heading{width:max-content;position:sticky;left:0}
+.roster-divider .roster-owner-column{font:600 12px var(--sans);color:#59695f}
+#tab-patients{--roster-width:1370px;padding-top:0}
+@media(pointer:coarse){#tab-patients{--roster-width:1568px}}
 /* The quick return stays beside the admission date in both live rosters. */
-.roster-table.roster-table{min-width:1370px}
+.roster-table.roster-table{min-width:var(--roster-width)}
 /* Preserve the 1370px table width and the entire action rail with six icon slots. */
 .roster-table.roster-table .col-room{width:78px}
 .roster-table.roster-table .col-name{width:170px}
@@ -21,9 +27,38 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .roster-table .col-contacts{width:104px}
 .contact-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light)}
 .contact-choices .actions{margin-top:14px}
-#tab-patients .roster-search-bar{position:sticky;top:var(--billing-header-height,80px);z-index:4;background:#f6f7f4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:6px}
+@media(min-width:761px){
+  .tabs-bar:has(~ #tab-patients.active){position:sticky;top:var(--billing-header-height);z-index:5}
+  #roster-heading{top:calc(var(--billing-header-height) + var(--roster-tabs-height,50px))}
+  .roster-list :is(a,button,input,select,[tabindex]){scroll-margin-top:calc(var(--roster-tabs-height,50px) + var(--roster-heading-height,90px))}
+}
+#roster-heading{position:sticky;z-index:4;background:#f6f7f4;padding-top:6px}
+@media(max-width:760px){#roster-heading{top:0}}
+#roster-heading [hidden]{display:none}
+#tab-patients .roster-search-bar{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap;justify-content:flex-end}
 #tab-patients .roster-search-bar .roster-search{position:relative;margin:0}
-@media(max-width:760px){#tab-patients .roster-search-bar{top:0}}
+#roster-heading #other-filter-label:not([hidden]){display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
+#roster-heading #other-doctor-filter{max-width:200px}
+#roster-columns,.roster-list{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+#roster-columns{border:1px solid var(--border);border-radius:7px 7px 0 0;box-shadow:0 2px 4px #2033290b;background:#f9f9f6}
+#roster-columns th{padding:5px 10px;height:38px;font:600 12px/1.15 var(--sans);letter-spacing:0;text-transform:none;color:#526359;background:transparent;border:0}
+#roster-columns th:last-child{text-align:center}
+#roster-columns .roster-symbols-cell{padding-inline:6px}
+#roster-columns .roster-tasks{position:relative}
+#roster-columns .roster-tasks::before,#roster-columns .roster-tasks::after{content:"";position:absolute;top:1px;bottom:1px;width:1px;background:#d6d9d1}
+#roster-columns .roster-tasks::before{left:-5px}
+#roster-columns .roster-tasks::after{right:-5px}
+#roster-columns .roster-tasks>span{display:grid;place-items:center;height:26px;border-radius:4px;font:600 17px/1 Georgia,serif}
+#roster-columns .roster-tasks svg{width:16px;height:16px}
+#roster-columns .roster-tasks>span:is(:hover,:focus-visible){background:var(--accent-light);color:var(--accent)}
+#roster-columns .roster-tasks>span:focus-visible{outline:2px solid var(--accent)}
+/* Highlight just the indicated column without revealing inactive flags. */
+#tab-patients:has(#roster-columns [role=img]:nth-child(1):is(:hover,:focus-visible)) .roster-symbol-slot:nth-child(1),
+#tab-patients:has(#roster-columns [role=img]:nth-child(2):is(:hover,:focus-visible)) .roster-symbol-slot:nth-child(2),
+#tab-patients:has(#roster-columns [role=img]:nth-child(3):is(:hover,:focus-visible)) .roster-symbol-slot:nth-child(3),
+#tab-patients:has(#roster-columns [role=img]:nth-child(4):is(:hover,:focus-visible)) .roster-symbol-slot:nth-child(4),
+#tab-patients:has(#roster-columns [role=img]:nth-child(5):is(:hover,:focus-visible)) .roster-symbol-slot:nth-child(5),
+#tab-patients:has(#roster-columns [role=img]:nth-child(6):is(:hover,:focus-visible)) .roster-symbol-slot:nth-child(6){background:#1a6a5012;border-radius:4px}
 .family-contact-dialog{width:min(360px,90vw);border:1px solid var(--border);border-radius:9px;padding:20px;color:var(--text)}
 .family-contact-dialog::backdrop{background:#0005}
 .family-contact-dialog label{display:grid;gap:4px;margin:10px 0}
@@ -168,13 +203,22 @@ header h1{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:
 .sel{font-family:var(--sans);font-size:13px;padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;background:#fff;color:var(--text);cursor:pointer;width:100%}
 .sel:focus{outline:none;border-color:var(--accent)}
 
-.usec{background:#fff;border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
-.uhdr{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:var(--accent);cursor:pointer;user-select:none}
-.uhdr-l{display:flex;align-items:center;gap:8px}
-.unm{font-family:var(--mono);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:#fff}
-
-.uchev{color:rgba(255,255,255,.7);font-size:11px;transition:transform .2s}
-.uchev.open{transform:rotate(90deg)}
+.roster-list .usec{--wash:#e1ede4;--stripe:#528562;--ink:#214d33;background:#fff;border:1px solid var(--border);border-top:0;overflow:visible}
+.roster-list .usec:last-child{border-radius:0 0 7px 7px;overflow:clip}
+.roster-list .palliative-section{--wash:#f0eaf7;--stripe:#9873b9;--ink:#674782}
+.roster-list .active-issue-priority{--wash:#fff2d4;--stripe:#da9e35;--ink:#744905}
+.roster-list .reconciliation-priority{--wash:#f7f2e5;--stripe:#b8a279;--ink:#785729}
+.roster-list .usec .uhdr{display:flex;align-items:center;min-height:25px;padding:0;background:var(--wash);color:var(--ink);border:0;border-left:3px solid var(--stripe)}
+.roster-collapse{display:flex;align-items:center;flex:1;gap:7px;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;min-height:25px;padding:0 8px}
+.roster-list .roster-collapse .unm{color:inherit;font:600 12px/1.3 var(--sans);position:sticky;left:20px}
+.roster-collapse .uchev{position:sticky;left:4px;width:14px;height:14px;color:inherit}
+.roster-collapse[aria-expanded=false] .uchev{transform:rotate(-90deg)}
+.roster-list .uhdr .issue-descriptions-toggle{position:sticky;right:4px;height:25px;width:32px;border:0;border-radius:4px;background:var(--wash);color:inherit;padding:4px}
+.roster-list .uhdr .issue-descriptions-toggle svg{width:16px;height:16px}
+.roster-list .uhdr .issue-descriptions-toggle[aria-expanded=true]{background:#f4daa5}
+.roster-list .uhdr button:hover{background:color-mix(in srgb,var(--ink) 7%,var(--wash))}
+.roster-list .uhdr button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(pointer:coarse){.roster-collapse,.roster-list .uhdr .issue-descriptions-toggle{min-height:44px;min-width:44px}}
 
 .ptbl{width:100%;border-collapse:collapse}
 .ptbl th:first-child,.ptbl td:first-child{width:86px;min-width:86px}
@@ -187,7 +231,7 @@ header h1{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:
 .ptbl tr:hover td{background:#faf9f7}
 .pnm{font-weight:500;display:flex;align-items:center;gap:5px}.pnm a{color:var(--text);text-decoration:none;font-weight:500}.pnm a:hover{color:var(--accent);text-decoration:underline}
 
-.usec>[id^=ub-]{overflow-x:auto}
+.usec thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:760px){
   header{height:auto;padding:14px 16px;flex-wrap:wrap;gap:12px}
   .hdr-right{flex-wrap:wrap;gap:8px;max-width:100%}
@@ -390,9 +434,6 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 
 /* Compact roster: PHN and hospital dates stay beside the name. */
 /* Active follow-up remains visible in both patient lists. */
-.active-issue-priority{border:1px solid #c89538}
-.active-issue-priority .uhdr{background:#fff1cf}
-.active-issue-priority .unm,.active-issue-priority .uchev{color:#684100}
 
 .active-issue-icon{width:22px;height:22px;flex:none;color:#b42323}
 .patient-actions-menu .flag-toggle .active-issue-icon{color:#b42323}
@@ -439,11 +480,11 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 #active-issue-dialog .resolved-issues summary{cursor:pointer;color:var(--muted)}
 #active-issue-dialog .resolved-issues article{padding:12px 0;font-size:12px;border-bottom:1px solid var(--border-light)}
 #active-issue-dialog .resolved-issues p{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-.ptbl td{padding:4px 10px;vertical-align:middle}.ptbl .pnm{min-height:28px;flex-wrap:nowrap;white-space:nowrap}.ptbl .hospital-dates{display:inline;font-size:11px;margin:0 0 0 4px;white-space:nowrap;font-weight:400}.ptbl .hospital-flag{height:20px;min-width:20px;font-size:12px;flex-shrink:0;margin-left:3px}.ptbl .btn-sm{min-height:28px;padding:3px 8px}.ptbl .sel{min-height:28px;padding:3px 7px}.uhdr{padding:7px 12px}
+.ptbl td{padding:4px 10px;vertical-align:middle}.ptbl .pnm{min-height:28px;flex-wrap:nowrap;white-space:nowrap}.ptbl .hospital-dates{display:inline;font-size:11px;margin:0 0 0 4px;white-space:nowrap;font-weight:400}.ptbl .hospital-flag{height:20px;min-width:20px;font-size:12px;flex-shrink:0;margin-left:3px}.ptbl .btn-sm{min-height:28px;padding:3px 8px}.ptbl .sel{min-height:28px;padding:3px 7px}
 
 .ptbl .pnm .pphn{margin-left:6px;font-weight:400;flex-shrink:0}.edit-phn-wrap{display:flex;align-items:center;gap:8px;margin-top:4px}.edit-phn-wrap .einp{width:140px}.edit-phn-wrap .sel{width:auto}
 
-.roster-ownership{display:block;color:var(--muted);font-size:11px;margin-top:4px}.reconciliation-priority{border:1px solid #c89538}.reconciliation-priority .uhdr{background:#fff5df}.roster-billing-history{white-space:normal;font-size:11px}.roster-profile .med-reconciliation{margin-top:5px}#other-filter-label{display:block;margin:0 0 12px}#other-filter-label[hidden]{display:none}
+.roster-ownership{display:block;color:var(--muted);font-size:11px;margin-top:4px}.roster-billing-history{white-space:normal;font-size:11px}.roster-profile .med-reconciliation{margin-top:5px}
 .roster-table .pnm.roster-name{flex-wrap:wrap!important;gap:3px 4px}.roster-name>.workos-copy-field{min-width:0;max-width:100%}
 .roster-tasks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:center}
 .roster-symbol-slot{display:grid;place-items:center;min-height:24px}
@@ -480,7 +521,7 @@ body #btn-connect:disabled{opacity:.7;cursor:wait}
 .roster-tasks[data-admission-med-complete="yes"]:has([data-pmhx-uploaded]:checked) :is(label:has([data-pmhx-uploaded]),.admission-med-reconciliation){display:none}
 @media(pointer:coarse){.roster-table .col-symbols{width:296px}.roster-symbol-slot{min-height:44px}.roster-tasks .roster-task,.roster-new-patient{width:44px;height:44px}}
 
-.roster-table .col-actions{width:148px}.roster-actions-cell{white-space:nowrap}.roster-billing-history{white-space:nowrap!important}.reconciliation-priority .uhdr,.reconciliation-priority .unm{color:#684100}.reconciliation-priority .uchev{color:#684100}
+.roster-table .col-actions{width:148px}.roster-actions-cell{white-space:nowrap}.roster-billing-history{white-space:nowrap!important}
 
 #visit-list-dialog{width:min(600px,calc(100vw - 32px));box-sizing:border-box;border:1px solid #b4c5b3;border-radius:12px;padding:20px}#visit-list-dialog textarea{display:block;width:100%;box-sizing:border-box;margin:16px 0;padding:12px;resize:vertical;font:14px/1.5 system-ui}#visit-list-dialog label{display:flex;gap:12px;align-items:center}#visit-list-dialog .actions{display:flex;gap:10px}#visit-list-dialog::backdrop{background:#183c2744}
 

@@ -39,15 +39,19 @@
 
 <!-- PATIENTS -->
 <div id="tab-patients" class="panel active">
-  <div class="roster-search-bar">
-    <label class="roster-search" for="roster-search"><svg class="roster-search-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input aria-label="Search patients" type="search" class="inp" id="roster-search" placeholder="Search all patients · name, PHN, room or New" data-input="renderUList()"></label>
+  <div id="roster-heading">
+    <div class="roster-search-bar">
+      <h2 id="roster-owner-title" class="roster-ownership-heading"></h2>
+      <label id="other-filter-label" hidden>Doctor<select class="sel" id="other-doctor-filter" data-change="renderUList()"><option value="">All doctors</option><option value="__unassigned">Unassigned</option></select></label>
+      <label class="roster-search" for="roster-search"><svg class="roster-search-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input aria-label="Search patients" type="search" class="inp" id="roster-search" placeholder="Search patients" data-input="renderUList()"></label>
+    </div>
+    <div id="roster-columns" hidden></div>
   </div>
-  <label id="other-filter-label" hidden>Doctor<select class="sel" id="other-doctor-filter" data-change="renderUList()"><option value="">All doctors</option><option value="__unassigned">Unassigned</option></select></label>
   <div id="stats" hidden></div>
   <div id="lbanner"></div>
   <div class="connect-hint">🔒 Editing is disabled until the roster is loaded.</div>
 
-  <div id="ulist"></div><div id="other-list" hidden></div>
+  <div class="roster-list" id="ulist"></div><div class="roster-list" id="other-list" hidden></div>
 </div>
 
 <!-- BILLING DATES -->
