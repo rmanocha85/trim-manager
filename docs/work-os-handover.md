@@ -4,7 +4,7 @@ Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 24 TRIM Roster.** Implemented locally. The combined list opens with pinned search, three shortcuts and More options for Removed Patients and optional My/Other views. Rounded sections use Palliative, Active with the eye beside it, New and unit names with verified floors. The Units and Past Lists screens are gone. Daily roster backups and Billing History remain separate. Release verification pending.
+**December 24 TRIM Roster.** Deployed and verified. Search and the three shortcuts share one pinned row. More options opens Removed Patients and the optional My Patients and Other Patients views. The rounded sections use Palliative, Active and New. The eye beside Active toggles all descriptions. Units and Past Lists are gone from navigation. Floor groups, patient locations and automatic daily roster copies remain intact.
 
 **December 23 TRIM Roster and Billing History.** Deployed and verified. Roster has one pinned header with six icon labels and slim coloured section bars. Billing History names open Ava when linked. Copy appears on hover or focus. The clock filters the current history by patient. The dollar sign opens that patient's Concern Billing at the current service date.
 
@@ -17,6 +17,8 @@ Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #29](https://github.com/rmanocha85/trim-manager/pull/29) deployed as `c799224` with app version `20261224-rounded1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51626662710) succeeded. The landing page and all five changed public files matched the merge. All 409 unit tests, 24 local browser scenarios and nine hosted browser scenarios passed using synthetic data.
 
 - [PR #28](https://github.com/rmanocha85/trim-manager/pull/28) deployed as `2da4232` with app version `20261223-slim1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51388767766) succeeded. The homepage and all eight changed public files matched the merge. All 408 unit tests passed. Seven browser suites passed with hosted assets and synthetic patients, including Ava links, billing navigation and pinned roster headings.
 
