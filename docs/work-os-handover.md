@@ -4,7 +4,7 @@ Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 24 TRIM Roster search row.** Implemented and tested locally. The white search row spans the workspace below the green navigation bar. A divider and a 14 px gap separate it from the column headings. In Other Patients, search narrows to keep the doctor filter and shortcuts on one line at laptop widths. Production verification is pending.
+**December 24 TRIM Roster search row.** Deployed and verified. Search and the shortcuts sit in a full-width white row below the green app bar. A divider and a 14 px gap separate the row from the column headings. Both stay pinned. In Other Patients, search narrows to fit the doctor filter and shortcuts on laptops.
 
 **December 24 TRIM Roster.** Deployed and verified. Search and the three shortcuts share one pinned row. More options opens Removed Patients and the optional My Patients and Other Patients views. The rounded sections use Palliative, Active and New. The eye beside Active toggles all descriptions. Units and Past Lists are gone from navigation. Floor groups, patient locations and automatic daily roster copies remain intact.
 
@@ -19,6 +19,8 @@ Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #30](https://github.com/rmanocha85/trim-manager/pull/30) deployed as `0b5054a` with app version `20261224-searchrow1`. The [Pages build](https://github.com/rmanocha85/trim-manager/actions/runs/51629931092) succeeded. The live page and all five changed public files matched the merge. Five browser checks passed with hosted assets and synthetic records.
 
 - [PR #29](https://github.com/rmanocha85/trim-manager/pull/29) deployed as `c799224` with app version `20261224-rounded1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51626662710) succeeded. The landing page and all five changed public files matched the merge. All 409 unit tests, 24 local browser scenarios and nine hosted browser scenarios passed using synthetic data.
 
