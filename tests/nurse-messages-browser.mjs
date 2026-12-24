@@ -90,7 +90,7 @@ try{
  await heart.waitFor();
  await messageButton.click();
  assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n'),expectedIndividual);
- assert.ok((await root.locator('#roster-search').boundingBox()).width<=418);
+ assert.equal((await root.locator('#roster-search').boundingBox()).width,490);
  await page.screenshot({path:'work/nurse-roster-desktop.png',fullPage:true});
  await root.locator('#roster-search').fill('Ordinary');await root.getByRole('button',{name:'Request nurse updates',exact:true}).click();await dialog.waitFor();
  const one=dialog.locator('[data-nurse-group="floors-1-3"]'),two=dialog.locator('[data-nurse-group="floor-2"]');

@@ -73,6 +73,8 @@ try{
   await at('.identity-most').first().filter({hasText:'DNACPR M2'}).waitFor();
   await settle();
   assert.equal(await heading.count(),1);
+  const searchBar=root.getByRole('search',{name:'Roster'});
+  assert.equal(await searchBar.getByRole('searchbox',{name:'Search patients'}).count(),1);
   assert.deepEqual(await icons.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label'))),
     ['New patient','Admission note / PMHx','Medication reconciliation','Quick note','Palliative / ADP','Psychiatric consult']);
   assert.equal(await at('.usec').count(),12);
@@ -114,10 +116,15 @@ try{
     await page.setViewportSize({width,height:880});await scroll(0);
     await aligned();
     const y=(await heading.boundingBox()).y;
-    const shell=await workspace.locator(':scope > header').boundingBox(),tools=await at('.roster-search-bar').boundingBox();
+    const shell=await workspace.locator(':scope > header').boundingBox(),tools=await searchBar.boundingBox();
     const input=await at('#roster-search').boundingBox(),actions=await more.locator('summary').boundingBox();
-    assert.ok(Math.abs(input.y-actions.y)<1 && Math.abs(input.x-tools.x)<1,JSON.stringify({tools,input,actions}));
-    assert.ok(Math.abs(y-input.y-input.height)<10);
+    const list=await at('#ulist').boundingBox();
+    assert.ok(Math.abs(tools.x-shell.x)<1 && Math.abs(tools.width-shell.width)<1,JSON.stringify({tools,shell}));
+    assert.ok(Math.abs(input.x-list.x)<1 && Math.abs(actions.x+actions.width-list.x-list.width)<1,JSON.stringify({list,input,actions}));
+    assert.ok(Math.abs(input.y-actions.y)<1 && Math.abs(input.y-tools.y-12)<1);
+    assert.ok(Math.abs(input.width-Math.min(width*.36,490))<1);
+    assert.ok(Math.abs(y-tools.y-tools.height-14)<1,JSON.stringify({tools,y}));
+    assert.equal(await searchBar.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
     const text=await active.locator('.unm').boundingBox(),eye=await active.locator('.issue-descriptions-toggle').boundingBox();
     assert.ok(eye.x>=text.x+text.width && eye.x-text.x-text.width<10);
     assert.ok(Math.abs(tools.y-(shell.y+shell.height))<1);
@@ -125,6 +132,8 @@ try{
     await page.screenshot({path:'work/roster-rounded-'+width+'.png'});
     if(width===1440){
       await more.locator('summary').click();
+      const menu=await more.locator('.roster-menu').boundingBox();
+      assert.ok(Math.abs(menu.x+menu.width-actions.x-actions.width)<1);
       await page.mouse.move(0,0);
       await page.screenshot({path:'work/roster-rounded-options.png'});
       await at('#roster-search').click();
@@ -144,12 +153,20 @@ try{
       assert.ok((await at('#ulist').evaluate(el=>el.scrollLeft))>0);
       const pinnedEye=await active.locator('.issue-descriptions-toggle').boundingBox();
       const pinnedName=await active.locator('.unm').boundingBox();
-      assert.ok(pinnedName.x>=tools.x-1 && pinnedEye.x>=pinnedName.x+pinnedName.width && pinnedEye.x<tools.x+120);
+      assert.ok(pinnedName.x>=list.x-1 && pinnedEye.x>=pinnedName.x+pinnedName.width && pinnedEye.x<list.x+120);
       await scroll(0);
       await active.locator('.issue-descriptions-toggle').click();
       assert.equal(await at('.active-issue-description:visible').count(),4);
       await active.locator('.issue-descriptions-toggle').click();
       await at('#ulist').evaluate(el=>el.scrollLeft=0);await settle();await aligned();
+      await tab('other-patients');
+      assert.equal(await at('#other-doctor-filter').isVisible(),true);
+      assert.equal((await searchBar.boundingBox()).height,tools.height);
+      await at('#add-patient summary').click();
+      const add=await at('.add-patient-grid').boundingBox();
+      assert.ok(Math.abs(add.x-list.x)<1 && Math.abs(add.width-list.width)<1);
+      await at('#roster-search').click();
+      await tab('all-patients');
     }
     await scroll(0);
   }
@@ -167,7 +184,7 @@ try{
   assert.equal(await readFile(rosterPath,'utf8'),source);
   assert.equal(await readFile(billingPath,'utf8'),ledger);
   assert.deepEqual(errors,[]);
-  console.log('PASS fixed roster headings, both axes, rounded groups, removed patients, hover, keyboard, ownership, search, unchanged files.');
+  console.log('PASS separate pinned search row, aligned headings, both axes, rounded groups, removed patients, hover, keyboard, ownership, search, unchanged files.');
 }finally{
   await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
   await rm(dir,{recursive:true,force:true});
