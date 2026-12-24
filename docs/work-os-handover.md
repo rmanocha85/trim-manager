@@ -4,7 +4,7 @@ Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 24 TRIM Roster design review.** Mockup only, tested with synthetic patients. Search replaces the tabs and My Patients count. The three shortcuts stay beside More options, which includes Removed Patients. Rounded sections use Palliative, Active with the eye beside it, New Patients and the existing floor groups. The proposal hides Units and Past Lists while preserving locations and daily roster copies. Billing History uses a separate ledger. No app changes or deployment.
+**December 24 TRIM Roster.** Implemented locally. The combined list opens with pinned search, three shortcuts and More options for Removed Patients and optional My/Other views. Rounded sections use Palliative, Active with the eye beside it, New and unit names with verified floors. The Units and Past Lists screens are gone. Daily roster backups and Billing History remain separate. Release verification pending.
 
 **December 23 TRIM Roster and Billing History.** Deployed and verified. Roster has one pinned header with six icon labels and slim coloured section bars. Billing History names open Ava when linked. Copy appears on hover or focus. The clock filters the current history by patient. The dollar sign opens that patient's Concern Billing at the current service date.
 

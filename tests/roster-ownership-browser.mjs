@@ -1,3 +1,4 @@
+import {selectRosterView} from './roster-view-fixture.mjs';
 // Synthetic records only; grouping never changes roster ownership or billing.
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
@@ -28,7 +29,7 @@ if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{
  }else await route.fallback();
 });
 const r=selector=>page.locator('#patients-workspace').locator(selector);
-const tab=name=>r(`[data-click="showTab('${name}',this)"]`).click();
+const tab=name=>selectRosterView(page,name);
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');await r('[data-roster-owner=other]').waitFor();
  assert.equal(await r('.uhdr .ucnt').count(),0);
@@ -58,7 +59,7 @@ try{
  assert.equal(await r('#roster-columns .roster-owner-column').innerText(),'ICD codes');
  assert.equal(await r('.roster-divider .roster-owner-column').innerText(),'Doctor');
  assert.equal(await r('[data-roster-owner=other] [data-other-doctor="other-one"]').inputValue(),'Dr. Adam Siemens');
- for(const owner of ['mine','other'])assert.equal(await r('[data-roster-owner='+owner+'] .usec').first().getAttribute('aria-label'),'Palliative patients');
+ for(const owner of ['mine','other'])assert.equal(await r('[data-roster-owner='+owner+'] .usec').first().getAttribute('aria-label'),'Palliative');
  assert.equal(await r('[data-roster-patient=own-three]').count(),1);assert.equal(await r('[data-roster-patient=own-three] .roster-task').count(),2);
  // Both priority groups have distinct collapse IDs and synchronized description controls.
  const idsInDOM=await r('#ulist [id]').evaluateAll(elements=>elements.map(e=>e.id));assert.equal(new Set(idsInDOM).size,idsInDOM.length);
@@ -76,7 +77,7 @@ try{
  }
  // Search retains ownership boundaries even when just one group matches.
  await r('#roster-search').fill('Casey');assert.equal(await r('[data-roster-owner=mine]').count(),0);assert.deepEqual(await ids('[data-roster-owner=other] [data-roster-patient]'),['other-one']);
- await r('#roster-search').fill('palliative');assert.equal(await r('[data-roster-owner=mine] .usec').first().getAttribute('aria-label'),'Palliative patients');assert.equal(await r('[data-roster-owner=other] .usec').first().getAttribute('aria-label'),'Palliative patients');
+ await r('#roster-search').fill('palliative');assert.equal(await r('[data-roster-owner=mine] .usec').first().getAttribute('aria-label'),'Palliative');assert.equal(await r('[data-roster-owner=other] .usec').first().getAttribute('aria-label'),'Palliative');
  await r('#roster-search').fill('Alex');assert.equal(await r('[data-roster-owner=other]').count(),0);
  await r('#roster-search').fill('No such synthetic patient');assert.match(await r('#ulist').innerText(),/No patients match/);
  await r('#roster-search').fill('');await tab('patients');assert.deepEqual(await ids('#ulist [data-roster-patient]'),['own-three','own-two','own-one']);
@@ -87,5 +88,5 @@ try{
  await r('#patient-actions-other-one').evaluate(e=>e.showPopover());await r('[data-click="startEdit(\'other-one\')"]').click();
  await r('#er-other-one').fill('999');await r('[data-click="cancelEdit()"]').click();
  assert.equal(await readFile(rosterPath,'utf8'),originalRoster);assert.equal(await readFile(billingPath,'utf8'),originalBilling);assert.deepEqual(errors,[]);
- console.log('PASS roster ownership: panel first, all coverage groups below, search, tabs, unique section IDs, description toggles, cancel, desktop/laptop layout and unchanged records.');
+ console.log('PASS roster ownership: panel first, all coverage groups below, search, menu views, unique section IDs, description toggles, cancel, desktop/laptop layout and unchanged records.');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});}

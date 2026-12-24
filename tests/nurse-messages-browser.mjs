@@ -1,3 +1,4 @@
+import {selectRosterView} from './roster-view-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {chromium} from 'playwright';
@@ -37,7 +38,7 @@ try{
  for(const width of [1600,390]){
   await page.setViewportSize({width,height:1000});
   for(const [section,records] of [['patients',roster.patients],['other-patients',roster.otherPatients]]){
-   await root.locator(`[data-click="showTab('${section}',this)"]`).click();
+   await selectRosterView(page,section);
    for(const record of records){
     const rows=await root.locator('[data-roster-patient="'+record.id+'"]').all();assert.ok(rows.length>0);
     for(const current of rows){
@@ -52,7 +53,7 @@ try{
    }
   }
  }
- await page.setViewportSize({width:1600,height:1000});await root.locator(`[data-click="showTab('all-patients',this)"]`).click();
+ await page.setViewportSize({width:1600,height:1000});await selectRosterView(page,'all-patients');
  const familyBox=await row.getByRole('button',{name:'Copy family message',exact:true}).boundingBox();assert.ok(m.x+m.width<=familyBox.x&&familyBox.x+familyBox.width<=b.x);
  await messageButton.dispatchEvent('contextmenu');assert.equal(await root.locator('dialog[open]').count(),0);
  await page.evaluate(()=>{window.originalClipboardWrite=navigator.clipboard.writeText;navigator.clipboard.writeText=()=>Promise.reject(new Error('denied'));});
@@ -89,7 +90,7 @@ try{
  await heart.waitFor();
  await messageButton.click();
  assert.equal((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n'),expectedIndividual);
- assert.ok((await root.locator('#roster-search').boundingBox()).width<=290);
+ assert.ok((await root.locator('#roster-search').boundingBox()).width<=418);
  await page.screenshot({path:'work/nurse-roster-desktop.png',fullPage:true});
  await root.locator('#roster-search').fill('Ordinary');await root.getByRole('button',{name:'Request nurse updates',exact:true}).click();await dialog.waitFor();
  const one=dialog.locator('[data-nurse-group="floors-1-3"]'),two=dialog.locator('[data-nurse-group="floor-2"]');
@@ -104,11 +105,12 @@ try{
  page.once('dialog',d=>d.accept());await dialog.locator('select').selectOption('patients');assert.match(await two.locator('h3').innerText(),/1 patient/);assert.doesNotMatch(await two.locator('textarea').inputValue(),/Jordan/);
  for(const width of [1600,390]){await page.setViewportSize({width,height:1000});assert.equal(await dialog.evaluate(e=>e.scrollWidth>e.clientWidth),false);await page.screenshot({path:'work/nurse-drafts-'+width+'.png',fullPage:true});}
  await dialog.getByRole('button',{name:'Close nurse updates'}).click();assert.equal(await readFile(rosterPath,'utf8'),original);assert.equal(await readFile(billingPath,'utf8'),billing);
- // Explicit unit correction stages locally, then uses the existing conditional Save pipeline.
- await page.setViewportSize({width:1600,height:1000});await root.getByRole('button',{name:'Units',exact:true}).click();await root.getByRole('combobox',{name:'Floor for HATZIC'}).selectOption('2');await root.locator('#ss').filter({hasText:/Saved locally/}).waitFor({state:'attached'});
- assert.equal(JSON.parse(await readFile(rosterPath,'utf8')).units[1].floor,1);
- await page.locator('#sync:not([disabled])').click();await page.locator('#local-changes').filter({hasText:'Saved to folder'}).waitFor();
- const saved=JSON.parse(await readFile(rosterPath,'utf8'));assert.equal(saved.units[1].floor,2);assert.deepEqual(saved.patients,JSON.parse(original).patients);assert.deepEqual(saved.otherPatients,JSON.parse(original).otherPatients);assert.deepEqual(saved.units.filter(u=>u.id!=='hatzic'),roster.units.filter(u=>u.id!=='hatzic'));assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),JSON.parse(billing));
- await page.reload();await page.locator('.patient').first().waitFor({state:'attached'});await page.locator('[data-section=patients]').click();await root.getByRole('button',{name:'Units',exact:true}).click();assert.equal(await root.getByRole('combobox',{name:'Floor for HATZIC'}).inputValue(),'2');
- assert.deepEqual(errors,[]);console.log('PASS icon-only toolbar, compact search, aligned copy/flag/resolve, active-only nursing groups, deduplication, privacy, editable/copyable drafts, scope safeguards, mobile, no message writes, and conditional unit correction surviving reload.');
+ // Removing Manage Units cannot rewrite legacy metadata or the nursing assignments.
+ await page.setViewportSize({width:1600,height:1000});
+ await root.locator('#roster-search').fill('');
+ assert.equal(await root.locator('#tab-units,[data-click^="addUnit"],[data-change^="changeUnitFloor"]').count(),0);
+ assert.equal(await root.locator('[aria-label="CEDAR"] .unit-floor').first().innerText(),'Floor 1');
+ assert.equal(await readFile(rosterPath,'utf8'),original);
+ assert.equal(await readFile(billingPath,'utf8'),billing);
+ assert.deepEqual(errors,[]);console.log('PASS icon-only toolbar, compact search, aligned copy/flag/resolve, active-only nursing groups, deduplication, privacy, editable/copyable drafts, scope safeguards, mobile, no message writes, and preserved unit data.');
 }catch(e){await page.screenshot({path:'work/nurse-failure.png',fullPage:true});throw e;}finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));assert.equal(path.dirname(path.resolve(dir)),path.resolve(os.tmpdir()));await rm(dir,{recursive:true,force:true});}

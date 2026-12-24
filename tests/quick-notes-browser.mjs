@@ -1,3 +1,4 @@
+import {selectRosterView,dailyRosterCopy} from './roster-view-fixture.mjs';
 // The hosted variant substitutes public static files only. The roster and ledger stay temporary.
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
@@ -154,11 +155,9 @@ try{
  await text.fill('');assert.ok(await save.isDisabled());assert.ok(await trash.isVisible());
  await dialog.getByRole('button',{name:'Cancel'}).click();await close();
  assert.equal((await read()).patients[1].quickNote,draft);
- await root.getByRole('button',{name:/Past Lists/}).click();
- await root.locator('#snapshot-list button').first().click();await root.locator('#history-banner').waitFor();
- assert.equal(await root.locator('[data-quick-note]').count(),0);
- assert.equal(await row('Avery').locator('span.quick-note').count(),1);
- await root.locator('#history-banner button').click();await ready();
+ const backup=await dailyRosterCopy(dir);
+ assert.equal(backup.patients[0].quickNote,roster.patients[0].quickNote);
+ assert.equal(backup.patients[1].quickNote,undefined);
 
  await edit('Robin');await preference.fill('discard');await root.locator('.roster-edit').getByText('Cancel',{exact:true}).click();await ready();
  await edit('Robin');assert.equal(await preference.inputValue(),'');
@@ -219,7 +218,7 @@ try{
  assert.equal(await button('Alex').getAttribute('data-roster-tip'),'Entered from Routine Billing');
  assert.equal(await row('Sam').locator('.roster-heart .adp-heart').count(),1);
  assert.equal(await opacity(button('Robin')),0);
- await root.getByRole('button',{name:'Other Patients',exact:true}).click();
+ await selectRosterView(page,'other-patients');
  await edit('Drew');await preference.fill('Dee');await stageDetails();
  await search.fill('Dee');assert.match(await row('Drew').innerText(),/Example, Drew \(Dee\)/);await search.fill('');
  await button('Drew').click();assert.equal(await text.inputValue(),'Other patient');
