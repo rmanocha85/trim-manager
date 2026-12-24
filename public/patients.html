@@ -1,7 +1,7 @@
 <!-- PATIENTS -->
 <div id="tab-patients" class="panel active">
   <div id="roster-heading">
-    <div class="roster-search-bar">
+    <div class="roster-search-bar" role="search" aria-label="Roster">
       <label class="roster-search" for="roster-search"><svg class="roster-search-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input aria-label="Search patients" type="search" class="inp" id="roster-search" placeholder="Search patients" data-input="renderUList()"></label>
       <button type="button" class="btn btn-outline" id="roster-all" value="all-patients" data-click="selectRosterView(this)" hidden>← All</button>
       <span id="roster-count" class="sr-label" aria-live="polite"></span>

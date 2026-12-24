@@ -17,7 +17,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .roster-divider table{border-collapse:collapse}
 .roster-divider .roster-ownership-heading{width:max-content;position:sticky;left:0}
 .roster-divider .roster-owner-column{font:600 12px var(--sans);color:#59695f}
-#tab-patients{--roster-width:1370px;padding-top:0}
+#tab-patients{--roster-width:1370px;--roster-inset:clamp(12px,1.55vw,24px);padding-top:0;padding-inline:var(--roster-inset)}
 @media(pointer:coarse){#tab-patients{--roster-width:1568px}}
 /* The quick return stays beside the admission date in both live rosters. */
 .roster-table.roster-table{min-width:var(--roster-width)}
@@ -36,27 +36,34 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 #roster-heading{position:sticky;z-index:5;background:#f6f7f4}
 @media(max-width:760px){#roster-heading{top:0}}
 #roster-heading [hidden]{display:none}
-#roster-heading .roster-search-bar{position:relative;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:10px 0 6px}
-#roster-heading .roster-search-bar .roster-search{position:relative;flex:0 1 clamp(270px,30vw,418px);max-width:100%;margin:0;padding:0}
-#roster-heading .roster-search-bar .roster-search input{display:block;margin:0;height:38px;width:100%;padding-left:36px;border:1px solid #c3d0c6;border-radius:10px;box-shadow:0 1px 2px #213c2910}
-#roster-heading .roster-search input:focus{border-color:#386848;box-shadow:0 0 0 2px #275d441c}
+/* Extend the search row to the workspace edges while aligning its controls with the list. */
+#roster-heading .roster-search-bar{
+  position:relative;display:flex;align-items:center;gap:6px 12px;
+  margin-inline:calc(-1 * var(--roster-inset));padding:12px var(--roster-inset);
+  background:var(--surface);border-bottom:1px solid #d3ddd5;box-shadow:0 2px 4px #213c2910;
+}
+#roster-heading .roster-search-bar > :not(.roster-search){flex-shrink:0}
+@media(max-width:899px){#roster-heading .roster-search-bar{flex-wrap:wrap}}
+#roster-heading .roster-search-bar .roster-search{position:relative;flex:0 1 clamp(250px,36vw,490px);min-width:0;max-width:100%;margin:0;padding:0}
+#roster-heading .roster-search-bar .roster-search input{display:block;margin:0;height:38px;width:100%;padding-left:38px;border:1px solid #c3d0c6;border-radius:10px;background:#f9fbf8}
+#roster-heading .roster-search-bar .roster-search input:focus{border-color:#386848;box-shadow:0 0 0 2px #275d441c}
 #roster-heading .roster-search-symbol{left:11px;top:50%;transform:translateY(-50%)}
 #roster-heading .roster-toolbar{padding:0;gap:7px}
 #roster-heading .toolbar-icon{width:38px;height:38px;min-height:38px;border-radius:10px;border-color:#c3d0c6;box-shadow:0 1px 2px #213c2910}
 #roster-heading .toolbar-icon svg{width:20px;height:20px}
 #roster-heading details[open]>.toolbar-icon{background:var(--accent-light);border-color:var(--accent)}
-#roster-heading .roster-menu{right:0;top:100%;gap:2px;min-width:220px;border-radius:12px;padding:6px;border-color:#d3ddd5}
+#roster-heading .roster-menu{right:var(--roster-inset);top:calc(100% - 6px);gap:2px;min-width:220px;border-radius:12px;padding:6px;border-color:#d3ddd5}
 #roster-heading .roster-menu .btn{color:#254b36;border:none;text-align:left;padding:9px 12px}
 #roster-heading .roster-menu .btn:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--accent-light)}
 #roster-heading .roster-menu hr{border:none;border-top:1px solid #d3ddd5;margin:3px 9px}
 #roster-heading .roster-menu .save-status{padding:6px 12px}
-#roster-heading .add-patient-grid{left:0;right:0;max-height:calc(100dvh - var(--billing-header-height,80px) - 145px);overflow:auto}
+#roster-heading .add-patient-grid{left:var(--roster-inset);right:var(--roster-inset);max-height:calc(100dvh - var(--billing-header-height,80px) - 145px);overflow:auto}
 @media(pointer:coarse){#roster-heading .toolbar-icon{width:44px;height:44px}#roster-heading .roster-search-bar .roster-search input{height:44px}}
 #roster-heading #other-filter-label:not([hidden]){display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
 #roster-heading #other-doctor-filter{max-width:200px}
 #roster-columns,.roster-list{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
-#roster-columns{border-inline:1px solid transparent}
-#roster-columns th{padding:5px 10px;height:38px;font:600 12px/1.15 var(--sans);letter-spacing:0;text-transform:none;color:#526359;background:transparent;border:0}
+#roster-columns{margin-top:14px;border-inline:1px solid transparent}
+#roster-columns th{padding:0 10px 8px;height:36px;font:600 12px/1.15 var(--sans);letter-spacing:0;text-transform:none;color:#526359;background:transparent;border:0}
 #roster-columns th:last-child{text-align:center}
 #roster-columns .roster-symbols-cell{padding-inline:6px}
 #roster-columns .roster-tasks{position:relative}

@@ -4,6 +4,8 @@ Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
+**December 24 TRIM Roster search row.** Implemented and tested locally. The white search row spans the workspace below the green navigation bar. A divider and a 14 px gap separate it from the column headings. In Other Patients, search narrows to keep the doctor filter and shortcuts on one line at laptop widths. Production verification is pending.
+
 **December 24 TRIM Roster.** Deployed and verified. Search and the three shortcuts share one pinned row. More options opens Removed Patients and the optional My Patients and Other Patients views. The rounded sections use Palliative, Active and New. The eye beside Active toggles all descriptions. Units and Past Lists are gone from navigation. Floor groups, patient locations and automatic daily roster copies remain intact.
 
 **December 23 TRIM Roster and Billing History.** Deployed and verified. Roster has one pinned header with six icon labels and slim coloured section bars. Billing History names open Ava when linked. Copy appears on hover or focus. The clock filters the current history by patient. The dollar sign opens that patient's Concern Billing at the current service date.
