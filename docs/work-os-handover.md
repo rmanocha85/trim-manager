@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Wednesday, December 23, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**December 24 TRIM Roster.** Implemented locally. The combined list opens with pinned search, three shortcuts and More options for Removed Patients and optional My/Other views. Rounded sections use Palliative, Active with the eye beside it, New and unit names with verified floors. The Units and Past Lists screens are gone. Daily roster backups and Billing History remain separate. Release verification pending.
 
 **December 23 TRIM Roster and Billing History.** Deployed and verified. Roster has one pinned header with six icon labels and slim coloured section bars. Billing History names open Ava when linked. Copy appears on hover or focus. The clock filters the current history by patient. The dollar sign opens that patient's Concern Billing at the current service date.
 

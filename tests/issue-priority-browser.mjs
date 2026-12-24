@@ -1,3 +1,4 @@
+import {selectRosterView,dailyRosterCopy} from './roster-view-fixture.mjs';
 // Both local and hosted runs use this isolated roster. Only public assets can leave localhost.
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
@@ -60,7 +61,7 @@ const flag=id=>row(id).locator('.active-issue-badge');
 const palliative=id=>root.locator('.palliative-section [data-roster-patient="'+id+'"]');
 const heart=id=>palliative(id).locator('.roster-heart');
 const palliativeOrder=async expected=>assert.deepEqual(await root.locator('.palliative-section [data-roster-patient]').evaluateAll(rows=>rows.map(r=>r.dataset.rosterPatient)),expected);
-const tab=name=>root.getByRole('button',{name,exact:true}).click();
+const tab=name=>selectRosterView(page,name);
 const order=async expected=>assert.deepEqual(await root.locator('.active-issue-priority [data-roster-patient]').evaluateAll(rows=>rows.map(r=>r.dataset.rosterPatient)),expected);
 const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 const ready=()=>root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
@@ -79,7 +80,7 @@ try{
  assert.equal(await root.locator('.palliative-section .really-urgent-row').count(),1);
  assert.equal(await root.locator('.palliative-section .really-urgent-flag').count(),1);
  assert.equal(await root.locator('.active-issue-priority').count(),2);
- await tab('My Patients');
+ await tab('patients');
  await palliativeOrder(['Jamie','Quinn','Avery']);
  await heart('Avery').press('Space');await ready();
  await palliativeOrder(['Avery','Jamie','Quinn']);
@@ -110,13 +111,13 @@ try{
  await editor.waitFor();assert.equal(await checkbox.isChecked(),true);
  assert.equal(await editor.locator('textarea').inputValue(),roster.patients[1].activeIssue.description);
  await screenshot('editor');
- await submit();await tab('My Patients');
+ await submit();await tab('patients');
  assert.equal(await heart('Quinn').locator('svg path[fill="currentColor"]').count(),1);
  assert.equal(await heart('Jamie').locator('svg path[fill="currentColor"]').count(),0);
  await palliativeOrder(['Quinn','Jamie','Avery']);
  await order(['Morgan','Avery','Rowan','Alex']);
  assert.equal(await root.locator('.really-urgent-row').count(),3);
- assert.equal(await root.locator('.usec').first().getAttribute('aria-label'),'Palliative patients');
+ assert.equal(await root.locator('.usec').first().getAttribute('aria-label'),'Palliative');
  await flag('Morgan').hover();
  await root.locator('.roster-tip:popover-open').filter({hasText:'Really urgent · Call the unit before rounds.'}).waitFor();
  assert.match(await flag('Morgan').getAttribute('aria-label'),/Really urgent/);
@@ -154,11 +155,11 @@ try{
  await page.locator('#local-changes').click();
  assert.match(await page.locator('#roster-pending-changes').innerText(),/Really urgent/);
  await page.locator('#changes-dialog').getByRole('button',{name:'Close',exact:true}).click();
- await tab('Other Patients');
+ await tab('other-patients');
  await root.locator('[data-roster-patient=Taylor] [data-flag-preview=issue]').click();
  assert.equal(await checkbox.isChecked(),false);
  await checkbox.check();await editor.locator('textarea').fill('Review before rounds.');await submit();
- await order(['Taylor','Casey']);await tab('All');
+ await order(['Taylor','Casey']);await tab('all-patients');
  await order(['Morgan','Avery','Rowan','Alex','Taylor','Casey']);
  await heart('Avery').click();await ready();
  await row('Avery').getByRole('button',{name:/Clear palliative flag/}).click();await ready();
@@ -202,11 +203,9 @@ try{
  assert.equal(final.patients[1].activeIssue.reallyUrgent,false);
  assert.equal(final.otherPatients[1].activeIssue.history[0].reallyUrgent,true);
  assert.ok(!final.otherPatients[1].activeIssue.reallyUrgent);
- await root.getByRole('button',{name:/Past Lists/}).click();
- await root.locator('#snapshot-list button').first().click();await root.locator('#history-banner').waitFor();
- assert.equal(await root.locator('.roster-heart').count(),0);
- assert.equal(await row('Avery').locator('span.really-urgent-flag[role=img]').count(),1);
- assert.equal(await row('Avery').locator('button.really-urgent-flag,.roster-heart').count(),0);
+ const originalAvery=(await dailyRosterCopy(dir)).patients.find(p=>p.id==='Avery');
+ assert.equal(originalAvery.palliativeFlag,true);
+ assert.equal(originalAvery.activeIssue.reallyUrgent,true);
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),ledger);
  assert.deepEqual(errors,[]);
  console.log('PASS Really urgent creation, editor recovery, cancellation, both ownership groups, palliative removal, keyboard, row tints and overlap, failed save, merge, reload, downgrade, undo, history and unchanged billing.');

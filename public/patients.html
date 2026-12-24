@@ -1,49 +1,39 @@
-
-
-
-
-<div class="tabs-bar">
-  <button class="tab-btn active" data-click="showTab('all-patients',this)">All</button>
-  <button class="tab-btn" data-click="showTab('patients',this)">My Patients</button>
-  <button class="tab-btn" data-click="showTab('other-patients',this)">Other Patients</button>
-  <button class="tab-btn" data-click="showTab('units',this)">Units</button>
-  <button class="tab-btn" data-click="showTab('history',this)">📅 Past Lists</button>
-  <button class="tab-btn" data-click="showTab('removed',this)">Removed Patients</button>
-
-  <div class="roster-toolbar"><button class="btn btn-ghost needs-connect toolbar-icon" aria-label="Copy visit list" data-roster-tip="Copy visit list" data-click="openVisitList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="4" rx="1"/><path d="M7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8 12h8M8 16h8"/></svg></button><button class="btn btn-ghost needs-connect toolbar-icon" aria-label="Request nurse updates" data-roster-tip="Request nurse updates" data-click="openNurseMessages()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM7 8h10M7 12h7"/></svg></button><span id="roster-count" aria-live="polite"></span>
-  <details class="needs-connect add-patient" id="add-patient">
-    <summary class="toolbar-icon" aria-label="Add patient" data-roster-tip="Add patient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6M16 11h6"/></svg></summary>
-    <div class="add-patient-grid"><strong id="add-patient-title">Add to My Patients</strong><label class="flbl">Roster<select class="sel" id="in-target" data-change="updateToolbar()"><option value="patients">My Patients</option><option value="otherPatients">Other Patients</option></select></label>
-      <div class="fgrp"><label class="flbl">Last, First Name</label><input class="inp" id="in-name" placeholder="e.g. Last, First"/></div>
-      <div class="fgrp"><label class="flbl">PHN</label><input class="inp" id="in-phn" placeholder="e.g. 1234567890"/></div>
-      <div class="fgrp"><label class="flbl">Unit</label><select class="sel" id="in-unit"></select></div>
-      <div class="fgrp"><label class="flbl">Room #</label><input class="inp" id="in-room" placeholder="e.g. 1502"/></div>
-      <div class="fgrp"><label class="flbl">ICD Codes</label><input class="inp" id="in-codes" placeholder="e.g. 290 401 V15"/></div>
-      <div class="fgrp"><label class="flbl">AVA EMR #</label><input class="inp" id="in-ava" placeholder="e.g. 1234567"/></div>
-      <div class="fgrp"><label class="flbl" for="in-dob">Date of birth</label><input type="date" class="inp" id="in-dob"/></div><div class="fgrp"><label class="flbl" for="in-most">MOST</label><select class="sel" id="in-most"><option value="">Not recorded</option><option>CPR C2</option><option>DNACPR C2</option><option>DNACPR C1</option><option>DNACPR M3</option><option>DNACPR M2</option><option>DNACPR M1</option></select></div><div class="fgrp"><label class="flbl">Flags</label><label class="p-toggle"><input id="in-pflag" type="checkbox"/><span>Ψ Psychiatric consult</span></label><label class="p-toggle"><input id="in-palliative" type="checkbox"/><span>Palliative protocol</span></label></div>
-      <div class="fgrp" id="new-doctor-field" hidden><label class="flbl" for="in-doctor">Doctor</label><select class="sel" id="in-doctor"><option value="">Unassigned</option></select></div><button class="btn btn-green" data-click="addPatient()" style="height:35px;margin-bottom:1px">Add</button>
-    </div>
-  </details>
-  <details id="roster-more"><summary class="toolbar-icon" aria-label="More options" data-roster-tip="More options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="roster-menu">
-    <span class="save-status" id="ss"></span>
-    <button class="btn btn-ghost" id="btn-connect" data-click="gConnect()">Reload saved roster</button>
-    <button class="btn btn-ghost" data-click="printTrim()">TRIM List</button>
-    <button class="btn btn-ghost" data-click="printBilling()">TRIM Billing</button>
-  </div></details></div>
-</div>
-
-<div id="history-banner" style="display:none;background:#7a5a1e;color:white;padding:8px 24px;font-size:13px;font-weight:500;display:none;align-items:center;justify-content:space-between">
-  <span id="history-banner-text"></span>
-  <button class="btn btn-white btn-sm" data-click="exitHistoryView()">Return to Today (Live)</button>
-</div>
-
 <!-- PATIENTS -->
 <div id="tab-patients" class="panel active">
   <div id="roster-heading">
     <div class="roster-search-bar">
+      <label class="roster-search" for="roster-search"><svg class="roster-search-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input aria-label="Search patients" type="search" class="inp" id="roster-search" placeholder="Search patients" data-input="renderUList()"></label>
+      <button type="button" class="btn btn-outline" id="roster-all" value="all-patients" data-click="selectRosterView(this)" hidden>← All</button>
+      <span id="roster-count" class="sr-label" aria-live="polite"></span>
       <h2 id="roster-owner-title" class="roster-ownership-heading"></h2>
       <label id="other-filter-label" hidden>Doctor<select class="sel" id="other-doctor-filter" data-change="renderUList()"><option value="">All doctors</option><option value="__unassigned">Unassigned</option></select></label>
-      <label class="roster-search" for="roster-search"><svg class="roster-search-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input aria-label="Search patients" type="search" class="inp" id="roster-search" placeholder="Search patients" data-input="renderUList()"></label>
+      <div class="roster-toolbar">
+        <button class="btn btn-ghost needs-connect toolbar-icon" aria-label="Copy visit list" data-roster-tip="Copy visit list" data-click="openVisitList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="4" rx="1"/><path d="M7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8 12h8M8 16h8"/></svg></button>
+        <button class="btn btn-ghost needs-connect toolbar-icon" aria-label="Request nurse updates" data-roster-tip="Request nurse updates" data-click="openNurseMessages()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM7 8h10M7 12h7"/></svg></button>
+        <details class="needs-connect add-patient" id="add-patient" name="roster-tools">
+          <summary class="toolbar-icon" aria-label="Add patient" data-roster-tip="Add patient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6M16 11h6"/></svg></summary>
+          <div class="add-patient-grid"><strong id="add-patient-title">Add to My Patients</strong><label class="flbl">Roster<select class="sel" id="in-target" data-change="updateToolbar()"><option value="patients">My Patients</option><option value="otherPatients">Other Patients</option></select></label>
+            <div class="fgrp"><label class="flbl">Last, First Name</label><input class="inp" id="in-name" placeholder="e.g. Last, First"/></div>
+            <div class="fgrp"><label class="flbl">PHN</label><input class="inp" id="in-phn" placeholder="e.g. 1234567890"/></div>
+            <div class="fgrp"><label class="flbl">Unit</label><select class="sel" id="in-unit"></select></div>
+            <div class="fgrp"><label class="flbl">Room #</label><input class="inp" id="in-room" placeholder="e.g. 1502"/></div>
+            <div class="fgrp"><label class="flbl">ICD Codes</label><input class="inp" id="in-codes" placeholder="e.g. 290 401 V15"/></div>
+            <div class="fgrp"><label class="flbl">AVA EMR #</label><input class="inp" id="in-ava" placeholder="e.g. 1234567"/></div>
+            <div class="fgrp"><label class="flbl" for="in-dob">Date of birth</label><input type="date" class="inp" id="in-dob"/></div><div class="fgrp"><label class="flbl" for="in-most">MOST</label><select class="sel" id="in-most"><option value="">Not recorded</option><option>CPR C2</option><option>DNACPR C2</option><option>DNACPR C1</option><option>DNACPR M3</option><option>DNACPR M2</option><option>DNACPR M1</option></select></div><div class="fgrp"><label class="flbl">Flags</label><label class="p-toggle"><input id="in-pflag" type="checkbox"/><span>Ψ Psychiatric consult</span></label><label class="p-toggle"><input id="in-palliative" type="checkbox"/><span>Palliative protocol</span></label></div>
+            <div class="fgrp" id="new-doctor-field" hidden><label class="flbl" for="in-doctor">Doctor</label><select class="sel" id="in-doctor"><option value="">Unassigned</option></select></div><button class="btn btn-green" data-click="addPatient()" style="height:35px;margin-bottom:1px">Add</button>
+          </div>
+        </details>
+        <details id="roster-more" name="roster-tools"><summary class="toolbar-icon" aria-label="More options" data-roster-tip="More options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="roster-menu">
+          <button class="btn btn-ghost" value="removed" data-click="selectRosterView(this)">Removed Patients</button>
+          <button class="btn btn-ghost" value="patients" data-click="selectRosterView(this)">My Patients</button>
+          <button class="btn btn-ghost" value="other-patients" data-click="selectRosterView(this)">Other Patients</button>
+          <hr>
+          <span class="save-status" id="ss"></span>
+          <button class="btn btn-ghost" id="btn-connect" data-click="gConnect()">Reload saved roster</button>
+          <button class="btn btn-ghost" data-click="printTrim()">TRIM List</button>
+          <button class="btn btn-ghost" data-click="printBilling()">TRIM Billing</button>
+        </div></details>
+      </div>
     </div>
     <div id="roster-columns" hidden></div>
   </div>
@@ -75,35 +65,13 @@
   </div>
 </div>
 
-<!-- UNITS -->
-<div id="tab-units" class="panel">
-  <div class="card">
-    <h3>Manage Units</h3>
-    <div class="connect-hint">🔒 Open the workspace to add or remove units.</div>
-    <div class="fg needs-connect" style="margin-bottom:14px">
-      <div class="fgrp" style="flex:1"><label class="flbl">Unit Name</label><input class="inp" id="in-un" placeholder="e.g. MAPLE"/></div>
-      <div class="fgrp" style="width:68px"><label class="flbl">Floor</label><input class="inp" id="in-uf" placeholder="1"/></div>
-      <button class="btn btn-green" data-click="addUnit()">Add Unit</button>
-    </div>
-    <div id="umng"></div>
-  </div>
-</div>
-
-<!-- HISTORY / PAST LISTS -->
-<div id="tab-history" class="panel">
-  <div class="card needs-connect">
-    <h3>📅 Past Daily Lists</h3>
-    <p>A read-only daily copy is saved when you first save a roster edit after loading the list from Drive. Loading or checking the connection does not write files. Pick a past date below to view and print that day's list — you can't edit a past list, only today's live one.</p>
-    <div id="snapshot-list" style="margin-top:14px">
-      <p style="color:var(--muted);font-size:13px;font-style:italic">Open the workspace to see past lists.</p>
-    </div>
-  </div>
-</div>
-
 <div id="tab-removed" class="panel">
   <div class="card">
-    <h3>Removed Patients</h3>
-    <p>Former patients retained for billing reconciliation only. They are excluded from active lists and counts. Records expire three calendar months after removal, checked when the live roster loads or saves. Existing billing and past daily lists are preserved.</p>
+    <div class="removed-heading">
+      <button type="button" class="btn btn-outline" id="return-to-roster" data-click="returnToRoster()">← Roster</button>
+      <h3>Removed Patients</h3>
+    </div>
+    <p>Former patients retained for billing reconciliation only. They are excluded from active lists and counts. Records expire three calendar months after removal, checked when the live roster loads or saves. Existing billing and daily roster backups are preserved.</p>
     <p>For a returning patient, use Add New Patient with the same PHN and Ava number to restore their retained identity.</p>
     <div id="removed-list"></div>
   </div>

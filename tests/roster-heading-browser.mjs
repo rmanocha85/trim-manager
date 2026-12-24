@@ -1,3 +1,4 @@
+import {selectRosterView} from './roster-view-fixture.mjs';
 // Local synthetic roster. TRIM_ASSET_BASE optionally substitutes deployed public assets only.
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
@@ -50,7 +51,7 @@ const root=page.locator('#patients-workspace'),at=s=>root.locator(s),workspace=p
 const label=at('#roster-columns .roster-owner-column'),heading=at('#roster-columns'),icons=heading.locator('[role=img]');
 const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))));
 const scroll=async y=>{await workspace.evaluate((el,v)=>el.scrollTop=v,y);await settle();};
-const tab=async name=>{await root.getByRole('button',{name,exact:true}).click();await settle();};
+const tab=async name=>{await selectRosterView(page,name);await settle();};
 async function aligned(){
   const result=await root.evaluate(host=>{
     const find=s=>host.shadowRoot.querySelector(s),cols=find('#roster-columns'),list=find('.roster-list:not([hidden])');
@@ -75,7 +76,29 @@ try{
   assert.deepEqual(await icons.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label'))),
     ['New patient','Admission note / PMHx','Medication reconciliation','Quick note','Palliative / ADP','Psychiatric consult']);
   assert.equal(await at('.usec').count(),12);
-  assert.ok(await at('.usec .uhdr').evaluateAll(bars=>bars.every(el=>el.offsetHeight<=28)));
+  assert.equal(await at('.tabs-bar,.tab-btn,#tab-units,#tab-history,#history-banner,#snapshot-list').count(),0);
+  assert.equal(await at('#roster-owner-title').isVisible(),false);
+  assert.equal(await at('#roster-count').evaluate(el=>getComputedStyle(el).clipPath),'inset(50%)');
+  assert.equal(await at('.roster-toolbar .toolbar-icon').count(),4);
+  assert.equal(await at('#roster-all').isVisible(),false);
+  assert.deepEqual((await at('[data-roster-owner=mine] .unm').allInnerTexts()).slice(0,4),
+    ['Palliative','Active','Hospital return tasks outstanding','New']);
+  assert.equal(await at('#ub-cedar').evaluate(el=>el.previousElementSibling.querySelector('.unit-floor').textContent),'Floor 1');
+  assert.equal(await at('#ub-maple').evaluate(el=>el.previousElementSibling.querySelector('.unit-floor')),null);
+  assert.ok(await at('.usec').evaluateAll(groups=>groups.every(el=>
+    parseFloat(getComputedStyle(el).borderRadius)>=12&&el.querySelector('.uhdr').offsetHeight<=32)));
+  const more=at('#roster-more');
+  await more.locator('summary').press('Enter');
+  assert.doesNotMatch(await more.innerText(),/Past Lists|Units/);
+  assert.equal(await more.getByRole('button',{name:'Removed Patients'}).isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await more.evaluate(el=>el.open),false);
+  const active=at('.active-issue-priority').first();
+  await active.locator('.roster-collapse').press('Space');
+  await active.locator('.issue-descriptions-toggle').press('Enter');
+  assert.equal(await at('.active-issue-description:visible').count(),4);
+  await active.locator('.issue-descriptions-toggle').press('Space');
+  assert.equal(await at('.active-issue-description:visible').count(),0);
   await icons.nth(3).hover();
   await at('.roster-tip:popover-open').filter({hasText:'Quick note'}).waitFor();
   await page.mouse.move(0,0);await icons.nth(4).focus();
@@ -91,13 +114,25 @@ try{
     await page.setViewportSize({width,height:880});await scroll(0);
     await aligned();
     const y=(await heading.boundingBox()).y;
-    const shell=await workspace.locator(':scope > header').boundingBox(),tabs=await at('.tabs-bar').boundingBox();
-    assert.ok(Math.abs(tabs.y-(shell.y+shell.height))<1);
+    const shell=await workspace.locator(':scope > header').boundingBox(),tools=await at('.roster-search-bar').boundingBox();
+    const input=await at('#roster-search').boundingBox(),actions=await more.locator('summary').boundingBox();
+    assert.ok(Math.abs(input.y-actions.y)<1 && Math.abs(input.x-tools.x)<1,JSON.stringify({tools,input,actions}));
+    assert.ok(Math.abs(y-input.y-input.height)<10);
+    const text=await active.locator('.unm').boundingBox(),eye=await active.locator('.issue-descriptions-toggle').boundingBox();
+    assert.ok(eye.x>=text.x+text.width && eye.x-text.x-text.width<10);
+    assert.ok(Math.abs(tools.y-(shell.y+shell.height))<1);
     assert.equal(await label.innerText(),'ICD codes');
-    await page.screenshot({path:'work/roster-slim-'+width+'.png'});
+    await page.screenshot({path:'work/roster-rounded-'+width+'.png'});
+    if(width===1440){
+      await more.locator('summary').click();
+      await page.mouse.move(0,0);
+      await page.screenshot({path:'work/roster-rounded-options.png'});
+      await at('#roster-search').click();
+      assert.equal(await more.evaluate(el=>el.open),false);
+    }
     await scroll(610);
     assert.equal((await heading.boundingBox()).y,y);
-    assert.equal((await at('.tabs-bar').boundingBox()).y,tabs.y);
+    assert.equal((await at('.roster-search-bar').boundingBox()).y,tools.y);
     assert.equal(await label.innerText(),'ICD codes');
     await scroll(100000);
     assert.equal((await heading.boundingBox()).y,y);
@@ -107,6 +142,13 @@ try{
     if(width===1024){
       await heading.evaluate(el=>el.scrollLeft=el.scrollWidth);await settle();await aligned();
       assert.ok((await at('#ulist').evaluate(el=>el.scrollLeft))>0);
+      const pinnedEye=await active.locator('.issue-descriptions-toggle').boundingBox();
+      const pinnedName=await active.locator('.unm').boundingBox();
+      assert.ok(pinnedName.x>=tools.x-1 && pinnedEye.x>=pinnedName.x+pinnedName.width && pinnedEye.x<tools.x+120);
+      await scroll(0);
+      await active.locator('.issue-descriptions-toggle').click();
+      assert.equal(await at('.active-issue-description:visible').count(),4);
+      await active.locator('.issue-descriptions-toggle').click();
       await at('#ulist').evaluate(el=>el.scrollLeft=0);await settle();await aligned();
     }
     await scroll(0);
@@ -114,13 +156,18 @@ try{
   const search=at('#roster-search');
   await search.fill('0000000101');assert.equal(await label.innerText(),'Doctor');
   await search.fill('no-such-name');assert.equal(await heading.isVisible(),false);
-  await search.fill('');await tab('Other Patients');assert.equal(await label.innerText(),'Doctor');
-  await tab('My Patients');assert.equal(await label.innerText(),'ICD codes');
-  await tab('All');await aligned();
+  await tab('removed');
+  assert.equal(await at('#removed-list').isVisible(),true);
+  await at('#return-to-roster').press('Enter');
+  assert.equal(await search.inputValue(),'no-such-name');
+  assert.equal(await search.evaluate(input=>input.getRootNode().activeElement===input),true);
+  await search.fill('');await tab('other-patients');assert.equal(await label.innerText(),'Doctor');
+  await tab('patients');assert.equal(await label.innerText(),'ICD codes');
+  await tab('all-patients');await aligned();
   assert.equal(await readFile(rosterPath,'utf8'),source);
   assert.equal(await readFile(billingPath,'utf8'),ledger);
   assert.deepEqual(errors,[]);
-  console.log('PASS fixed roster headings, both axes, slim groups, hover, keyboard, ownership, search, unchanged files.');
+  console.log('PASS fixed roster headings, both axes, rounded groups, removed patients, hover, keyboard, ownership, search, unchanged files.');
 }finally{
   await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
   await rm(dir,{recursive:true,force:true});

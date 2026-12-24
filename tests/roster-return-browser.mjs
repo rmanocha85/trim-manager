@@ -1,3 +1,4 @@
+import {selectRosterView} from './roster-view-fixture.mjs';
 // Isolated synthetic roster, billing and browser. No live patient data.
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
@@ -29,7 +30,7 @@ const p=s=>page.locator('#patients-workspace').locator(s),ready=()=>page.waitFor
 const saved=()=>page.locator('#local-changes').filter({hasText:/Saved to (Drive|folder)/}).waitFor();
 const save=async()=>{await ready();await page.locator('#sync').click();await saved();};
 const readRoster=async()=>JSON.parse(await readFile(rosterPath,'utf8')),readBilling=async()=>JSON.parse(await readFile(billingPath,'utf8'));
-const tab=async name=>{await page.locator('[data-section=patients]').click();await p(`[data-click="showTab('${name}',this)"]`).click();};
+const tab=async name=>{await page.locator('[data-section=patients]').click();await selectRosterView(page,name);};
 const returnPatient=async()=>{await p('.roster-return:not(.returned):visible').click();await p('#hospital-returned').waitFor();assert.equal(await p('#hospital-returned').inputValue(),date);await p('#hospital-form [type=submit]').click();};
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();

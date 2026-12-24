@@ -1,3 +1,4 @@
+import {selectRosterView} from './roster-view-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';
@@ -15,7 +16,7 @@ page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));pag
 await page.route('https://**/*',r=>r.abort());
 if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1'&&!u.pathname.startsWith('/api/')&&(u.pathname==='/'||/\.(mjs|css|html)$/.test(u.pathname))){const r=await fetch(process.env.TRIM_ASSET_BASE+(u.pathname==='/'?'index.html':u.pathname.slice(1))+u.search);assert.ok(r.ok);await route.fulfill({status:200,contentType:r.headers.get('content-type'),body:await r.text()});}else await route.fallback();});
 const p=s=>page.locator('#patients-workspace').locator(s),ready=()=>page.waitForFunction(()=>!document.querySelector('#sync').disabled),saved=()=>page.locator('#local-changes').filter({hasText:/Saved to (Drive|folder)/}).waitFor();
-const tab=async n=>{await page.locator('[data-section=patients]').click();await p(`[data-click="showTab('${n}',this)"]`).click();};
+const tab=async n=>{await page.locator('[data-section=patients]').click();await selectRosterView(page,n);};
 const toggle=async(id,flag)=>{await p(`[data-roster-patient="${id}"] .patient-actions-toggle`).click();await p(`#patient-actions-${id} [data-flag="${flag}"]`).click();await page.waitForFunction(()=>!document.querySelector('#patients-workspace').shadowRoot.querySelector('[data-patient-flag-action]').disabled);};
 const save=async()=>{await ready();await page.locator('#sync').click();await saved();};
 const readRoster=async()=>JSON.parse(await readFile(rosterPath,'utf8'));

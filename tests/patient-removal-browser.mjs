@@ -1,3 +1,4 @@
+import {selectRosterView} from './roster-view-fixture.mjs';
 // Synthetic records only; never connects to production patient data.
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
@@ -30,7 +31,7 @@ const saved=()=>page.locator('#local-changes').filter({hasText:/Saved to (Drive|
 const ready=()=>page.waitForFunction(()=>!document.querySelector('#sync').disabled);
 const readRoster=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 const readBilling=async()=>JSON.parse(await readFile(billingPath,'utf8'));
-const tab=async name=>{await page.locator('[data-section=patients]').click();await p(`[data-click="showTab('${name}',this)"]`).click();};
+const tab=async name=>{await page.locator('[data-section=patients]').click();await selectRosterView(page,name);};
 const openRemoval=async id=>{await p(`[data-click="showPatientActions('${id}',this)"]`).click();await p(`#patient-actions-${id}`).getByRole('button',{name:'Remove from roster',exact:true}).click();};
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await saved();
@@ -54,6 +55,8 @@ try{
  assert.deepEqual(removed.removedPatients,[{...other,removedDate:today()}]);
  for(const entry of ledger.entries)assert.deepEqual(billed.entries.find(e=>e.id===entry.id),entry);
  assert.ok(billed.entries.some(e=>e.patientKey==='phn:'+other.phn&&e.items.some(i=>i.reason==='Synthetic pending charge to preserve.')));
+ await p('#return-to-roster').click();
+ assert.equal(await p('#roster-owner-title').innerText(),'Other Patients');
  // My Patients retains the same confirmed removal behavior.
  await tab('patients');await openRemoval(patients[0].id);assert.match(await p('#delmsg').innerText(),/Example, 1.*My Patients/);
  await p('#delmv').getByRole('button',{name:'Remove',exact:true}).click();await ready();await page.locator('#sync').click();await saved();

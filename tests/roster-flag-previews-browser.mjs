@@ -1,3 +1,4 @@
+import {selectRosterView,dailyRosterCopy} from './roster-view-fixture.mjs';
 // Isolated roster and ledger. Even the hosted variant serves patient data from the temporary fixture.
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
@@ -46,7 +47,7 @@ const heart=id=>row(id).locator('.roster-heart');
 const opacity=el=>el.evaluate(e=>Number(getComputedStyle(e).opacity));
 const read=async()=>JSON.parse(await readFile(rosterPath,'utf8'));
 const ready=()=>root.locator('#ss').filter({hasText:/Saved locally|Saved in Drive/}).waitFor({state:'attached'});
-const tab=label=>root.getByRole('button',{name:label,exact:true}).click();
+const tab=label=>selectRosterView(page,label);
 const sync=()=>page.locator('#sync:not([disabled])').click();
 const flags=[
  ['palliativeFlag','.flag-palliative',2],
@@ -112,7 +113,7 @@ try{
  assert.equal(await row('Blair').locator('.active-issue-badge').count(),1);
  assert.deepEqual(await read(),roster);
  await page.setViewportSize({width:1440,height:940});
- await tab('Other Patients');
+ await tab('other-patients');
  await page.mouse.move(0,0);
  for(const [kind] of flags){
   const flag=preview('Casey',kind);
@@ -162,7 +163,7 @@ try{
  await issue.locator('textarea').fill('Synthetic review');
  await issue.locator('[type=submit]').click();
  await row('Casey').locator('.active-issue-badge').waitFor();
- await tab('My Patients');
+ await tab('patients');
  await preview('Alex','palliativeFlag').hover();
  await expectPreview('Alex','palliativeFlag');
  await preview('Alex','palliativeFlag').click();
@@ -190,7 +191,7 @@ try{
  await page.locator('#local-changes').filter({hasText:'Saved to folder'}).waitFor();
  await page.reload();
  await row('Alex').waitFor();
- await tab('All');
+ await tab('all-patients');
  const saved=await read();
  assert.equal(saved.patients[0].palliativeFlag,true);
  assert.equal(saved.patients[0].hospitalStays.length,2);
@@ -206,14 +207,10 @@ try{
   assert.equal(await preview(id,kind).count(),0);
   assert.equal(await opacity(row(id).locator(active)),1);
  }
- await root.getByRole('button',{name:/Past Lists/}).click();
- await root.locator('#snapshot-list button').first().click();
- await root.locator('#history-banner').waitFor();
- assert.equal(await row('Blair').locator('.flag-palliative').count(),1);
- assert.equal(await heart('Blair').count(),0);
+ assert.equal((await dailyRosterCopy(dir)).patients.find(p=>p.id==='Blair').palliativeFlag,true);
  assert.deepEqual(JSON.parse(await readFile(billingPath,'utf8')),billing);
  assert.deepEqual(errors,[]);
- console.log('PASS flag previews, palliative and ADP heart cycle, placement, colours, keyboard, cancellation, expired stays, local staging, retry, concurrent edits, reload, read-only history and unchanged billing.');
+ console.log('PASS flag previews, palliative and ADP heart cycle, placement, colours, keyboard, cancellation, expired stays, local staging, retry, concurrent edits, reload, original daily backup and unchanged billing.');
 }catch(error){
  await page.screenshot({path:'work/flag-previews-failure.png',fullPage:true});
  throw error;

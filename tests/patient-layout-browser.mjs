@@ -1,3 +1,4 @@
+import {selectRosterView} from './roster-view-fixture.mjs';
 // Synthetic records only: compact roster, aligned header, and editable 127 defaults.
 import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,mkdir,rm} from 'node:fs/promises';
@@ -38,9 +39,9 @@ try{
    await section(name);const footer=await page.locator('.app-utility').boundingBox();assert.equal(footer.y+footer.height,1000);
    await section('settings');assert.equal(await page.locator('#settings').isVisible(),true);assert.equal(await page.locator('#calendar').isVisible(),false);assert.equal(await page.locator('.app-sections [aria-pressed=true]').count(),0);
  }
- await section('patients');await p("[data-click=\"showTab('patients',this)\"]").click();
+ await section('patients');await selectRosterView(page,'patients');
  assert.equal(await p('[data-notes-upload],.notes-upload-help').count(),0);
- assert.equal(await p('#stats').isVisible(),false);assert.equal(await p('.tabs-bar').innerText().then(t=>t.includes('Print dates')),false);
+ assert.equal(await p('#stats').isVisible(),false);assert.equal(await p('.tabs-bar').count(),0);
  const name=row.locator('.pnm');
  const copy=row.locator('.phn-copy');assert.equal(await copy.count(),1);await copy.click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[0].phn);
  assert.equal(await row.locator('.roster-hospital-status .in-hospital').count(),1);
@@ -52,7 +53,7 @@ try{
  await page.route('**/api/roster/document',async route=>{if(route.request().method()==='PUT'){started();await held;}await route.continue();});
  await page.locator('#sync').click();await entered;assert.equal(await page.locator('.app-utility').evaluate(e=>e.inert),true);release();await saved();await page.unroute('**/api/roster/document');
  const savedRoster=JSON.parse(await readFile(rosterPath,'utf8'));assert.equal(savedRoster.patients[1].notesDataUploaded,true);assert.equal(savedRoster.patients[1].notesDataUploadedAt,roster.patients[1].notesDataUploadedAt);
- await p('[data-click="showTab(\'other-patients\',this)"]').click();assert.equal(await p('[data-notes-upload]').count(),0);assert.equal(await p('#other-list tbody tr').first().locator('.phn-copy').count(),1);
+ await selectRosterView(page,'other-patients');assert.equal(await p('[data-notes-upload]').count(),0);assert.equal(await p('#other-list tbody tr').first().locator('.phn-copy').count(),1);
  // Other Patients has the same compact columns and its own add flow.
  assert.match(await p('#roster-count').innerText(),/1 other patients/);
  const panelBefore=structuredClone(savedRoster.patients),billingBefore=await readBilling();
@@ -68,8 +69,8 @@ try{
  assert.equal(await cells.nth(3).locator('.phn-copy').count(),1);
  assert.equal(await cells.nth(4).evaluate(cell=>cell.matches('.family-contacts')),true);
  assert.equal(await p('#other-list .identity-ava').count(),0);assert.doesNotMatch(await p('#other-list').innerText(),/123461/);
- await page.screenshot({path:'work/compact-other-patients.png',fullPage:true});await page.reload();await page.locator('.patient').first().waitFor();await saved();await section('patients');await p('[data-click="showTab(\'other-patients\',this)"]').click();assert.match(await p('#roster-count').innerText(),/2 other patients/);
- await p('[data-click="showTab(\'patients\',this)"]').click();
+ await page.screenshot({path:'work/compact-other-patients.png',fullPage:true});await page.reload();await page.locator('.patient').first().waitFor();await saved();await section('patients');await selectRosterView(page,'other-patients');assert.match(await p('#roster-count').innerText(),/2 other patients/);
+ await selectRosterView(page,'patients');
  for(const width of [1440,1280,1024,768,390,360]){
    await page.setViewportSize({width,height:844});await page.evaluate(()=>scrollTo(0,0));
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`horizontal overflow at ${width}: `+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('*'),...document.querySelector('#patients-workspace').shadowRoot.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.getBoundingClientRect().width>0).map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().right]))));
