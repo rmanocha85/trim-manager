@@ -4,7 +4,7 @@ Updated Friday, December 25, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**December 25 TRIM Roster.** Implemented and tested locally. RCP list opens the private Excel workbook in a new tab from the pinned row before Copy visit list. The destination comes from the private roster. Deployment and hosted verification are pending.
+**December 25 TRIM Roster.** Deployed and verified on the hosted site. RCP list sits before Copy visit list in the pinned search row. Click or press Enter to open the private Excel workbook in a new tab and keep the current search and scroll position. The link comes from the connected private roster.
 
 **December 24 TRIM Roster search row.** Deployed and verified. Search and the shortcuts sit in a full-width white row below the green app bar. A divider and a 14 px gap separate the row from the column headings. Both stay pinned. In Other Patients, search narrows to fit the doctor filter and shortcuts on laptops.
 
@@ -21,6 +21,8 @@ Updated Friday, December 25, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #31](https://github.com/rmanocha85/trim-manager/pull/31) deployed as `4590365` with assets `20261225-rcp1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51873241447) succeeded. The landing page and all five changed public files matched the merge. Five synthetic browser checks passed with hosted assets. The new-tab test intercepted the workbook request.
 
 - [PR #30](https://github.com/rmanocha85/trim-manager/pull/30) deployed as `0b5054a` with app version `20261224-searchrow1`. The [Pages build](https://github.com/rmanocha85/trim-manager/actions/runs/51629931092) succeeded. The live page and all five changed public files matched the merge. Five browser checks passed with hosted assets and synthetic records.
 
