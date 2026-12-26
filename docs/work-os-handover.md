@@ -4,7 +4,7 @@ Updated Saturday, December 26, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 26 · Name and PHN copying.** Deployed and verified on the hosted site. Hover over a name or use Tab to reveal two identical copy icons. The first copies the displayed name and the second copies the PHN when available. Patient lists and Billing cards omit the PHN digits. Search, identity editing and chart links are unchanged. The follow-up for single “Copy name” and “Copy PHN” hints passed local Chrome tests. Hosted verification is pending.
+**December 26 · Name and PHN copying.** Deployed and verified on the hosted site. Hover over a name or use Tab to reveal two identical icons. Each shows one short hint, “Copy name” or “Copy PHN”. Screen readers retain patient context. The second icon requires a valid PHN. Lists and Billing cards omit PHN digits. Search, editing and chart links are unchanged.
 
 **December 25 TRIM Roster.** Deployed and verified on the hosted site. RCP list sits before Copy visit list in the pinned search row. Click or press Enter to open the private Excel workbook in a new tab and keep the current search and scroll position. The link comes from the connected private roster.
 
@@ -23,6 +23,8 @@ Updated Saturday, December 26, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #33](https://github.com/rmanocha85/trim-manager/pull/33) deployed as `40c6604` with assets `20261226-copytip1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51972678410) succeeded. The live page and 16 changed public files matched the merge. Chrome verified a single tooltip per copy action with synthetic records.
 
 - [PR #32](https://github.com/rmanocha85/trim-manager/pull/32) deployed as `4e9791f` with assets `20261226-copy2`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51968002029) succeeded. The landing page and all 20 changed public files matched the merge. All 410 unit tests, 40 local browser suites and eight hosted browser suites passed using synthetic records.
 
