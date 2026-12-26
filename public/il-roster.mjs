@@ -1,10 +1,10 @@
 import {contactGroup} from './clinic-contacts.mjs?v=20261129-fixes1';
 import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
-import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
+import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261226-copy2';
 import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261130-names2';
 import {positionMenu,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientNameSearchValues,patientName} from './patient-names.mjs?v=20261130-names2';
-import {bindIdentity, nameHTML, phnHTML} from './patient-identity.mjs?v=20261130-names2';
+import {bindIdentity, nameHTML} from './patient-identity.mjs?v=20261226-copy2';
 import {facilityNames,pleasantviewGroups,fileForSite,sitePatients,FacilityRosterSession} from './il-data.mjs?v=20261130-names2';
 export {facilityNames};
 // Match the person-plus and person-minus symbols in the main roster.
@@ -111,7 +111,6 @@ export function facilityRoster(host, connection, link) {
     identity.className = 'facility-name';
     identity.innerHTML = nameHTML(patient);
     name.append(identity);
-    row.insertCell().innerHTML = phnHTML(patient);
     row.insertCell().innerHTML = primaryPhoneHTML((patient.contacts||[]).filter(c=>contactGroup(c)==='patient'));
     row.insertCell().innerHTML = primaryPhoneHTML((patient.contacts||[]).filter(c=>contactGroup(c)==='family'));
     const actions = row.insertCell(), menuId = 'facility-actions-' + currentSite + '-' + index;
@@ -162,7 +161,7 @@ export function facilityRoster(host, connection, link) {
       if (visible.length) {
         const wrapper = document.createElement('div');
         wrapper.className = 'clinic-table-wrap';
-        wrapper.innerHTML = '<table class="clinic-table facility-table"><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">PHN</th><th scope="col">Patient phone</th><th scope="col">Family / other contacts</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table>';
+        wrapper.innerHTML = '<table class="clinic-table facility-table"><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">Patient phone</th><th scope="col">Family / other contacts</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table>';
         visible.forEach(patient => patientRow(wrapper.querySelector('tbody'),patient,patients.indexOf(patient)));
         section.append(wrapper);
       } else {

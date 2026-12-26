@@ -55,9 +55,9 @@ try {
     }
     await row.getByRole('button',{name:/Copy name/}).click();
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patientName(patient));
-    const a=await row.getByRole('link').boundingBox(),b=await row.getByRole('button',{name:/Copy name/}).boundingBox(),c=await row.locator('td').nth(2).boundingBox();
+    const a=await row.getByRole('link').boundingBox(),b=await row.getByRole('button',{name:/Copy name/}).boundingBox();
     assert.ok(Math.abs(a.y+a.height/2-b.y-b.height/2)<3,'Copy aligned with name');
-    assert.ok(c.x-a.x<340,'PHN next to name');
+    if(patient.phn)assert.ok(Math.abs((await copies.boundingBox()).x-b.x-b.width)<=6,'PHN copy follows name copy');
   }
   assert.equal(reads('/api/il/rosters'),1,'Switching all three facility tabs reuses the shared file');
   const open = () => view.getByRole('button',{name:'Add patient',exact:true}).click();

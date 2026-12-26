@@ -60,11 +60,19 @@ try{
   await page.locator('#drive-feedback').waitFor();assert.equal(await page.locator('#notice').isVisible(),false);
   await page.screenshot({path:'work/billing-cards-refresh.png'});
   await page.locator('#drive-feedback').waitFor({state:'hidden'});
-  for(const width of [1024,850,761,390]){
+  for(const width of [1440,1366,1280,1024,850,761,390]){
     await page.setViewportSize({width,height:1000});await page.screenshot({path:'work/billing-cards-'+width+'.png'});
     const overflow=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);assert.ok(overflow[0]<=overflow[1]+1,JSON.stringify({width,overflow}));
     const bounds=await history.boundingBox(),parent=await card.boundingBox();assert.ok(bounds.x+bounds.width<=parent.x+parent.width+1);
-    const phn=await card.locator('.identity-phn').boundingBox(),most=await card.locator('.identity-most').boundingBox();
+    assert.ok(!(await card.innerText()).includes(patients[0].phn));
+    const phn=await card.locator('.name-copy + .phn-copy').boundingBox(),most=await card.locator('.identity-most').boundingBox();
+    if(width>=1024){
+      const target=await card.locator('.patient').evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        return document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)?.closest('button,a')?.className;
+      });
+      assert.equal(target,undefined,'Card centre selects the patient at '+width);
+    }
     assert.ok(most.y>=phn.y+phn.height-1||most.x>=phn.x+phn.width-1,JSON.stringify({width,phn,most}));
     for(const flag of await card.locator('.patient-flag').all()){
       const flagBox=await flag.boundingBox();

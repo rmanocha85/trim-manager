@@ -1,5 +1,5 @@
 import {patientName} from './patient-names.mjs?v=20261130-names2';
-import {nameHTML,activeIssueIcon} from './patient-identity.mjs?v=20261212-reminders1';
+import {nameHTML,activeIssueIcon} from './patient-identity.mjs?v=20261226-copy2';
 import {phoneControls} from './roster-phone.mjs?v=20261130-names2';
 import {phoneLink} from './clinic-contacts.mjs?v=20261129-fixes1';
 import {phoneEditIcon,phoneAddIcon} from './patient-field-controls.mjs?v=20261212-reminders1';

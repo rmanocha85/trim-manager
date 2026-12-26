@@ -32,7 +32,7 @@ const server=createServer({rosterPath:file('roster'),billingPath:file('billing')
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:'chrome',headless:true});
-const context=await browser.newContext({viewport:{width:1440,height:900}});
+const context=await browser.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});
 const page=await context.newPage(),errors=[],requests=[];
 page.setDefaultTimeout(7000);
 page.on('pageerror',e=>{errors.push(e.message);console.warn('browser error',e.message);});
@@ -65,6 +65,17 @@ try {
   await t.locator('.dir-tag',{hasText:'Carrington'}).waitFor();
   assert.equal(await t.locator('tbody tr').count(),1);
   assert.equal(await t.locator('tbody a').getAttribute('href'),'https://www.avaemr.ca/patients/1000001');
+  assert.deepEqual(await t.locator('thead th').allTextContents(),['Patient','Date of birth','Ava ID','Roster']);
+  assert.ok(!(await t.locator('tbody').innerText()).includes(overlap.phn));
+  assert.equal(await t.locator('.name-copy + .phn-copy').getAttribute('data-copy-value'),overlap.phn);
+  const phnButton=t.locator('.phn-copy');
+  assert.equal(await phnButton.evaluate(el=>getComputedStyle(el).opacity),'0');
+  await t.locator('tbody .identity-name').hover();
+  assert.equal(await phnButton.evaluate(el=>getComputedStyle(el).opacity),'1');
+  await t.locator('.name-copy').focus();await page.keyboard.press('Tab');
+  assert.ok(await phnButton.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),overlap.phn);
+  assert.equal(await input.inputValue(),'andy');
   await t.locator('[data-scope=review]').click();
   assert.equal(await t.locator('tbody tr').count(),3);
   assert.equal(await t.locator('tbody a').count(),0);
@@ -81,6 +92,7 @@ try {
     ['fraser','OAT Fraser Health'],['test','MAID'],['brook','Cedarbrooke'],['cedars','The Cedars'],['pleas','Pleasantview']]){
     await query.fill(q);
     assert.ok((await finder.locator('tbody').innerText()).includes(label),label);
+    assert.ok(await finder.locator('.name-copy + .phn-copy').count(),label);
   }
   assert.ok(await finder.locator('.dir-partial').isHidden());
   await query.fill('June');

@@ -131,7 +131,7 @@ try{
    const styles=await entry.evaluate(tr=>({
     cells:[...new Set([...tr.cells].map(td=>getComputedStyle(td).backgroundColor))],
     border:getComputedStyle(tr.cells[0],'::after').borderWidth,
-    width:tr.cells[9].getBoundingClientRect().right-tr.getBoundingClientRect().right
+    width:tr.lastElementChild.getBoundingClientRect().right-tr.getBoundingClientRect().right
    }));
    assert.deepEqual(styles.cells,[colour]);assert.equal(styles.border,'0px');assert.ok(Math.abs(styles.width)<1);
   }

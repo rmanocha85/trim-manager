@@ -17,7 +17,7 @@ try{
     const beforeOther=await readFile(other,'utf8'),before=await readFile(file,'utf8');
     await page.goto(origin+'/?section='+clinic);const host=page.locator('#'+clinic+'-workspace'),panel=host.locator('[data-oat-patients]'),schedule=host.locator('.oat-schedule-table'),dialog=host.getByRole('dialog',{name:'Edit patient',exact:true}),input=dialog.getByRole('textbox',{name:'Ava EMR number',exact:true});
     await host.getByRole('button',{name:'Choose clinic date'}).click();await host.locator('.oat-calendar [data-date="'+testDate+'"]').click();
-    assert.deepEqual(await schedule.locator('th').allTextContents(),['Time','Finished','Patient','PHN','Phone','Actions']);
+    assert.deepEqual(await schedule.locator('th').allTextContents(),['Time','Finished','Patient','Phone','Actions']);
     assert.equal(await schedule.getByRole('button',{name:/Ava EMR number/}).count(),0,'Ava editing is available only through the patient actions menu');
     for(const width of [1440,390]){
       await page.setViewportSize({width,height:1000});

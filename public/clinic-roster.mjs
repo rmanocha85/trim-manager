@@ -1,10 +1,10 @@
-import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
+import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261226-copy2';
 import {prepareMenuToggle,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-menu-align1';
 import {patientNameSearchValues,patientName} from './patient-names.mjs?v=20261130-names2';
 import {patientFieldEditor} from './patient-field-controls.mjs?v=20261212-reminders1';
 import {handset,phoneControls,bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
-import {oatPhoneControls,moreIcon,oatName,oatMenu,reminderEditor} from './oat-row-controls.mjs?v=20261212-reminders1';
-import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261212-reminders1';
+import {oatPhoneControls,moreIcon,oatName,oatMenu,reminderEditor} from './oat-row-controls.mjs?v=20261226-copy2';
+import {bindIdentity,nameHTML} from './patient-identity.mjs?v=20261226-copy2';
 import {assessmentPlanningText} from './maid-assessment.mjs?v=20261112-provision1';
 import {dateCalendar} from './maid-date-calendar.mjs';
 import {provisionDefaults,provisionPlanningText,provisionMapUrl} from './maid-provision.mjs';
@@ -23,7 +23,7 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
   host.innerHTML=`<div class="clinic-heading"><div><h1>${title}</h1><p>${maid?'Current patients and assessment history.':'Your clinic list, in the order you provide.'}</p></div><span class="clinic-count" role="status" aria-live="polite"></span></div>
     <div class="clinic-toolbar">${maid?'<nav class="clinic-filters" aria-label="MAID patient status"><button data-view="active" aria-pressed="true">Active</button><button data-view="history" aria-pressed="false">History</button><button data-view="all" aria-pressed="false">All</button></nav>':''}<input type="search" aria-label="Search ${title}" placeholder="${maid?'Search name, PHN or location':'Search name, PHN or Ava number'}" autocomplete="off"></div>
     <p class="clinic-load-status" role="status" aria-live="polite" hidden></p>
-    <div class="clinic-table-wrap" role="region" aria-label="${title} patient list" tabindex="0"><table class="clinic-table"><caption class="sr-only">${title} patients</caption><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">PHN</th><th scope="col">Patient phone</th>${maid?'<th scope="col">Primary / family contact</th>':''}${maid?'<th scope="col">Location</th>':''}${maid?'<th scope="col" class="clinic-planning-heading">Assessment</th><th scope="col">Provision</th><th scope="col">1645</th><th scope="col">Details / actions</th>':''}</tr></thead><tbody></tbody></table></div>
+    <div class="clinic-table-wrap" role="region" aria-label="${title} patient list" tabindex="0"><table class="clinic-table"><caption class="sr-only">${title} patients</caption><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">Patient phone</th>${maid?'<th scope="col">Primary / family contact</th>':''}${maid?'<th scope="col">Location</th>':''}${maid?'<th scope="col" class="clinic-planning-heading">Assessment</th><th scope="col">Provision</th><th scope="col">1645</th><th scope="col">Details / actions</th>':''}</tr></thead><tbody></tbody></table></div>
     <div class="clinic-empty"><h2>Waiting for your patient list</h2><p>${maid?'Your current patients will start in Active.':'Your patients will appear here in the supplied clinic order.'} Names will open Ava, with Copy PHN beside them.</p></div><p class="clinic-feedback" role="status" aria-live="polite"></p>`;
   bindIdentity(host);enhanceSearch(host);
   if(!maid){
@@ -279,7 +279,6 @@ export function clinicRosterUI({host,kind,title=kind==='maid'?'MAID':'OAT FH',on
       else oatName(name,p,openFlag,!onPatient||!ready||busy);
       if(!url){const hint=document.createElement('small');hint.textContent=maid?'Ava number needed':'Ava number pending';name.append(hint);}
       if(!maid&&p.statusReview){const review=document.createElement('small');review.className='oat-status-review';review.textContent='Latest list differs';review.title='The '+p.statusReview.asOf+' list indicates '+p.statusReview.panelStatus+'. Review this patient’s status in the actions menu.';name.append(review);}
-      cell(row,'').innerHTML=phnHTML(p,{empty:'Not recorded',className:'clinic-phn-copy'});
       if(maid)renderContacts(row,p);
       else {
         const phone=cell(row,'');

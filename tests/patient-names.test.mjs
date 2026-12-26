@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {patientName,fullPatientName,patientNameSearchValues,formatNameInput,rosterName} from '../public/patient-names.mjs';
-import {nameHTML} from '../public/patient-identity.mjs';
+import {nameHTML,identityCopies} from '../public/patient-identity.mjs';
 import {rosterName as intakeName} from '../scripts/clinic-patient-names.mjs';
 test('shared display and intake preserve surname order, punctuation, accents and established casing',()=>{
  for(const [raw,expected] of [['SMITH, ALEX','Smith, Alex'],['smith,alex','Smith, Alex'],["O’NEILL, ÉLISE-MARIE","O’Neill, Élise-Marie"],['McDonald, Jean-Luc','McDonald, Jean-Luc'],['deVries, Alex III','deVries, Alex'],['LEE CHAN, ANNE MARIE','Lee Chan, Anne'],['Unknown Order','Unknown Order']])assert.equal(patientName(raw),expected);
@@ -13,6 +13,19 @@ test('shared display and intake preserve surname order, punctuation, accents and
 test('name display and copy agree without mutating source identity',()=>{
  const p={name:'EXAMPLE, ALEX',phn:'0000000001',ava:'123456'},before=structuredClone(p),html=nameHTML(p);
  assert.match(html,/>Example, Alex<\/a>/);assert.match(html,/data-copy-value="Example, Alex"/);assert.match(html,/patients\/123456/);assert.deepEqual(p,before);
+});
+
+test('the second copy action requires a ten-digit PHN and does not print the number',()=>{
+ const patient={name:'EXAMPLE, ALEX',preferredName:'LEX',phn:'0000 000-001',ava:'123456'};
+ const html=nameHTML(patient);
+ assert.deepEqual([...html.matchAll(/data-copy-value="([^"]+)"/g)].map(match=>match[1]),['Example, Alex (Lex)','0000000001']);
+ assert.equal(html.replace(/<[^>]*>/g,''),'Example, Alex (Lex)');
+ assert.equal(identityCopies(''),'');
+ for(const phn of [null,'','000000001','00000000011','00000x00001']){
+  const actions=identityCopies({...patient,phn});
+  assert.match(actions,/name-copy/);
+  assert.doesNotMatch(actions,/phn-copy/);
+ }
 });
 
 import {normalizeRoster,blankLedger,rosterView} from '../public/core.mjs';

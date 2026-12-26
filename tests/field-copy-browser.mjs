@@ -3,9 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';import {chromium} from 'playwright';
 import {createServer} from './server-fixture.mjs';import {blankLedger} from '../public/core.mjs';
-import {phnHTML,nameCopy} from '../public/patient-identity.mjs';
 import {pacificDate,upcomingFriday} from '../public/oat-schedule.mjs';
-assert.doesNotMatch(phnHTML({phn:'123'}),/data-copy-value/);assert.equal(nameCopy(''),'');
 const dir=await mkdtemp(path.join(os.tmpdir(),'workos-copy-')),file=n=>path.join(dir,n);
 const family=[{name:'Example, Family',relationship:'Daughter',type:'family',phone:'604-555-0101',extension:'42',primary:true}];
 const p={id:'one',name:'EXAMPLE, ALEX JAMES',preferredName:'LEX',phn:'0000000001',ava:'123456',unit:'test',room:'1',codes:'401',phone:'604-555-0102',familyContacts:family,contacts:family};
@@ -43,7 +41,15 @@ const desktop=await browser.newContext({viewport:{width:1440,height:1000},permis
 try{
  for(const section of sections){
   const scope=await open(page,section);await scope.locator('.name-copy').waitFor();
-  const buttons=[scope.locator('.name-copy').first(),scope.locator('.billing-phn-copy').first(),scope.locator('.roster-phone .workos-copy').first()];
+  const buttons=[scope.locator('.name-copy').first(),scope.locator('.phn-copy').first(),scope.locator('.roster-phone .workos-copy').first()];
+  const field=buttons[0].locator('..');
+  assert.equal(await field.locator('.identity-name + .name-copy + .phn-copy').count(),1,section);
+  assert.equal(await buttons[0].innerHTML(),await buttons[1].innerHTML(),section+' uses identical icons');
+  assert.ok(!(await scope.innerText()).includes(p.phn),section+' omits the number');
+  await field.locator('.identity-name').hover();
+  assert.deepEqual(await field.locator('.identity-copy').evaluateAll(bs=>bs.map(b=>getComputedStyle(b).opacity)),['1','1']);
+  await buttons[0].focus();await page.keyboard.press('Tab');
+  assert.ok(await buttons[1].evaluate(el=>el===el.getRootNode().activeElement),section+' keyboard order');
   const values=['Example, Alex (Lex)',p.phn,section.startsWith('oat-')?p.phone:'604-555-0101 ext. 42'];
   for(const [i,button] of buttons.entries()){
    await page.mouse.move(0,0);await button.evaluate(el=>el.getRootNode().activeElement?.blur());
@@ -56,22 +62,26 @@ try{
   }
   for(const width of [1440,820,390]){
    await page.setViewportSize({width,height:1000});
-   const name=await scope.locator('.identity-name').first().boundingBox(),copy=await buttons[0].boundingBox();assert.ok(copy.x>=name.x+name.width-1,section+' copy follows name');
+   const name=await field.locator('.identity-name').boundingBox(),copy=await buttons[0].boundingBox(),phn=await buttons[1].boundingBox();
+   assert.ok(copy.x>=name.x+name.width-1 && phn.x>=copy.x+copy.width-1,section+' copy order');
+   assert.equal(copy.y,phn.y);assert.equal(copy.width,phn.width);assert.equal(copy.height,phn.height);
   }
   if(section==='maid')await page.screenshot({path:'work/shared-copy-maid-mobile.png'});
   await page.setViewportSize({width:1440,height:1000});
   // Same manual fallback, including numbers whose text is hidden in a row.
   await page.evaluate(()=>{window.copyWrite=navigator.clipboard.writeText.bind(navigator.clipboard);navigator.clipboard.writeText=()=>Promise.reject(Error('denied'));});
-  await buttons[2].click();const fallback=page.getByRole('dialog',{name:'Copy manually'});await fallback.waitFor();
-  assert.equal(await fallback.getByRole('textbox').inputValue(),values[2]);
-  assert.equal(await fallback.getByRole('textbox').evaluate(el=>el.selectionEnd-el.selectionStart),values[2].length);
+  await buttons[1].click();const fallback=page.getByRole('dialog',{name:'Copy manually'});await fallback.waitFor();
+  assert.equal(await fallback.getByRole('textbox').inputValue(),values[1]);
+  assert.equal(await fallback.getByRole('textbox').evaluate(el=>el.selectionEnd-el.selectionStart),values[1].length);
+  await fallback.getByRole('button',{name:'Close'}).click();assert.equal(await buttons[1].evaluate(el=>el.getRootNode().activeElement===el),true);
+  await buttons[2].click();await fallback.waitFor();assert.equal(await fallback.getByRole('textbox').inputValue(),values[2]);
   await fallback.getByRole('button',{name:'Close'}).click();assert.equal(await buttons[2].evaluate(el=>el.getRootNode().activeElement===el),true);
   await page.evaluate(()=>{navigator.clipboard.writeText=window.copyWrite;});
-  if(section==='maid'){const emptyRow=page.locator('#maid-workspace tbody tr').nth(1);assert.equal(await emptyRow.locator('.billing-phn-copy,.roster-phone .workos-copy').count(),0);await emptyRow.locator('.name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Empty, Robin');}
+  if(section==='maid'){const emptyRow=page.locator('#maid-workspace tbody tr').nth(1);assert.equal(await emptyRow.locator('.phn-copy,.roster-phone .workos-copy').count(),0);await emptyRow.locator('.name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Empty, Robin');}
   if(section.startsWith('oat-')){
    const host=page.locator('#'+section+'-workspace');await host.getByRole('button',{name:'Patient history',exact:true}).click();await host.locator('[data-oat-patients] .name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'History, Casey (Lex)');
    await host.getByRole('button',{name:'Schedule',exact:true}).click();
-   for(const [id,name] of [['visit','Example, Alex (Lex)'],['unmatched','Source, Jordan (Jordy)']]){const row=host.locator('[data-appointment='+id+']');await row.locator('.name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),name);if(id==='visit'){await row.locator('.billing-phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),p.phn);}else assert.equal(await row.locator('.billing-phn-copy').count(),0);}
+   for(const [id,name] of [['visit','Example, Alex (Lex)'],['unmatched','Source, Jordan (Jordy)']]){const row=host.locator('[data-appointment='+id+']');await row.locator('.name-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),name);if(id==='visit'){await row.locator('.phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),p.phn);}else assert.equal(await row.locator('.phn-copy').count(),0);}
    const search=host.getByRole('searchbox',{name:'Search clinic day'});
    await search.fill('example lex');await host.locator('[data-appointment=visit]').waitFor();assert.equal(await host.locator('[data-appointment=unmatched]').count(),0);
    await search.fill('jordy');await host.locator('[data-appointment=unmatched]').waitFor();assert.equal(await host.locator('[data-appointment=visit]').count(),0);
