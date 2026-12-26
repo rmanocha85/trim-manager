@@ -1,6 +1,6 @@
 import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {escapeHTML as esc} from './core.mjs?v=20261130-names2';
-import {handset,phoneControls} from './roster-phone.mjs?v=20261130-names2';
+import {handset,phoneControls} from './roster-phone.mjs?v=20261226-copytip1';
 import {contactGroup} from './clinic-contacts.mjs?v=20261129-fixes1';
 import {positionMenu} from './workos-ui.mjs?v=20261129-fixes1';
 import {phoneLink} from './clinic-contacts.mjs?v=20261129-fixes1';

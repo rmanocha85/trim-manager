@@ -20,7 +20,12 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?section=billing');await page.locator('.patient').first().waitFor();await page.locator('[data-section=patients]').click();
  const family=row('one').locator('.family-contacts');assert.equal(await family.innerText(),'');assert.equal(await family.getByRole('link').getAttribute('href'),'tel:6045550101');
  await family.getByRole('link').hover();await root.locator('.roster-tip:popover-open').filter({hasText:'Jamie Example'}).waitFor();assert.match(await root.locator('.roster-tip:popover-open').innerText(),/604-555-0101/);
- await family.getByRole('button',{name:/Copy number/}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'604-555-0101');assert.equal(await panel.isVisible(),false);
+ const copyNumber=family.getByRole('button',{name:/Copy number/});
+ await copyNumber.hover();
+ await root.locator('.roster-tip:popover-open').filter({hasText:'Copy number'}).waitFor();
+ assert.deepEqual(await page.locator('.roster-tip:popover-open').allTextContents(),[await copyNumber.getAttribute('aria-label')]);
+ assert.equal(await copyNumber.getAttribute('title'),null);
+ await copyNumber.click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'604-555-0101');assert.equal(await panel.isVisible(),false);
  await row('one').locator('.patient-actions-toggle').click();const menu=row('one').locator('.patient-actions-menu');assert.ok((await menu.boundingBox()).width<230);assert.equal(await menu.locator('.workos-contact-option').count(),0);
  for(const b of await menu.getByRole('button').all()){await b.focus();await root.locator('.roster-tip:popover-open').waitFor();assert.ok((await root.locator('.roster-tip:popover-open').innerText()).trim());}
  await page.screenshot({path:'work/phone-compact-menu.png'});await menu.getByRole('button',{name:'Phone numbers',exact:true}).click();

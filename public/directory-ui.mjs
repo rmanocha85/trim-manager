@@ -1,9 +1,9 @@
 import {buildDirectory,searchDirectory,sourceTitles} from './patient-directory.mjs?v=20261217-directory1';
 import {tmgFileId,readTmg,saveTmg,addTmgPatient} from './tmg-data.mjs?v=20261217-directory1';
 import {escapeHTML as esc} from './core.mjs?v=20261217-adp1';
-import {nameHTML,bindIdentity} from './patient-identity.mjs?v=20261226-copy2';
+import {nameHTML,bindIdentity} from './patient-identity.mjs?v=20261226-copytip1';
 import {enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261217-directory1';
-import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
+import {bindRosterTips} from './roster-phone.mjs?v=20261226-copytip1';
 
 const pageSize=25;
 const $=id=>document.getElementById(id);

@@ -1,11 +1,11 @@
 import {patientName,patientNameSearchValues} from './patient-names.mjs?v=20261130-names2';
-import {avaActionsHTML,bindAvaActions} from './patient-field-controls.mjs?v=20261130-names2';
-import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261226-copy2';
+import {avaActionsHTML,bindAvaActions} from './patient-field-controls.mjs?v=20261226-copytip1';
+import {contactsMenuHTML,primaryPhoneHTML} from './roster-contacts.mjs?v=20261226-copytip1';
 import {searchMatches,enhanceSearch} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientKey as rosterKey} from './core.mjs?v=20261130-names2';
 import {organizePatient,fullProfileSummary,editProfileSection} from './clinical-profile.mjs?v=20261129-workos1';
 import {DEFAULT_MODEL,DEFAULT_STYLE,freezeUnit,cohortPatients,setNotSeen,focusList,saveFocus,generationStamp,applyGeneration,approvePage,reconcileResets} from './notes-workflow.mjs?v=20261130-names2';
-import {identityHTML,bindIdentity} from './patient-identity.mjs?v=20261226-copy2';
+import {identityHTML,bindIdentity} from './patient-identity.mjs?v=20261226-copytip1';
 import {hospitalFlag,hospitalSummary} from './hospital-ui.mjs?v=20261024-hospital2';
 import {escapeHTML as esc,clone,isPostHospitalReview} from './core.mjs?v=20261130-names2';
 import {formatDate} from './dates.mjs';

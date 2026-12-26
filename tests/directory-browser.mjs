@@ -72,6 +72,10 @@ try {
   assert.equal(await phnButton.evaluate(el=>getComputedStyle(el).opacity),'0');
   await t.locator('tbody .identity-name').hover();
   assert.equal(await phnButton.evaluate(el=>getComputedStyle(el).opacity),'1');
+  await phnButton.hover();
+  await t.locator('.roster-tip:popover-open').waitFor();
+  assert.deepEqual(await page.locator('.roster-tip:popover-open').allTextContents(),['Copy PHN']);
+  assert.equal(await phnButton.getAttribute('title'),null);
   await t.locator('.name-copy').focus();await page.keyboard.press('Tab');
   assert.ok(await phnButton.evaluate(el=>el===document.activeElement));
   await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),overlap.phn);
@@ -95,6 +99,9 @@ try {
     assert.ok(await finder.locator('.name-copy + .phn-copy').count(),label);
   }
   assert.ok(await finder.locator('.dir-partial').isHidden());
+  await finder.locator('.phn-copy').first().hover();
+  await finder.locator('.roster-tip:popover-open').waitFor();
+  assert.deepEqual(await page.locator('.roster-tip:popover-open').allTextContents(),['Copy PHN']);
   await query.fill('June');
   await query.press('ArrowDown');
   assert.equal(await finder.locator('tr[aria-selected=true]').count(),1);

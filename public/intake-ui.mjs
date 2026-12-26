@@ -1,6 +1,6 @@
 import {incomingLabel,incomingMessage} from './incoming-request.mjs?v=20261111-intake-status1';
 import {typedHistorySource,clipboardImages} from './intake-sources.mjs?v=20261111-roster1';
-import {identityHTML} from './patient-identity.mjs?v=20261226-copy2';
+import {identityHTML} from './patient-identity.mjs?v=20261226-copytip1';
 import {DriveIntake} from './intake-drive.mjs?v=20261111-best-effort1';
 import {DriveNotesRepository,LocalNotesRepository,savePatientBirthDate} from './notes-storage.mjs?v=20261117-profile1';
 import {setProfileDisplay} from './profile-display.mjs?v=20261119-most-connection1';
@@ -8,7 +8,7 @@ import {MAX_UPLOAD_BYTES,signatureMatches} from './intake-core.mjs?v=20261117-pr
 import {escapeHTML as esc} from './core.mjs?v=20261130-names2';
 import {LocalAdapter,DriveAdapter} from './adapters.mjs?v=20261130-names2';
 import {laptopRuntime} from './runtime.mjs';
-import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
+import {bindRosterTips} from './roster-phone.mjs?v=20261226-copytip1';
 export const PROFILE_FILE_ID='1UEPiPwQyd9wMswfem8lL6LIKwMn_ST3r';
 const digest=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(v=>v.toString(16).padStart(2,'0')).join('');
 const dataURL=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected file.'));reader.readAsDataURL(file);});

@@ -76,7 +76,7 @@ My Patients and Other Patients use the same direct clipboard path. For palliativ
 
 ## Field copy controls
 
-Place two identical copy icons together immediately after the displayed name across TRIM Roster, Billing, Notes, MAID, both OAT clinics, facility rosters, TMG and Find patient. The first copies the displayed name and the second copies the PHN. The name still opens the linked Ava chart. Give each action a distinct hover hint, accessible name and confirmation. Omit PHN digits and the dedicated PHN column from the list or card. Preserve search by PHN, identifier entry and verification, printing, billing and record keys.
+Place two identical copy icons together immediately after the displayed name across TRIM Roster, Billing, Notes, MAID, both OAT clinics, facility rosters, TMG and Find patient. The first copies the displayed name and the second copies the PHN. The name still opens the linked Ava chart. Show a single Work OS tooltip on hover or keyboard focus, “Copy name” or “Copy PHN”. Keep patient context in the accessible name and give each action its own confirmation. Omit the native title on shared copy buttons to prevent a second browser tooltip. Omit PHN digits and the dedicated PHN column from the list or card. Preserve search by PHN, identifier entry and verification, printing, billing and record keys.
 
 `patient-identity.mjs` builds the pair using `field-copy.mjs` for the shared icon, clipboard handler, success feedback and manual fallback. Show both on name or button hover and keyboard focus. Reserve space to prevent movement. Keep buttons visible on devices without precise hover and preserve 44px targets on touch and hybrid devices. A secondary touchscreen alone must never disable laptop hover.
 

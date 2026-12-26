@@ -1,4 +1,4 @@
-import {fieldCopyHTML,bindFieldCopies} from './field-copy.mjs?v=20261130-names2';
+import {fieldCopyHTML,bindFieldCopies} from './field-copy.mjs?v=20261226-copytip1';
 import {patientName} from './patient-names.mjs?v=20261130-names2';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {avaChartUrl} from './patient-links.mjs';
@@ -31,10 +31,10 @@ export function validateDemographics(fields){
 export function identityCopies(patient){
   const name=patientName(patient);
   if(!name)return '';
-  const first=fieldCopyHTML(name,{label:'Copy name: '+name,feedback:'Name copied.',className:'identity-copy name-copy'});
+  const first=fieldCopyHTML(name,{label:'Copy name: '+name,tip:'Copy name',feedback:'Name copied.',className:'identity-copy name-copy'});
   const phn=String(patient?.phn??'').replace(/[\s-]/g,'');
   if(!/^\d{10}$/.test(phn))return first;
-  return first+fieldCopyHTML(phn,{label:'Copy PHN for '+name,feedback:'PHN copied.',className:'identity-copy phn-copy'});
+  return first+fieldCopyHTML(phn,{label:'Copy PHN for '+name,tip:'Copy PHN',feedback:'PHN copied.',className:'identity-copy phn-copy'});
 }
 export const activeIssueIcon='<svg class="active-issue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3m0 1c4-3 9 3 14 0v10c-5 3-10-3-14 0" /></svg>';
 export function nameHTML(p,afterName="",{flags=true,quickFlag}={}){
