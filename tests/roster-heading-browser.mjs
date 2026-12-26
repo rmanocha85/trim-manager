@@ -23,7 +23,8 @@ const people=offset=>Array.from({length:34},(_,i)=>{
     ...(i===4?{hospitalStays:[{id:'return-'+n,admittedDate:today(),returnedDate:today(),returnReconciliation:{completedDate:null}}]}:{}),
     ...(i===5?{newPanelPatient:true,panelAddedDate:today()}:{})};
 });
-const roster={patients:people(0),otherPatients:people(100),removedPatients:[],billingDates:[],
+const rcpUrl='https://healthbc-my.sharepoint.com/:x:/r/personal/sample/_layouts/15/doc2.aspx?sourcedoc=%7B11111111-2222-3333-4444-555555555555%7D&file=Sample%20list.xlsx&action=default';
+const roster={links:{rcpList:rcpUrl},patients:people(0),otherPatients:people(100),removedPatients:[],billingDates:[],
   units:[{id:'cedar',name:'Cedar'},{id:'maple',name:'Maple'}]};
 const source=JSON.stringify(roster);
 const ledger=JSON.stringify(blankLedger('heading-test'));
@@ -40,7 +41,9 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.setDefaultTimeout(8000);
-await page.route('https://**/*',route=>route.abort());
+// The first navigation in a new tab is handled by the context, before any page route.
+await page.context().route('https://**/*',route=>route.request().url()===rcpUrl?
+  route.fulfill({contentType:'text/html',body:'<title>Sample workbook</title>'}):route.abort());
 if(process.env.TRIM_ASSET_BASE)await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.hostname!=='127.0.0.1'||!/^\/(?:[\w.-]+\.(?:html|mjs|css))?$/.test(url.pathname))return route.fallback();
@@ -89,6 +92,28 @@ try{
   assert.equal(await at('#ub-maple').evaluate(el=>el.previousElementSibling.querySelector('.unit-floor')),null);
   assert.ok(await at('.usec').evaluateAll(groups=>groups.every(el=>
     parseFloat(getComputedStyle(el).borderRadius)>=12&&el.querySelector('.uhdr').offsetHeight<=32)));
+  const rcp=searchBar.getByRole('link',{name:'RCP list (opens Excel in a new tab)'});
+  assert.equal(await rcp.getAttribute('href'),rcpUrl);
+  assert.equal(await rcp.evaluate(a=>a.nextElementSibling.getAttribute('aria-label')),'Copy visit list');
+  assert.equal(await rcp.getAttribute('target'),'_blank');
+  assert.equal(await rcp.getAttribute('rel'),'noopener noreferrer');
+  const openWorkbook=async action=>{
+    const before=page.url(),offset=await workspace.evaluate(el=>el.scrollTop);
+    const [tab]=await Promise.all([page.context().waitForEvent('page',{timeout:5000}),action()]);
+    await tab.waitForLoadState('domcontentloaded');
+    assert.equal(tab.url(),rcpUrl);
+    assert.deepEqual(await tab.evaluate(()=>[window.opener===null,document.referrer]),[true,'']);
+    await tab.close();
+    assert.equal(page.url(),before);
+    assert.equal(await workspace.evaluate(el=>el.scrollTop),offset);
+  };
+  await rcp.hover();
+  await at('.roster-tip:popover-open').filter({hasText:'Open RCP list in Excel in a new tab'}).waitFor();
+  await page.mouse.move(0,0);
+  await at('#roster-search').press('Tab');
+  assert.ok(await rcp.evaluate(a=>a.matches(':focus-visible')));
+  await openWorkbook(()=>page.keyboard.press('Enter'));
+  await page.keyboard.press('Escape');
   const more=at('#roster-more');
   await more.locator('summary').press('Enter');
   assert.doesNotMatch(await more.innerText(),/Past Lists|Units/);
@@ -140,6 +165,8 @@ try{
       assert.equal(await more.evaluate(el=>el.open),false);
     }
     await scroll(610);
+    assert.ok(Math.abs((await rcp.boundingBox()).y-input.y)<1);
+    if(width===1440)await openWorkbook(()=>rcp.click());
     assert.equal((await heading.boundingBox()).y,y);
     assert.equal((await at('.roster-search-bar').boundingBox()).y,tools.y);
     assert.equal(await label.innerText(),'ICD codes');
@@ -162,6 +189,9 @@ try{
       await tab('other-patients');
       assert.equal(await at('#other-doctor-filter').isVisible(),true);
       assert.equal((await searchBar.boundingBox()).height,tools.height);
+      assert.ok((await at('#roster-search').boundingBox()).width>180);
+      assert.ok((await at('#roster-more summary').boundingBox()).x+38<=width);
+      assert.ok(await rcp.isVisible());
       await at('#add-patient summary').click();
       const add=await at('.add-patient-grid').boundingBox();
       assert.ok(Math.abs(add.x-list.x)<1 && Math.abs(add.width-list.width)<1);
@@ -172,6 +202,8 @@ try{
   }
   const search=at('#roster-search');
   await search.fill('0000000101');assert.equal(await label.innerText(),'Doctor');
+  await openWorkbook(()=>rcp.click());
+  assert.equal(await search.inputValue(),'0000000101');
   await search.fill('no-such-name');assert.equal(await heading.isVisible(),false);
   await tab('removed');
   assert.equal(await at('#removed-list').isVisible(),true);
@@ -183,8 +215,15 @@ try{
   await tab('all-patients');await aligned();
   assert.equal(await readFile(rosterPath,'utf8'),source);
   assert.equal(await readFile(billingPath,'utf8'),ledger);
+  for(const value of [undefined,'bad url','javascript:alert(1)',rcpUrl.replace('.com/','.com.example.org/')]){
+    await writeFile(rosterPath,JSON.stringify({...roster,links:value?{rcpList:value}:undefined}));
+    await page.reload();
+    await at('[data-roster-owner=other]').waitFor();
+    assert.equal(await at('#rcp-list').isVisible(),false);
+    assert.equal(await at('#rcp-list').getAttribute('href'),null);
+  }
   assert.deepEqual(errors,[]);
-  console.log('PASS separate pinned search row, aligned headings, both axes, rounded groups, removed patients, hover, keyboard, ownership, search, unchanged files.');
+  console.log('PASS private RCP new tab, pinned search row, aligned headings, both axes, rounded groups, removed patients, hover, keyboard, ownership, search, unchanged files.');
 }finally{
   await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
   await rm(dir,{recursive:true,force:true});

@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Thursday, December 24, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Friday, December 25, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**December 25 TRIM Roster.** Implemented and tested locally. RCP list opens the private Excel workbook in a new tab from the pinned row before Copy visit list. The destination comes from the private roster. Deployment and hosted verification are pending.
 
 **December 24 TRIM Roster search row.** Deployed and verified. Search and the shortcuts sit in a full-width white row below the green app bar. A divider and a 14 px gap separate the row from the column headings. Both stay pinned. In Other Patients, search narrows to fit the doctor filter and shortcuts on laptops.
 
