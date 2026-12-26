@@ -4,7 +4,7 @@ Updated Saturday, December 26, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 26 · Name and PHN copying.** Implemented and tested locally with synthetic records. The same two copy icons appear after the name on hover or keyboard focus across Work OS. Name comes first, PHN second when available. Lists and cards omit the PHN number. Search and editing are unchanged. Hosted verification pending.
+**December 26 · Name and PHN copying.** Deployed and verified on the hosted site. Hover over a name or use Tab to reveal two identical copy icons. The first copies the displayed name and the second copies the PHN when available. Patient lists and Billing cards omit the PHN digits. Search, identity editing and chart links are unchanged.
 
 **December 25 TRIM Roster.** Deployed and verified on the hosted site. RCP list sits before Copy visit list in the pinned search row. Click or press Enter to open the private Excel workbook in a new tab and keep the current search and scroll position. The link comes from the connected private roster.
 
@@ -23,6 +23,8 @@ Updated Saturday, December 26, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #32](https://github.com/rmanocha85/trim-manager/pull/32) deployed as `4e9791f` with assets `20261226-copy2`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51968002029) succeeded. The landing page and all 20 changed public files matched the merge. All 410 unit tests, 40 local browser suites and eight hosted browser suites passed using synthetic records.
 
 - [PR #31](https://github.com/rmanocha85/trim-manager/pull/31) deployed as `4590365` with assets `20261225-rcp1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51873241447) succeeded. The landing page and all five changed public files matched the merge. Five synthetic browser checks passed with hosted assets. The new-tab test intercepted the workbook request.
 

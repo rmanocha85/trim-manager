@@ -38,12 +38,23 @@ try{
   const section=root.locator('[data-patient-edit-ava="one"]');
   assert.equal(await section.locator('.roster-ava-value').innerText(),'Not recorded');
   await root.locator('#er-one').fill('Draft room');await root.locator('#ec-one').fill('401 250');await root.locator('.p-toggle:has(#epal-one)').click();
+  // The native dialog hides and focuses its old opener before the close event
+  // rebuilds the Roster row. Assert focus only after that event has run.
+  async function closeAva(name){
+    const state=await ava.evaluateHandle(dialog=>{
+      const result={closed:false};
+      dialog.addEventListener('close',()=>{result.closed=true;},{once:true});
+      return result;
+    });
+    await ava.getByRole('button',{name,exact:true}).click();
+    await page.waitForFunction(result=>result.closed,state);
+    await state.dispose();
+    await ava.waitFor({state:'hidden'});
+  }
   // Cancelling the shared editor keeps the general patient form and saves nothing.
   await section.getByRole('button',{name:'Add Ava EMR number for Example, Alex'}).click();
-  await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654321');await ava.getByRole('button',{name:'Cancel',exact:true}).click();await ava.waitFor({state:'hidden'});
+  await ava.getByLabel('Ava EMR number',{exact:true}).fill('7654321');await closeAva('Cancel');
   assert.equal(await root.locator('#er-one').inputValue(),'Draft room');assert.equal((await read()).patients[0].ava,undefined);
-  // The close handler can replace the button before restoring keyboard focus.
-  // Resolve the live control on every poll, including after a successful save.
   await section.locator('.ava-edit:focus').waitFor();
   assert.equal(await section.locator('.ava-edit').evaluate(el=>el.getRootNode().activeElement===el),true,'Focus returns to the section');
   for(const width of [1440,390]){
@@ -60,7 +71,7 @@ try{
   await page.route('**/api/roster/document',route=>route.request().method()==='PUT'?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic save unavailable'})}):route.continue());
   await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.getByRole('alert').filter({hasText:'Synthetic save unavailable'}).waitFor();
   assert.equal(await ava.getByLabel('Ava EMR number',{exact:true}).inputValue(),'7654321');assert.equal(await root.locator('#er-one').inputValue(),'Draft room');
-  await page.unroute('**/api/roster/document');await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.waitFor({state:'hidden'});
+  await page.unroute('**/api/roster/document');await closeAva('Save Ava number');
   assert.equal((await read()).patients[0].ava,'7654321');assert.equal((await read()).patients[0].pFlag,undefined);
   assert.equal((await read()).patients[0].room,'1');assert.equal((await read()).patients[0].codes,'401');assert.equal((await read()).patients[0].palliativeFlag,undefined);
   assert.equal(await root.locator('#er-one').inputValue(),'Draft room');assert.equal(await root.locator('#ec-one').inputValue(),'401 250');assert.equal(await root.locator('#epal-one').isChecked(),true);
