@@ -48,7 +48,21 @@ try{
   assert.ok(!(await scope.innerText()).includes(p.phn),section+' omits the number');
   await field.locator('.identity-name').hover();
   assert.deepEqual(await field.locator('.identity-copy').evaluateAll(bs=>bs.map(b=>getComputedStyle(b).opacity)),['1','1']);
-  await buttons[0].focus();await page.keyboard.press('Tab');
+  const tips=page.locator('.roster-tip:popover-open');
+  async function checkTip(button,text){
+   // Chrome renders a separate, delayed native hint from the nearest title.
+   assert.equal(await button.evaluate(el=>el.closest('[title]')?.title||''),'',section+' no native copy hint');
+   await tips.filter({hasText:text}).waitFor();
+   assert.deepEqual(await tips.allTextContents(),[text],section+' single copy hint');
+  }
+  for(const [i,text] of ['Copy name','Copy PHN'].entries()){
+   await buttons[i].hover();await checkTip(buttons[i],text);
+   assert.ok((await buttons[i].getAttribute('aria-label')).includes('Example, Alex (Lex)'),section+' accessible patient context');
+  }
+  await page.mouse.move(0,0);
+  await buttons[0].focus();await checkTip(buttons[0],'Copy name');
+  await page.keyboard.press('Tab');await checkTip(buttons[1],'Copy PHN');
+  await page.keyboard.press('Escape');await tips.waitFor({state:'hidden'});
   assert.ok(await buttons[1].evaluate(el=>el===el.getRootNode().activeElement),section+' keyboard order');
   const values=['Example, Alex (Lex)',p.phn,section.startsWith('oat-')?p.phone:'604-555-0101 ext. 42'];
   for(const [i,button] of buttons.entries()){

@@ -4,7 +4,7 @@ Updated Saturday, December 26, 2026. Start with `$work-os`, [AGENTS.md](../AGENT
 
 ## Current change batch
 
-**December 26 · Name and PHN copying.** Deployed and verified on the hosted site. Hover over a name or use Tab to reveal two identical copy icons. The first copies the displayed name and the second copies the PHN when available. Patient lists and Billing cards omit the PHN digits. Search, identity editing and chart links are unchanged.
+**December 26 · Name and PHN copying.** Deployed and verified on the hosted site. Hover over a name or use Tab to reveal two identical copy icons. The first copies the displayed name and the second copies the PHN when available. Patient lists and Billing cards omit the PHN digits. Search, identity editing and chart links are unchanged. The follow-up for single “Copy name” and “Copy PHN” hints passed local Chrome tests. Hosted verification is pending.
 
 **December 25 TRIM Roster.** Deployed and verified on the hosted site. RCP list sits before Copy visit list in the pinned search row. Click or press Enter to open the private Excel workbook in a new tab and keep the current search and scroll position. The link comes from the connected private roster.
 

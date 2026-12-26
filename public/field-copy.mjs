@@ -1,9 +1,9 @@
 // Shared clipboard presentation only; never reads or writes patient storage.
 import {escapeHTML as esc} from './core.mjs?v=20261130-names2';
 const copyIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M16 8V3H3v13h5"/></svg>';
-export function fieldCopyHTML(value,{label,feedback,className=''}={}){
+export function fieldCopyHTML(value,{label,tip=label,feedback,className=''}={}){
  if(!String(value??'').trim())return '';
- return `<button type="button" class="workos-copy ${esc(className)}" data-copy-value="${esc(value)}" data-copy-feedback="${esc(feedback||'Copied.')}" title="${esc(label)}" data-roster-tip="${esc(label)}" aria-label="${esc(label)}">${copyIcon}</button>`;
+ return `<button type="button" class="workos-copy ${esc(className)}" data-copy-value="${esc(value)}" data-copy-feedback="${esc(feedback||'Copied.')}" data-roster-tip="${esc(tip)}" aria-label="${esc(label)}">${copyIcon}</button>`;
 }
 export function bindFieldCopies(root){
  if(root.__fieldCopiesBound)return;root.__fieldCopiesBound=true;

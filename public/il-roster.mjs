@@ -1,10 +1,10 @@
 import {contactGroup} from './clinic-contacts.mjs?v=20261129-fixes1';
-import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
-import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261226-copy2';
-import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261130-names2';
+import {bindRosterTips} from './roster-phone.mjs?v=20261226-copytip1';
+import {contactsMenuHTML,familyContactDialog,primaryPhoneHTML} from './roster-contacts.mjs?v=20261226-copytip1';
+import {patientFieldEditor,avaEditHTML} from './patient-field-controls.mjs?v=20261226-copytip1';
 import {positionMenu,searchMatches,enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261129-fixes1';
 import {patientNameSearchValues,patientName} from './patient-names.mjs?v=20261130-names2';
-import {bindIdentity, nameHTML} from './patient-identity.mjs?v=20261226-copy2';
+import {bindIdentity, nameHTML} from './patient-identity.mjs?v=20261226-copytip1';
 import {facilityNames,pleasantviewGroups,fileForSite,sitePatients,FacilityRosterSession} from './il-data.mjs?v=20261130-names2';
 export {facilityNames};
 // Match the person-plus and person-minus symbols in the main roster.

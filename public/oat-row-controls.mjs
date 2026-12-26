@@ -1,8 +1,8 @@
 import {patientName} from './patient-names.mjs?v=20261130-names2';
-import {nameHTML,activeIssueIcon} from './patient-identity.mjs?v=20261226-copy2';
-import {phoneControls} from './roster-phone.mjs?v=20261130-names2';
+import {nameHTML,activeIssueIcon} from './patient-identity.mjs?v=20261226-copytip1';
+import {phoneControls} from './roster-phone.mjs?v=20261226-copytip1';
 import {phoneLink} from './clinic-contacts.mjs?v=20261129-fixes1';
-import {phoneEditIcon,phoneAddIcon} from './patient-field-controls.mjs?v=20261212-reminders1';
+import {phoneEditIcon,phoneAddIcon} from './patient-field-controls.mjs?v=20261226-copytip1';
 
 export const moreIcon='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>';

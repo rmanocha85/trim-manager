@@ -1,4 +1,4 @@
-import {fieldCopyHTML} from './field-copy.mjs?v=20261130-names2';
+import {fieldCopyHTML} from './field-copy.mjs?v=20261226-copytip1';
 import {escapeHTML as esc} from './core.mjs?v=20261130-names2';
 import {phoneLink} from './clinic-contacts.mjs?v=20261129-fixes1';
 
