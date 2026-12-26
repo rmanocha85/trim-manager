@@ -16,7 +16,7 @@ Palliative patients remain first even with pending admission or hospital-return 
 
 ## TRIM roster navigation
 
-Search sits under the app bar alongside the visit list, nurse updates, Add patient and More options. Removed Patients opens from More options and returns to the previous search, ownership scope and scroll position. Keep existing doctor assignments, the unit and room editors and floor groupings. Display floor numbers only for units with a confirmed nursing assignment and no conflicting unit identity.
+Search sits under the app bar alongside RCP list, Copy visit list, nurse updates, Add patient and More options. The RCP list link opens the Excel workbook in a new tab and retains the current Roster view. Its address comes from `links.rcpList` in the connected private TRIM roster. Hide it if the setting is missing or invalid. Keep the workbook address out of public assets and examples. Removed Patients opens from More options and returns to the previous search, ownership scope and scroll position. Keep existing doctor assignments, the unit and room editors and floor groupings. Display floor numbers only for units with a confirmed nursing assignment and no conflicting unit identity.
 
 Units and Past Lists have no navigation or editor in Roster. The first changed save each day still backs up the prior roster before replacing it. Preserve those copies independently of billing and of removed-patient retention. No historical copy is loaded into the editable roster.
 

@@ -61,6 +61,31 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 @media(pointer:coarse){#roster-heading .toolbar-icon{width:44px;height:44px}#roster-heading .roster-search-bar .roster-search input{height:44px}}
 #roster-heading #other-filter-label:not([hidden]){display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
 #roster-heading #other-doctor-filter{max-width:200px}
+#roster-heading #rcp-list:not([hidden]){
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;
+  box-sizing:border-box;min-height:38px;padding:0 12px;margin-right:5px;
+  white-space:nowrap;font:600 14px/1 var(--sans);color:#195338;text-decoration:none;
+  background:#eff7f1;border:1px solid #b3cdbb;border-radius:10px;box-shadow:0 1px 2px #213c2910;
+}
+#rcp-list svg{width:18px;height:18px;color:#206946;pointer-events:none}
+#rcp-list svg:last-child{width:15px;height:15px;margin-left:-2px;color:#35694b}
+#roster-heading #rcp-list:is(:hover,:focus-visible){background:#e2f1e6;border-color:#6f9c80;color:#103f27}
+#rcp-list:focus-visible{outline:2px solid #206946;outline-offset:3px}
+@media(pointer:coarse){#roster-heading #rcp-list:not([hidden]){min-height:44px}}
+@media(max-width:1090px){
+  #roster-heading .roster-search-bar:has(#rcp-list:not([hidden])){column-gap:8px}
+  #roster-heading .roster-search-bar:has(#rcp-list:not([hidden])) #other-doctor-filter{max-width:145px}
+  #roster-heading #rcp-list:not([hidden]){padding-inline:9px;gap:6px;margin-right:1px}
+}
+@media(max-width:990px){
+  #roster-heading .roster-search-bar:has(#other-filter-label:not([hidden])) #rcp-list svg:first-child{display:none}
+}
+/* Keep connection warnings readable without pushing shortcuts off the right edge. */
+#roster-heading .roster-search-bar:has(.profile-status:not([hidden])){flex-wrap:wrap}
+#roster-heading .profile-status:not([hidden]){order:1;flex:1 0 100%;min-width:0;margin:0}
+@media(min-width:900px){
+  #roster-heading .roster-search-bar:has(.profile-status:not([hidden])) .roster-search{flex:1 1 145px;max-width:clamp(250px,36vw,490px)}
+}
 #roster-columns,.roster-list{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
 #roster-columns{margin-top:14px;border-inline:1px solid transparent}
 #roster-columns th{padding:0 10px 8px;height:36px;font:600 12px/1.15 var(--sans);letter-spacing:0;text-transform:none;color:#526359;background:transparent;border:0}

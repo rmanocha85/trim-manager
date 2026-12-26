@@ -55,7 +55,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 
 
   const root=host.attachShadow({mode:'open'});
-  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261224-searchrow1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
+  const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261225-rcp1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
   const identityCSS=await fetch('./patient-identity.css?v=20261213-roster-flags1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
@@ -130,7 +130,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
       const saved=await repository.save(prepared.saved,remote.etag);
       const merged=mergeRoster(prepared.saved,prepared.pending,saved.roster);
       if(merged.conflicts.length)throw new Error('Save needs review. Reload to check the saved roster.');
-      etag=saved.etag;loadedRosterJSON=JSON.stringify(saved.roster);applyRoster(merged.roster);
+      rememberSavedRoster(saved);applyRoster(merged.roster);
       dirty=!TrimRoster.sameRosterContent(merged.roster,saved.roster);
       await persist();onRoster(liveRoster(),{field});
       const label={ava:'Ava EMR number',familyContacts:'Contact'}[field];
@@ -296,10 +296,30 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
       const merged=dirty?mergeRoster(loadedRosterJSON?JSON.parse(loadedRosterJSON):null,liveRoster(),saved.roster,rosterChoices):{roster:saved.roster,conflicts:[]};
       rosterConflicts=merged.conflicts;
       if(rosterConflicts.length){writeBlocked=true;if(showConflicts)showRosterConflicts();return true;}
-      applyRoster(merged.roster);etag=saved.etag;loadedRosterJSON=JSON.stringify(saved.roster);
+      applyRoster(merged.roster);rememberSavedRoster(saved);
       dirty=!TrimRoster.sameRosterContent(merged.roster,saved.roster);writeBlocked=false;rosterChoices={};
       if(review.open)review.close();await persist();render();onRoster(liveRoster());return true;
     }finally{refreshing=false;updateStatus();}
+  }
+  // Use the connected workspace's private setting, even when recovering an older patient draft.
+  function setRcpListLink(value){
+    const link=g('rcp-list');
+    if(!link)return;
+    let url;
+    if(typeof value==='string'){
+      try{url=new URL(value);}catch{/* An invalid setting must not interrupt Roster. */}
+    }
+    const valid=url?.origin==='https://healthbc-my.sharepoint.com'&&!url.username&&!url.password&&
+      /^\/:x:\/r\/personal\/[^/]+\/_layouts\/15\/doc2\.aspx$/i.test(url.pathname)&&
+      url.searchParams.get('sourcedoc')&&/\.xlsx$/i.test(url.searchParams.get('file'));
+    link.hidden=!valid;
+    if(valid)link.href=url.href;
+    else link.removeAttribute('href');
+  }
+  function rememberSavedRoster(saved){
+    etag=saved.etag;
+    loadedRosterJSON=JSON.stringify(saved.roster);
+    setRcpListLink(saved.roster.links?.rcpList);
   }
   function liveRoster(){return {...rosterDocument,patients:state.patients,removedPatients:state.removedPatients,units:state.units,billingDates:state.billingDates};}
   function applyRoster(raw){rosterDocument=TrimRoster.normalize(raw);for(const name of ['patients','removedPatients','units','billingDates'])state[name]=rosterDocument[name];}
@@ -325,8 +345,9 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   function stageRoster(){dirty=true;onRoster(liveRoster());return persist();}
   async function connect(adapter,dataset){
     if(dirty||hasForm())throw new Error('Save or discard TRIM Patients changes before reconnecting.');
+    setRcpListLink();
     repository=new RosterRepository(adapter);key=`patients:${dataset}:${adapter.mode}`;
-    const saved=await repository.load();applyRoster(saved.roster);etag=saved.etag;loadedRosterJSON=JSON.stringify(saved.roster);ready=true;dirty=false;writeBlocked=false;
+    const saved=await repository.load();applyRoster(saved.roster);rememberSavedRoster(saved);ready=true;dirty=false;writeBlocked=false;
     const recovered=await loadRecovery(key);
     hospitalReturns=recovered?.dirty?recovered.hospitalReturns||{}:{};
     if(recovered?.dirty){TrimRoster.normalize(recovered.roster);applyRoster(recovered.roster);dirty=true;writeBlocked=recovered.etag!==etag;etag=recovered.etag;loadedRosterJSON=recovered.base;}
@@ -342,7 +363,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   async function save(){
     if(!ready)throw new Error('TRIM Patients is not loaded.');await serial;if(localError)throw new Error('TRIM Patients local recovery needs attention.');await refresh(true);if(writeBlocked)throw new Error('Review the patient details changed on both computers, then save again.');
     if(!dirty)return;saving=true;updateStatus();
-    try{const result=await repository.save(liveRoster(),etag);hospitalReturns={};await onSaved(result.roster);etag=result.etag;loadedRosterJSON=JSON.stringify(result.roster);dirty=false;
+    try{const result=await repository.save(liveRoster(),etag);hospitalReturns={};await onSaved(result.roster);rememberSavedRoster(result);dirty=false;
       applyRoster(result.roster);
       await persist();onRoster(result.roster);
     }catch(e){if(e.status===409)writeBlocked=true;throw e;}finally{saving=false;render();updateStatus();}
@@ -354,14 +375,14 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(dirty||hasForm())await saveRecovery(key+':discarded',{roster:liveRoster(),etag,dirty:true,base:loadedRosterJSON,editId,form:formValues(),issueDraft});
     issueDraft=null;if(issueDialog.open)issueDialog.close();
     editId=null;
-    applyRoster(saved.roster);etag=saved.etag;loadedRosterJSON=JSON.stringify(saved.roster);dirty=false;writeBlocked=false;newPatientFields.forEach(id=>g(id).value='');g('in-pflag').checked=false;g('in-palliative').checked=false;
+    applyRoster(saved.roster);rememberSavedRoster(saved);dirty=false;writeBlocked=false;newPatientFields.forEach(id=>g(id).value='');g('in-pflag').checked=false;g('in-palliative').checked=false;
     rosterChoices={};rosterConflicts=[];hospitalReturns={};if(review.open)review.close();render();renderCal();await persist();onRoster(saved.roster);updateStatus();
   }
   function showPrint(title,body,billing){
     if(!ready||saving||writeBlocked)throw new Error('Resolve the roster operation before printing.');
     const dialog=document.getElementById('patients-print-dialog');
     document.getElementById('patients-print-title').textContent=title;
-    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261224-searchrow1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
+    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261225-rcp1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
     dialog.showModal();
   }
   const actions={activateFlagPreview,completeHospitalReconciliation,toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,selectRosterView,returnToRoster,addPatient,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,editSeen,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,renderOtherPatients};
