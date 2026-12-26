@@ -1,7 +1,7 @@
 import {buildDirectory,searchDirectory,sourceTitles} from './patient-directory.mjs?v=20261217-directory1';
 import {tmgFileId,readTmg,saveTmg,addTmgPatient} from './tmg-data.mjs?v=20261217-directory1';
 import {escapeHTML as esc} from './core.mjs?v=20261217-adp1';
-import {nameHTML,phnHTML,bindIdentity} from './patient-identity.mjs?v=20261217-adp1';
+import {nameHTML,bindIdentity} from './patient-identity.mjs?v=20261226-copy2';
 import {enhanceSearch,savedFieldMessage} from './workos-ui.mjs?v=20261217-directory1';
 import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
 
@@ -15,8 +15,7 @@ function resultRow(e,index) {
   const badges = e.labels.map(label=>'<span class="dir-tag">'+esc(label)+'</span>').join('');
   const notices = [e.issue,...e.reviews].filter(Boolean).map(s=>'<span class="dir-warning">'+esc(s)+'</span>').join('');
   return '<tr id="dir-row-'+index+'" aria-selected="false"><td>'+nameHTML(identity,'',{flags:false})+
-    (notices?'<div class="dir-notices">'+notices+'</div>':'')+'</td><td>'+esc(e.dob||'—')+'</td><td>'+
-    phnHTML(identity)+'</td><td>'+esc(e.ava||'—')+'</td><td><div class="dir-tags">'+badges+'</div></td></tr>';
+    (notices?'<div class="dir-notices">'+notices+'</div>':'')+'</td><td>'+esc(e.dob||'—')+'</td><td>'+esc(e.ava||'—')+'</td><td><div class="dir-tags">'+badges+'</div></td></tr>';
 }
 
 function searchPanel(root,global,read) {
@@ -31,7 +30,7 @@ function searchPanel(root,global,read) {
     <div class="dir-partial" role="status" hidden></div>
     <div class="dir-summary"><span role="status" aria-live="polite"></span><button data-browse class="text-button" hidden>Browse all</button></div>
     <div class="dir-scroll"><table id="${id}-results" aria-label="Patient results" hidden>
-      <thead><tr><th>Patient</th><th>Date of birth</th><th>PHN</th><th>Ava ID</th><th>Roster</th></tr></thead>
+      <thead><tr><th>Patient</th><th>Date of birth</th><th>Ava ID</th><th>Roster</th></tr></thead>
       <tbody></tbody></table>
       <div class="dir-empty" hidden>${icon}<strong></strong><span></span></div></div>
     <div class="dir-pages" hidden><button data-prev>Previous</button><span></span><button data-next>Next</button></div>`;

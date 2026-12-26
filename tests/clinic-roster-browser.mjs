@@ -37,12 +37,12 @@ try{
  await page.clock.setFixedTime(new Date('2026-11-09T20:00:00Z'));await page.goto(origin+'/?section=maid');const m=page.locator('#maid-workspace');await m.locator('tbody tr').first().waitFor();
  assert.deepEqual(await m.locator('tbody a[target="_blank"]').allTextContents(),['Zulu Synthetic','Alpha Synthetic']);
  assert.equal(await m.locator('tbody a[target="_blank"]').first().getAttribute('href'),'https://www.avaemr.ca/patients/123457');
- assert.deepEqual(await m.locator('thead th').allTextContents(),['#','Patient','PHN','Patient phone','Primary / family contact','Location','Assessment','Provision','1645','Details / actions']);
+ assert.deepEqual(await m.locator('thead th').allTextContents(),['#','Patient','Patient phone','Primary / family contact','Location','Assessment','Provision','1645','Details / actions']);
  const first=m.locator('tbody tr').first(),own=first.locator('.clinic-patient-phone'),family=first.locator('.clinic-contacts');
  await own.getByRole('link').hover();assert.match(await m.locator('.roster-tip:popover-open').innerText(),/Zulu Synthetic · Patient - preferred contact/);assert.doesNotMatch(await m.locator('.roster-tip:popover-open').innerText(),/Family Synthetic/);
  assert.equal(await own.locator('a').getAttribute('href'),'tel:6045550101');
  assert.equal(await family.getByRole('link',{name:/Call Family Synthetic/}).count(),1);assert.equal(await family.getByRole('link').count(),1);
- assert.equal(await first.locator('.clinic-phn-copy').innerText(),'');assert.equal(await first.locator('.clinic-phn-copy svg').count(),1);
+ assert.equal(await first.locator('.phn-copy').innerText(),'');assert.equal(await first.locator('.phn-copy svg').count(),1);
  await first.locator('summary').click();await first.locator('details').evaluate(async el=>{await Promise.all(el.getAnimations().map(a=>a.finished));});assert.match(await first.locator('.clinic-contact-sources').innerText(),/Synthetic 1632 patient\/contact sections · Source date: 2026-10-01 · Verified: 2026-11-08/);await first.locator('summary').click();await first.locator('details').evaluate(async el=>{await Promise.all(el.getAnimations().map(a=>a.finished));});assert.equal(await first.locator('details').getAttribute('open'),null);
  await page.emulateMedia({reducedMotion:'reduce'});await first.locator('summary').press('Enter');assert.equal(await first.locator('details').getAttribute('open'),'');assert.equal(await first.locator('details').evaluate(el=>el.getAnimations().length),0);await first.locator('summary').press('Enter');assert.equal(await first.locator('details').getAttribute('open'),null);await page.emulateMedia({reducedMotion:'no-preference'});
 

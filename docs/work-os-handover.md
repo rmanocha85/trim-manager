@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Friday, December 25, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Saturday, December 26, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**December 26 · Name and PHN copying.** Implemented and tested locally with synthetic records. The same two copy icons appear after the name on hover or keyboard focus across Work OS. Name comes first, PHN second when available. Lists and cards omit the PHN number. Search and editing are unchanged. Hosted verification pending.
 
 **December 25 TRIM Roster.** Deployed and verified on the hosted site. RCP list sits before Copy visit list in the pinned search row. Click or press Enter to open the private Excel workbook in a new tab and keep the current search and scroll position. The link comes from the connected private roster.
 

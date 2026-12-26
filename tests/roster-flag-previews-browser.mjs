@@ -52,8 +52,8 @@ const sync=()=>page.locator('#sync:not([disabled])').click();
 const flags=[
  ['palliativeFlag','.flag-palliative',2],
  ['pFlag','.flag-psych',2],
- ['issue','.active-issue-badge',5],
- ['hospital','.in-hospital',6]
+ ['issue','.active-issue-badge',4],
+ ['hospital','.in-hospital',5]
 ];
 const centerX=async locator=>{const box=await locator.boundingBox();return box.x+box.width/2;};
 async function expectPreview(id,kind){

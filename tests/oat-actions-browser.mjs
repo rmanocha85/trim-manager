@@ -40,7 +40,7 @@ try{
   await message.waitFor();assert.equal(await panel.locator('thead th').last().innerText(),'Actions');
   assert.equal(await first.locator('td').last().locator('.oat-patient-message').count(),1);
   assert.equal(await first.locator('td').last().locator('.clinic-phone-edit').count(),1);
-  assert.equal(await first.locator('td').nth(3).locator('.clinic-phone-edit').count(),0);
+  assert.equal(await first.locator('td').nth(2).locator('.clinic-phone-edit').count(),0);
   await message.click();assert.equal(await page.evaluate(async()=>(await navigator.clipboard.readText()).replaceAll('\r\n','\n')),expected(patients[0]));
   assert.equal(await host.locator('dialog:modal').count(),0);
   await message.click({button:'right'});
@@ -110,7 +110,7 @@ try{
   await page.locator('[data-section="oat-purple"]').click();const purpleHost=page.locator('#oat-purple-workspace');
   await purpleHost.getByRole('button',{name:'Active patients',exact:true}).click();await purpleHost.locator('tbody tr').first().waitFor();
   assert.equal(await purpleHost.locator('.oat-patient-message').count(),0);
-  assert.equal(await purpleHost.locator('[data-oat-patients] thead th').count(),6);
+  assert.deepEqual(await purpleHost.locator('[data-oat-patients] thead th').allTextContents(),['#','Patient','Patient phone','Active since','Actions']);
 
   await page.locator('[data-section="patients"]').click();
   const trimRow=page.locator('#patients-workspace [data-roster-patient="trim-one"]');

@@ -47,10 +47,10 @@ try{
   await page.setViewportSize({width,height:1000});
   const rows=await root.locator('[data-roster-patient]').evaluateAll(rows=>rows.map(row=>{
    const bounds=selector=>row.querySelector(selector).getBoundingClientRect();
-   return {nameRight:bounds('.identity-name').right,icons:bounds('.roster-tasks').toJSON(),phnLeft:bounds('.pphn').left,slotCenters:[...row.querySelectorAll('.roster-symbol-slot')].map(slot=>{const {left,width}=slot.getBoundingClientRect();return left+width/2;})};
+   return {copyRight:bounds('.phn-copy').right,icons:bounds('.roster-tasks').toJSON(),familyLeft:bounds('.family-contacts').left,slotCenters:[...row.querySelectorAll('.roster-symbol-slot')].map(slot=>{const {left,width}=slot.getBoundingClientRect();return left+width/2;})};
   }));
   for(const current of rows){
-   assert.ok(current.nameRight<current.icons.left&&current.icons.right<current.phnLeft,'The icon column stays between the name and PHN');
+   assert.ok(current.copyRight<current.icons.left&&current.icons.right<current.familyLeft,'The icon column stays between paired copies and family contacts');
    assert.equal(current.slotCenters.length,6);
    for(const [index,center] of current.slotCenters.entries())assert.ok(Math.abs(center-rows[0].slotCenters[index])<1,'All visible rows share the same icon positions');
   }

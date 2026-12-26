@@ -10,10 +10,10 @@ import {billingHistoryIcon,openBillingIcon} from './billing-icons.mjs?v=20261223
 import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
 import {updateContact,primaryContact} from './contact-fields.mjs?v=20261129-fixes1';
 import {prepareMenuToggle,searchMatches,savedFieldMessage} from './workos-ui.mjs?v=20261129-menu-align1';
-import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261130-roster-edit1';
+import {familyContactsCell,familyContactDialog,contactsMenuHTML} from './roster-contacts.mjs?v=20261226-copy2';
 import {withProfile} from './profile-display.mjs?v=20261119-most-connection1';
 import {patientKey} from './core.mjs?v=20261217-adp1';
-import {activeIssueIcon,pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,phnHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261219-quick-note1';
+import {activeIssueIcon,pmhxUploadedHTML,refreshPmhxUploads,flagIcon,patientFlagsHTML,nameHTML,demographicsHTML,newPatient,newPatientTasksPending,bindIdentity,validateDemographics,MOST_OPTIONS} from './patient-identity.mjs?v=20261226-copy2';
 import {updateHospitalStay,hospitalAt,latestHospitalStay,pendingReturnReconciliations,completeReturnReconciliation} from './hospital.mjs?v=20261205-layout2';
 import {returnFromHospitalToday,canUndoHospitalReturn,undoHospitalReturn} from './hospital.mjs?v=20261205-layout2';
 import {hospitalEditor} from './hospital-entry.mjs?v=20261130-names2';
@@ -58,7 +58,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
   const [html,css]=await Promise.all(['patients.html','patients.css'].map(async file=>{const r=await fetch('./'+file+'?v=20261225-rcp1');if(!r.ok)throw new Error('Could not load TRIM Patients.');return r.text();}));
   const style=document.createElement('style');
   style.textContent=css.replace(/body:not\(\.drive-connected\)/g,':host(:not(.drive-connected))').replace(/body\.drive-connected/g,':host(.drive-connected)').replace(/body\.pb/g,':host(.pb)').replace(/\bbody\b/g,':host').replace(/:root/g,':host')+'\n:host{display:block;min-height:0}header{position:static}#app-title{font-size:20px}';
-  const identityCSS=await fetch('./patient-identity.css?v=20261213-roster-flags1').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
+  const identityCSS=await fetch('./patient-identity.css?v=20261226-copy2').then(r=>r.text());style.textContent+=identityCSS;root.append(style);bindIdentity(root);const content=document.createElement('div');content.innerHTML=html;root.append(content);
   const phoneStyles=document.createElement('link');phoneStyles.rel='stylesheet';phoneStyles.href=new URL('./roster-phone.css?v=20261220-roster1',import.meta.url);root.append(phoneStyles);
   const hideRosterTip=bindRosterTips(root);
   // A stationary pointer and a keyboard focus can be on different flags.
@@ -382,7 +382,7 @@ const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
     if(!ready||saving||writeBlocked)throw new Error('Resolve the roster operation before printing.');
     const dialog=document.getElementById('patients-print-dialog');
     document.getElementById('patients-print-title').textContent=title;
-    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261225-rcp1',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
+    document.getElementById('patients-print-frame').srcdoc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><link rel="stylesheet" href="'+new URL('./patients.css?v=20261226-copy2',location.href).href+'"><style>'+identityCSS+'body{background:white}.patient-flag{width:14px;height:14px;font-size:13px}.patient-flag svg{width:12px;height:12px}#print-trim,#print-billing{display:block!important}</style></head><body class="drive-connected'+(billing?' pb':'')+'"><div id="'+(billing?'print-billing':'print-trim')+'">'+body+'</div></body></html>';
     dialog.showModal();
   }
   const actions={activateFlagPreview,completeHospitalReconciliation,toggleIssueDescriptions,copyPatientMessage,recordHospitalReturn,openNurseMessages,resolveIssueFromRow,undoIssueFromRow,editFamilyContact,openBilling,openVisitList,openActiveIssue,updateToolbar,openBillingHistory,togglePmhxUploaded,toggleMedReconciliation,togglePatientFlag,returnToday,undoReturn,editHospitalDates,showPatientActions,renderUList,uploadDocuments,selectRosterView,returnToRoster,addPatient,calNext,calPrev,calSelectDay,cancelEdit,cancelSeen,clearDates,closeModal,confirmDel,confirmSeen,editSeen,gConnect,printBilling,printTrim,promptDel,removeDate,saveEdit,startEdit,toggleU,renderOtherPatients};
@@ -871,7 +871,7 @@ function rosterSymbolsCell(p){
  return `<td class="roster-symbols-cell"><div class="roster-tasks" data-admission-med-complete="${p.medReconciliationDate?'yes':'no'}">${symbols.map(symbol=>`<span class="roster-symbol-slot">${symbol}</span>`).join('')}</div></td>`;
 }
 function rosterDemographics(p){return demographicsHTML(p,TrimRoster.today(),{showNew:false});}
-const rosterColgroup='<colgroup><col class="col-room"><col class="col-name"><col class="col-symbols"><col class="col-phn"><col class="col-contacts"><col class="col-issue"><col class="col-hospital"><col class="col-code"><col class="col-profile"><col class="col-actions"></colgroup>';
+const rosterColgroup='<colgroup><col class="col-room"><col class="col-name"><col class="col-symbols"><col class="col-contacts"><col class="col-issue"><col class="col-hospital"><col class="col-code"><col class="col-profile"><col class="col-actions"></colgroup>';
 function rosterColumns(other=false,visible=false){
   const symbols=visible?[
     ['New patient',rosterTaskIcon('new-patient')],['Admission note / PMHx',rosterTaskIcon('admission-note')],
@@ -880,7 +880,7 @@ function rosterColumns(other=false,visible=false){
   ].map(([label,icon])=>`<span tabindex="0" role="img" data-roster-tip="${label}" aria-label="${label}">${icon}</span>`).join(''):'';
   return `${rosterColgroup}<thead><tr><th>Room</th><th>Name</th>
     <th scope="col" class="roster-symbols-cell" aria-label="Patient flags and tasks">${visible?'<div class="roster-tasks">'+symbols+'</div>':''}</th>
-    <th>PHN</th><th>Family contacts</th><th>Active issue</th><th>Hospital status</th>
+    <th>Family contacts</th><th>Active issue</th><th>Hospital status</th>
     <th class="roster-owner-column">${other?'Doctor':'ICD codes'}</th>
     <th><span class="roster-demographic-head"><span>Age</span><span>MOST</span></span></th><th>Actions</th></tr></thead>`;
 }
@@ -965,7 +965,7 @@ function rosterName(p,showIssue){
 function rosterRow(p,other,pinned,secondary,kind){
  const showIssue=kind==='active-issues';
  const highlight=TrimRoster.hasReallyUrgentIssue(p)?'really-urgent-row':TrimRoster.isOnADP(p)?'adp-row':'';
- return `<tr data-roster-patient="${esc(p.id)}"${highlight?' class="'+highlight+'"':''}><td>${pinned?'<small class="pinned-unit">'+esc(state.units.find(u=>u.id===p.unit)?.name||p.unit||'—')+'</small>':''}<span class="prm">${esc(p.room)||'—'}</span></td><td>${rosterName(p,showIssue)}</td>${rosterSymbolsCell(p)}<td><span class="pphn">${phnWithCopy(p.phn)}</span></td>${familyContactsCell(p,{editable:hospitalEditable()})}<td class="roster-issue">${issueActions(p)}</td><td class="roster-hospital">${rosterHospital(p)}</td><td>${other?`<select class="sel doctor-select" data-other-doctor="${esc(p.id)}" aria-label="Doctor for ${esc(patientName(p))}" title="${esc(p.doctor||'Unassigned')}" ${canAssignOtherDoctor()?'':'disabled'}><option value=""${!p.doctor?' selected':''}>Unassigned</option>${doctorOptions(p.doctor||'')}</select>`:`<span class="pcd">${esc(p.codes)||'—'}</span>`}</td><td class="roster-profile">${rosterDemographics(p)}</td><td class="roster-actions-cell">${billingActions(p)}<button class="btn btn-ghost btn-sm patient-actions-toggle" aria-label="Actions for ${esc(patientName(p))}" data-click="showPatientActions('${esc(p.id)}',this)">⋯</button>${patientActionsMenu(p,other,secondary)}</td></tr>`;}
+ return `<tr data-roster-patient="${esc(p.id)}"${highlight?' class="'+highlight+'"':''}><td>${pinned?'<small class="pinned-unit">'+esc(state.units.find(u=>u.id===p.unit)?.name||p.unit||'—')+'</small>':''}<span class="prm">${esc(p.room)||'—'}</span></td><td>${rosterName(p,showIssue)}</td>${rosterSymbolsCell(p)}${familyContactsCell(p,{editable:hospitalEditable()})}<td class="roster-issue">${issueActions(p)}</td><td class="roster-hospital">${rosterHospital(p)}</td><td>${other?`<select class="sel doctor-select" data-other-doctor="${esc(p.id)}" aria-label="Doctor for ${esc(patientName(p))}" title="${esc(p.doctor||'Unassigned')}" ${canAssignOtherDoctor()?'':'disabled'}><option value=""${!p.doctor?' selected':''}>Unassigned</option>${doctorOptions(p.doctor||'')}</select>`:`<span class="pcd">${esc(p.codes)||'—'}</span>`}</td><td class="roster-profile">${rosterDemographics(p)}</td><td class="roster-actions-cell">${billingActions(p)}<button class="btn btn-ghost btn-sm patient-actions-toggle" aria-label="Actions for ${esc(patientName(p))}" data-click="showPatientActions('${esc(p.id)}',this)">⋯</button>${patientActionsMenu(p,other,secondary)}</td></tr>`;}
 function rosterAvaSection(p){
  return `<section class="roster-ava-section roster-edit-card" aria-label="Ava EMR number" data-patient-edit-ava="${esc(p.id)}"><div><strong>Ava EMR number</strong><span class="roster-ava-value">${esc(p.ava||'Not recorded')}</span></div>${avaEditHTML(p,{showLabel:true})}<p>Saves separately. Unfinished patient details stay in this form.</p></section>`;
 }
@@ -983,8 +983,8 @@ function rosterEditFooter(p){
 function rosterEditRow(p,other=false){
  const preferred=`<label class="roster-edit-preferred">Preferred name<input class="einp" id="epref-${esc(p.id)}" value="${esc(p.preferredName||'')}" autocomplete="off" maxlength="100"></label>`;
  const heading=`<div class="roster-edit-heading"><strong>Edit patient</strong><span>${esc(patientName(p))}</span></div>`;
- if(other){const unknown=p.unit&&!state.units.some(u=>u.id===p.unit);return `<tr data-location-edit="${esc(p.id)}"><td colspan="10"><div class="roster-edit location-edit">${heading}<div class="roster-edit-fields">${preferred}<div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}"><option value=""${!p.unit?' selected':''}>Unit not recorded</option>${unknown?'<option value="'+esc(p.unit)+'" selected>Unit not recorded · '+esc(p.unit)+'</option>':''}${state.units.map(u=>'<option value="'+esc(u.id)+'"'+(p.unit===u.id?' selected':'')+'>'+esc(u.name)+'</option>').join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room||'')}" placeholder="Not recorded"></label></div></div>${rosterEditFooter(p)}</div></td></tr>`;}
- return `<tr><td colspan="10"><div class="roster-edit">${heading}<div class="roster-edit-fields">
+ if(other){const unknown=p.unit&&!state.units.some(u=>u.id===p.unit);return `<tr data-location-edit="${esc(p.id)}"><td colspan="9"><div class="roster-edit location-edit">${heading}<div class="roster-edit-fields">${preferred}<div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}"><option value=""${!p.unit?' selected':''}>Unit not recorded</option>${unknown?'<option value="'+esc(p.unit)+'" selected>Unit not recorded · '+esc(p.unit)+'</option>':''}${state.units.map(u=>'<option value="'+esc(u.id)+'"'+(p.unit===u.id?' selected':'')+'>'+esc(u.name)+'</option>').join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room||'')}" placeholder="Not recorded"></label></div></div>${rosterEditFooter(p)}</div></td></tr>`;}
+ return `<tr><td colspan="9"><div class="roster-edit">${heading}<div class="roster-edit-fields">
 <label class="roster-edit-name">Name<input class="einp" id="en-${esc(p.id)}" value="${esc(p.name)}"></label>${preferred}<label class="roster-edit-phn">PHN<input class="einp" id="ep-${esc(p.id)}" value="${esc(p.phn||'')}"></label>
 <div class="roster-location-fields"><label>Unit<select class="sel" id="eu-${esc(p.id)}">${state.units.map(u=>`<option value="${esc(u.id)}"${p.unit===u.id?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label><label>Room<input class="einp" id="er-${esc(p.id)}" value="${esc(p.room)}"></label></div>
 <label>ICD codes<input class="einp" id="ec-${esc(p.id)}" value="${esc(p.codes||'')}"></label><label>Date of birth<input class="einp" type="date" id="edob-${esc(p.id)}" value="${esc(withProfile(p).dateOfBirth||'')}"></label>
@@ -1058,7 +1058,7 @@ function renderUList(){
   const ownership=(records,other,divider=false)=>{
     if(!records.length)return '';
     const boundary=divider?`<div class="roster-divider"><table class="roster-table" role="presentation">${rosterColgroup}<tbody><tr>
-      <td colspan="7"><h2 class="roster-ownership-heading">Other Patients</h2></td>
+      <td colspan="6"><h2 class="roster-ownership-heading">Other Patients</h2></td>
       <td class="roster-owner-column">Doctor</td><td colspan="2"></td></tr></tbody></table></div>`:'';
     return `<section class="roster-ownership-group" data-roster-owner="${other?'other':'mine'}" data-count="${records.length}" aria-label="${other?'Other Patients':'My Patients'}">${boundary}${groups(records,other,other?'other-':'')}</section>`;
   };
@@ -1229,7 +1229,6 @@ function printTrim(){buildTrimList();showPrint('TRIM List '+todayStr(),g('print-
 function printBilling(){buildTrimBilling();showPrint('TRIM Billing '+todayStr(),g('print-billing').innerHTML,true);}
 
 // ── UTILS ──
-function phnWithCopy(phn,empty='—'){return phnHTML({phn},{empty,className:'phn-copy'});}
 function g(id){return root.getElementById(id)}
 function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 

@@ -2,8 +2,7 @@
 #il-workspace .clinic-table-wrap{position:relative}
 #il-workspace .facility-table{table-layout:fixed;min-width:32rem}
 #il-workspace .facility-table th:nth-child(1){width:3rem}
-#il-workspace .facility-table th:nth-child(2){width:clamp(12rem,22vw,19rem)}
-#il-workspace .facility-table th:nth-child(3){width:10rem}
+#il-workspace .facility-table th:nth-child(2){width:clamp(14rem,25vw,21rem)}
 #il-workspace .facility-table td{vertical-align:middle}
 #il-workspace .facility-table td:last-child{text-align:right}
 #il-workspace .facility-name{display:flex;align-items:center;gap:5px;min-width:0}

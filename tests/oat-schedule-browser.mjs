@@ -37,7 +37,7 @@ try{
  assert.equal(await host.locator('.oat-schedule-table tbody tr').count(),5);assert.equal(await host.locator('.oat-schedule-table tbody a').count(),3);assert.equal(await host.locator('.oat-schedule-table tbody a').first().getAttribute('href'),'https://www.avaemr.ca/patients/1234567');assert.match(await host.locator('.oat-schedule-table').innerText(),/Patient match needed/);
  await page.screenshot({path:'work/oat-schedule-preview.png',fullPage:true});
  await setDate('2026-11-20');await host.getByRole('heading',{name:'No schedule saved',exact:true}).waitFor();assert.equal(await host.locator('.oat-schedule-table').isVisible(),false);
- await host.getByRole('button',{name:'Active patients',exact:true}).click();assert.deepEqual(await host.locator('[data-oat-patients] thead th').allTextContents(),['#','Patient','PHN','Patient phone','Active since','Actions']);assert.equal(await host.locator('[data-oat-patients] tbody tr').count(),3);assert.doesNotMatch(await host.locator('[data-oat-patients]').getByRole('searchbox').getAttribute('placeholder'),/location/i);
+ await host.getByRole('button',{name:'Active patients',exact:true}).click();assert.deepEqual(await host.locator('[data-oat-patients] thead th').allTextContents(),['#','Patient','Patient phone','Active since','Actions']);assert.equal(await host.locator('[data-oat-patients] tbody tr').count(),3);assert.doesNotMatch(await host.locator('[data-oat-patients]').getByRole('searchbox').getAttribute('placeholder'),/location/i);
  await host.getByRole('button',{name:'Schedule',exact:true}).click();await setDate('2026-11-13');await page.setViewportSize({width:390,height:844});assert.equal(await host.locator('.oat-schedule-table tbody a').count(),3);assert.ok(await host.getByRole('button',{name:'Choose clinic date',exact:true}).isVisible());
  assert.equal(await readFile(oatPath,'utf8'),original);
  await host.getByRole('searchbox',{name:'Search clinic day'}).fill('Patel');assert.equal(await host.locator('.oat-schedule-table tbody tr').count(),1);
@@ -71,8 +71,8 @@ try{
  await host.getByRole('button',{name:'Active patients',exact:true}).click();
  const panel=host.locator('[data-oat-patients]'),first=panel.locator('tbody tr').first();
  await page.setViewportSize({width:1920,height:1000});
- const nameBox=await first.locator('td').nth(1).boundingBox(),phnBox=await first.locator('td').nth(2).boundingBox();
- assert.ok(phnBox.x-nameBox.x<=250,'PHN stays beside the name on wide screens');
+ const nameBox=await first.locator('.name-copy').boundingBox(),phnBox=await first.locator('.phn-copy').boundingBox();
+ assert.ok(Math.abs(phnBox.x-nameBox.x-nameBox.width)<=6,'The PHN copy stays beside the name copy on wide screens');
  await first.locator('.clinic-phone-edit').click();
  const addPhone=host.getByRole('button',{name:'Add phone…'});
  assert.equal(await addPhone.locator('svg').count(),1);

@@ -26,17 +26,15 @@
 .dir-panel table {border-collapse:separate;border-spacing:0;width:100%;text-align:left;table-layout:fixed;font-size:14px;min-width:720px}
 .dir-panel th,.dir-panel td {padding:12px 10px;text-align:left;vertical-align:middle;border:0;border-bottom:1px solid #e6ebe4;line-height:1.45;font-variant-numeric:tabular-nums}
 .dir-panel th {position:sticky;top:0;z-index:2;color:#445944;background:#f0f4ed;font-size:12px;font-weight:650}
-.dir-panel th:first-child {border-top-left-radius:7px;width:30%}
-.dir-panel th:nth-child(2) {width:15%}
+.dir-panel th:first-child {border-top-left-radius:7px;width:37%}
+.dir-panel th:nth-child(2) {width:19%}
 .dir-panel th:nth-child(3) {width:18%}
-.dir-panel th:nth-child(4) {width:14%}
 .dir-panel th:last-child {border-top-right-radius:7px}
 .dir-panel tbody tr {scroll-margin-top:48px}
 .dir-panel tr:hover td {background:#f5f9f2}
 .dir-panel tr[aria-selected=true] td {background:#e3f1e5}
 .dir-panel tr[aria-selected=true] td:first-child {box-shadow:inset 3px 0 var(--green)}
 .dir-panel td:first-child {overflow-wrap:anywhere}
-.dir-panel .identity-phn {font-size:13px}
 .dir-panel .identity-name {font-size:15px;line-height:1.4}
 .dir-tags,.dir-notices {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .dir-tag,.dir-warning {font-weight:600;font-size:12px;line-height:1.4;padding:3px 8px;border-radius:5px;color:#2f6241;background:#eaf2e9}

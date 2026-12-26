@@ -26,10 +26,10 @@ try{
   for(const mode of ['billing','routine']){
     await page.locator('[data-tab='+mode+']').click();await page.locator('#search').fill(patients[1].phn);
     const title=await page.locator('#editor h2').innerText();
-    await page.locator('#roster .billing-phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[1].phn);
+    await page.locator('#roster .phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[1].phn);
     assert.equal(await page.locator('#editor h2').innerText(),title);assert.equal(await readFile(billingPath,'utf8'),initial);
   }
-  await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();assert.equal(await page.locator('#editor .billing-phn-copy,#billing-copy-phn').count(),0);
+  await page.locator('[data-tab=billing]').click();await page.locator('#search').fill(patients[0].phn);await page.locator('.patient').click();assert.equal(await page.locator('#editor .phn-copy,#billing-copy-phn').count(),0);
   const issues=page.locator('#editor-issues');
   await diagnosis().fill('250 311 V66.7');
   assert.equal(await issues.textContent(),'');assert.equal(await issues.isVisible(),false);
@@ -46,7 +46,7 @@ try{
   await page.locator('[data-section=billing]').click();await page.locator('[data-tab=billing]').click();
   for(const width of [1440,1024,390]){
     await page.setViewportSize({width,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-    const row=page.locator('#roster .patient-row'),copy=await row.locator('.billing-phn-copy').boundingBox(),name=await row.locator('.identity-name').boundingBox();assert.ok(name.y+name.height<=copy.y+1||name.x+name.width<=copy.x,JSON.stringify({width,name,copy}));
+    const row=page.locator('#roster .patient-row'),copy=await row.locator('.phn-copy').boundingBox(),name=await row.locator('.identity-name').boundingBox();assert.ok(name.y+name.height<=copy.y+1||name.x+name.width<=copy.x,JSON.stringify({width,name,copy}));
     await page.screenshot({path:'work/billing-diagnoses-'+width+'.png',fullPage:true});
   }
   assert.deepEqual(errors,[]);console.log('PASS row PHN copying in both modes without selection/writes, three-diagnosis save/reload/history/inheritance, fourth-code rejection, no 14077 annual warning/totals, preserved imported history and responsive layout.');

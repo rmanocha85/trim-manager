@@ -66,8 +66,8 @@ try{
  const cells=p('#other-list tbody tr').first().locator('td');
  assert.ok(await cells.nth(1).evaluate(cell=>cell.querySelector('.identity-name')&&cell.scrollWidth<=cell.clientWidth));
  assert.equal(await cells.nth(2).evaluate(cell=>cell.matches('.roster-symbols-cell')),true);
- assert.equal(await cells.nth(3).locator('.phn-copy').count(),1);
- assert.equal(await cells.nth(4).evaluate(cell=>cell.matches('.family-contacts')),true);
+ assert.equal(await cells.nth(1).locator('.name-copy + .phn-copy').count(),1);
+ assert.equal(await cells.nth(3).evaluate(cell=>cell.matches('.family-contacts')),true);
  assert.equal(await p('#other-list .identity-ava').count(),0);assert.doesNotMatch(await p('#other-list').innerText(),/123461/);
  await page.screenshot({path:'work/compact-other-patients.png',fullPage:true});await page.reload();await page.locator('.patient').first().waitFor();await saved();await section('patients');await selectRosterView(page,'other-patients');assert.match(await p('#roster-count').innerText(),/2 other patients/);
  await selectRosterView(page,'patients');
@@ -82,7 +82,7 @@ try{
    await page.screenshot({path:`work/patient-layout-${width}.png`,fullPage:true});
  }
  await page.setViewportSize({width:1440,height:1000});await section('billing');await select(patients[0].phn);
- await page.locator('#roster .billing-phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[0].phn);
+ await page.locator('#roster .phn-copy').click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),patients[0].phn);
  assert.equal(await page.locator('.editor-date').isVisible(),true);assert.match(await page.locator('.editor-date').innerText(),/Billing for/i);
  if(addDays(date,-1).slice(0,7)!==date.slice(0,7))await page.locator('#month-prev').click();await page.locator('[data-day="'+addDays(date,-1)+'"]').click();await page.locator('#workspace-more').click();await page.locator('#load-latest').click();await page.waitForFunction(()=>!document.querySelector('#load-latest').disabled);assert.equal(await page.locator('#service-date').inputValue(),date);
  await page.locator('[data-code="00127"]').click();assert.equal(await diagnosis().inputValue(),'V66.7');assert.equal(await diagnosis().isEditable(),true);

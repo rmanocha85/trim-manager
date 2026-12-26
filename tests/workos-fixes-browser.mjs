@@ -45,7 +45,7 @@ try{
  // Every facility shares the same editor but writes only its own group/record.
  for(const [site,chart] of [['carrington','223450'],['cedarbrook','223451'],['the-cedars','223452'],['pleasantview','323456']]){
   await page.locator('[data-section="'+site+'"]').click();const f=page.locator('#il-workspace');await f.locator('tbody tr').waitFor();await f.locator('[data-patient-menu]').click();await f.getByRole('button',{name:'Phone numbers',exact:true}).click();await page.getByRole('dialog',{name:'Phone numbers',exact:true}).getByRole('button',{name:'Add number',exact:true}).click();await saveContact('Example, Facility','604-555-0199',{primary:true,type:'family'});
-  await f.locator('tbody td:nth-child(5) a[href="tel:6045550199"]').waitFor();
+  await f.locator('tbody td:nth-child(4) a[href="tel:6045550199"]').waitFor();
   await f.locator('[data-patient-menu]').click();await f.getByRole('button',{name:/Edit Ava EMR number/}).click();await ava.locator('[name=ava]').fill(String(Number(chart)+100));await ava.getByRole('button',{name:'Save Ava number'}).click();await ava.waitFor({state:'hidden'});
   assert.match(await f.locator('tbody a[target=_blank]').first().getAttribute('href'),new RegExp(String(Number(chart)+100)+'$'));
  }

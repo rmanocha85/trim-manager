@@ -1,9 +1,9 @@
 import {searchMatches} from './workos-ui.mjs';
 import {patientNameSearchValues,patientName} from './patient-names.mjs?v=20261130-names2';
-import {clinicRosterUI} from './clinic-roster.mjs?v=20261212-reminders1';
+import {clinicRosterUI} from './clinic-roster.mjs?v=20261226-copy2';
 import {bindRosterTips} from './roster-phone.mjs?v=20261130-names2';
-import {oatPhoneControls,moreIcon,oatName} from './oat-row-controls.mjs?v=20261212-reminders1';
-import {bindIdentity,nameHTML,phnHTML} from './patient-identity.mjs?v=20261212-reminders1';
+import {oatPhoneControls,moreIcon,oatName} from './oat-row-controls.mjs?v=20261226-copy2';
+import {bindIdentity,nameHTML} from './patient-identity.mjs?v=20261226-copy2';
 import {avaChartUrl} from './patient-links.mjs';
 import {appointmentsForDate,upcomingFriday,pacificDate} from './oat-schedule.mjs?v=20261117-purple1';
 import {dateCalendar} from './maid-date-calendar.mjs?v=20261113-combined1';
@@ -19,7 +19,7 @@ export function oatWorkspaceUI({host,clinic='oat-fh',title='OAT FH',onReload,onL
   const filterDay=clinic==='oat-fh';
   const filters=filterDay?'<div class="clinic-filters oat-progress" role="group" aria-label="Appointment status"><button data-progress="all" aria-pressed="true">All</button><button data-progress="pending" aria-pressed="false">Pending</button><button data-progress="done" aria-pressed="false">Done</button></div>':'';
   let progress='all';
-  const tableMarkup=caption=>'<table class="clinic-table"><caption class="sr-only">'+caption+'</caption><thead><tr><th scope="col">Time</th><th scope="col">Finished</th><th scope="col">Patient</th><th scope="col">PHN</th><th scope="col">Phone</th><th scope="col" class="oat-day-actions"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table>';
+  const tableMarkup=caption=>'<table class="clinic-table"><caption class="sr-only">'+caption+'</caption><thead><tr><th scope="col">Time</th><th scope="col">Finished</th><th scope="col">Patient</th><th scope="col">Phone</th><th scope="col" class="oat-day-actions"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table>';
   host.innerHTML='<nav class="clinic-filters oat-views" aria-label="'+title+' views">'+tabs+'</nav><section data-oat-schedule><div class="clinic-heading"><div><h1>'+title+'</h1>'+(clinic==='oat-fh'?'<p>RAAC clinic</p>':'')+'</div></div><div class="oat-day-controls"><input type="hidden" data-clinic-date><button data-calendar popovertarget="'+calendarId+'" aria-label="Choose clinic date"></button><button data-upcoming>Upcoming Friday</button><button data-reload>Reload '+title+'</button></div><div id="'+calendarId+'" class="oat-calendar" popover><section class="planning-calendar" aria-label="Clinic date calendar"><div class="planning-calendar-nav"><button type="button" data-month="-1" aria-label="Previous month">‹</button><h3 aria-live="polite"></h3><button type="button" data-month="1" aria-label="Next month">›</button></div><div class="planning-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="planning-days"></div><button type="button" data-today>Current month</button><p class="planning-selected" aria-live="polite"></p></section></div><div class="oat-day-heading"><h2></h2><span class="oat-appointment-count"></span></div><div class="oat-search"><label>Find a patient<input type="search" placeholder="Search this day · name, PHN or notes" aria-label="Search clinic day"></label>'+filters+'</div><p class="oat-schedule-status" role="status" aria-live="polite"></p><p class="oat-save-status" role="status" aria-live="polite"></p><div class="clinic-table-wrap oat-schedule-table">'+tableMarkup(filterDay?'Appointments':'Remaining appointments')+'</div><div class="clinic-empty oat-schedule-empty"><h2></h2><p></p></div><details class="oat-completed"><summary>Show Completed</summary><div class="clinic-table-wrap">'+tableMarkup('Completed appointments')+'</div><p data-completed-empty>No completed appointments.</p></details></section><section data-oat-patients hidden></section>';
   const schedule=host.querySelector('[data-oat-schedule]'),panel=host.querySelector('[data-oat-patients]');
   const savePatient=onSave && (async action=>{
@@ -64,15 +64,17 @@ export function oatWorkspaceUI({host,clinic='oat-fh',title='OAT FH',onReload,onL
   function rowFor(slot){
     const row=document.createElement('tr');row.dataset.appointment=slot.id;
     const cell=()=>{const td=document.createElement('td');row.append(td);return td;};
-    const time=cell(),finish=cell(),name=cell(),phn=cell(),phone=cell(),actions=cell();finish.className="oat-finished";phn.className="oat-phn";phone.className='oat-schedule-phone';actions.className='oat-day-actions';
+    const time=cell(),finish=cell(),name=cell(),phone=cell(),actions=cell();finish.className="oat-finished";phone.className='oat-schedule-phone';actions.className='oat-day-actions';
     const [hour,minute]=slot.time.split(':').map(Number);time.textContent=(hour%12||12)+':'+String(minute).padStart(2,'0')+' '+(hour<12?'a.m.':'p.m.');time.className='oat-time';
     const url=slot.patient&&avaChartUrl(slot.patient),label=slot.patient?patientName(slot.patient):slot.sourceName?patientName(slot.sourceName):slot.label;
-    if(slot.patient)oatName(name,slot.patient,rosterUI.editFlag,!onSave||loadState!=='ready'||busy);
-    else if(slot.sourceName)name.innerHTML=nameHTML({name:slot.sourceName});
+    // A schedule can carry its own source PHN. Preserve the existing copy
+    // precedence without changing the roster or the appointment's match.
+    const phn=slot.sourcePhn||slot.patient?.phn;
+    if(slot.patient)oatName(name,{...slot.patient,phn},rosterUI.editFlag,!onSave||loadState!=='ready'||busy);
+    else if(slot.sourceName)name.innerHTML=nameHTML({name:slot.sourceName,phn});
     else name.textContent=label;
     if(slot.sourceName&&!slot.patient){const hint=document.createElement('small');hint.textContent='Patient match needed';name.append(hint);}
     if(slot.patient&&!url){const hint=document.createElement('small');hint.textContent='Ava number pending';name.append(hint);}
-    if(slot.patientId||slot.sourceName)phn.innerHTML=phnHTML({name:label,phn:slot.sourcePhn||slot.patient?.phn},{empty:'Not recorded',className:'clinic-phn-copy'});
     if(slot.patient){
       phone.append(oatPhoneControls(slot.patient));
       const more=document.createElement('button');more.type='button';more.className='clinic-phone-edit';more.innerHTML=moreIcon;more.title='Patient actions';more.setAttribute('aria-label','Actions for '+patientName(slot.patient));more.disabled=!onSave||loadState!=='ready'||busy;

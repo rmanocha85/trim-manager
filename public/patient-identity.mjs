@@ -26,7 +26,16 @@ export function validateDemographics(fields){
   if(fields.mostStatus&&!MOST_OPTIONS.includes(fields.mostStatus))throw new Error('Choose the exact documented MOST status.');
   return fields;
 }
-export function nameCopy(name){name=patientName(name);return fieldCopyHTML(name,{label:'Copy name: '+name,feedback:'Name copied.',className:'identity-copy name-copy'});}
+// Keep the same order and icon in every patient view. Only the accessible
+// labels, hover hints, and confirmation distinguish the two actions.
+export function identityCopies(patient){
+  const name=patientName(patient);
+  if(!name)return '';
+  const first=fieldCopyHTML(name,{label:'Copy name: '+name,feedback:'Name copied.',className:'identity-copy name-copy'});
+  const phn=String(patient?.phn??'').replace(/[\s-]/g,'');
+  if(!/^\d{10}$/.test(phn))return first;
+  return first+fieldCopyHTML(phn,{label:'Copy PHN for '+name,feedback:'PHN copied.',className:'identity-copy phn-copy'});
+}
 export const activeIssueIcon='<svg class="active-issue-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3m0 1c4-3 9 3 14 0v10c-5 3-10-3-14 0" /></svg>';
 export function nameHTML(p,afterName="",{flags=true,quickFlag}={}){
   const name=patientName(p),url=avaChartUrl(p);
@@ -36,9 +45,8 @@ export function nameHTML(p,afterName="",{flags=true,quickFlag}={}){
     const action=quickFlag.trim?`data-active-issue-action data-click="openActiveIssue('${esc(p.id)}')"`:'data-oat-flag';
     shortcut=`<button type="button" class="name-flag" ${action} aria-label="${label} for ${esc(name)}" data-roster-tip="${esc(quickFlag.tip||quickFlag.label)}" ${quickFlag.active?'aria-pressed="true"':''} ${quickFlag.disabled?'disabled':''}>${activeIssueIcon}</button>`;
   }
-  return '<span class="workos-copy-field">'+shortcut+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+nameCopy(p)+'</span>'+(flags?patientFlagsHTML(p):'');}
+  return '<span class="workos-copy-field">'+shortcut+(url?`<a class="identity-name ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Open Ava chart" aria-label="Open Ava chart for ${esc(name)}">${esc(name)}</a>`:`<span class="identity-name">${esc(name)}</span>`)+afterName+identityCopies(p)+'</span>'+(flags?patientFlagsHTML(p):'');}
 export function avaHTML(p){const url=avaChartUrl(p);return url?`<a class="identity-ava ava-chart-link" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Open Ava chart for ${esc(patientName(p))}">Ava ↗</a>`:'';}
-export function phnHTML(p,{empty='—',className=''}={}){const phn=String(p.phn||'').replace(/\D/g,'');return `<span class="identity-phn workos-copy-field">${esc(phn||empty)}${/^\d{10}$/.test(phn)?fieldCopyHTML(phn,{label:'Copy PHN'+(patientName(p)?' for '+patientName(p):''),feedback:'PHN copied.',className:'identity-copy billing-phn-copy '+className}):''}</span>`;}
 export function demographicsHTML(p,asOf=today(),{showNew=true}={}){
   const raw=p;p=withProfile(p);const age=ageOn(p.dateOfBirth,asOf),most=p.mostStatus||'';
   const unavailable=p.profileAvailability!=='ready';
@@ -46,7 +54,7 @@ export function demographicsHTML(p,asOf=today(),{showNew=true}={}){
   const title=unavailable?'The saved MOST file has not been loaded. This does not mean no designation is recorded.':[p.mostReview,p.mostEvidence].filter(Boolean).join('\n')||(most?'Documented MOST status':'No documented designation available');
   return `<span class="identity-demographics" data-profile-phn="${esc(raw.phn)}" data-profile-dob="${esc(raw.dateOfBirth||raw.dob||'')}" data-profile-most="${esc(raw.mostStatus||'')}" data-profile-new="${raw.newPanelPatient?'yes':''}" data-profile-added="${esc(raw.panelAddedDate||'')}" data-profile-show-new="${showNew?'yes':'no'}"><span class="identity-age">${age===null?'Age —':age+' y'}</span><span class="identity-most" title="${esc(title)}">${esc(label)}</span>${showNew&&newPatient(p,asOf)?'<span class="identity-new">New patient</span>':''}</span>`;
 }
-export function identityHTML(p,{asOf=today(),compact=false}={}){return `<span class="patient-identity${compact?' compact':''}"><span class="identity-top">${nameHTML(p)}</span><span class="identity-details">${phnHTML(p)}${demographicsHTML(p,asOf)}</span></span>`;}
+export function identityHTML(p,{asOf=today(),compact=false}={}){return `<span class="patient-identity${compact?' compact':''}"><span class="identity-top">${nameHTML(p)}</span><span class="identity-details">${demographicsHTML(p,asOf)}</span></span>`;}
 export function bindIdentity(root){bindFieldCopies(root);}
 
 export function refreshIdentities(root){for(const el of root.querySelectorAll('[data-profile-phn]')){const d=el.dataset;el.outerHTML=demographicsHTML({phn:d.profilePhn,dateOfBirth:d.profileDob,mostStatus:d.profileMost,newPanelPatient:d.profileNew==='yes',panelAddedDate:d.profileAdded},today(),{showNew:d.profileShowNew!=='no'});}refreshPmhxUploads(root);}

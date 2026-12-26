@@ -19,7 +19,7 @@
 #billing .patient-row{--billing-tools-width:67px;position:relative;border:1px solid var(--billing-line);border-radius:9px;background:white;margin:0 0 10px;box-shadow:0 1px 2px #152d1e08;container-type:inline-size;overflow:visible}
 #billing .patient-row:hover{border-color:#7b967e}
 #billing .patient-row:has(.patient.selected){background:#e9f2e8;border-color:#7da489;box-shadow:inset 4px 0 var(--green)}
-#billing .patient-row .patient{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 10px;min-height:0;padding:8px 9px 5px 15px;border:0;background:transparent;box-shadow:none}
+#billing .patient-row .patient{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 10px;min-height:0;padding:7px 9px 7px 15px;border:0;background:transparent;box-shadow:none}
 #billing .billing-grid .room{align-self:center;margin:0;padding:0 7px;font-size:12px;font-weight:650;line-height:25px;font-variant-numeric:tabular-nums;background:#edf0eb;color:#365741;border:0;border-radius:5px}
 #billing .patient .room{grid-column:1;grid-row:1;min-width:34px}
 #billing .patient.selected .room,#billing .editor-patient .room{background:var(--green);color:white}
@@ -31,9 +31,10 @@
 #billing .billing-card-flags .flag-psych{order:1}
 #billing .patient.selected .quick-note{background:#deebe3}
 #billing .billing-card-name .identity-name{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:inherit;font-weight:650}
-#billing .billing-card-details{grid-column:1/3;grid-row:2;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0}
+/* Keep the centre of the card available for selection below the copy buttons. */
+#billing .billing-card-details{grid-column:2;grid-row:2;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0;min-height:28px}
 #billing .billing-card-details .identity-demographics{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
-#billing .billing-card-details :is(.identity-phn,.identity-age,.identity-most){font-size:13px}
+#billing .billing-card-details :is(.identity-age,.identity-most){font-size:13px}
 #billing .billing-card-details .identity-age{text-align:left}
 #billing .billing-card-details .billed-today{margin-left:auto}
 #billing .billing-patient-tools{grid-column:3;grid-row:1/3;display:grid;grid-template-columns:repeat(2,32px);align-items:start;align-self:start;justify-content:end;gap:3px;min-width:0}
@@ -138,5 +139,6 @@
   #billing .billing-code-heading h3,#billing .other-codes summary{min-height:32px;margin-left:0}
   #billing .codes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(any-pointer:coarse){#billing .patient-row{--billing-tools-width:91px}#billing .billing-patient-tools{grid-template-columns:repeat(2,44px)}#billing .patient-card-history,#billing .billing-card-phone .roster-icon,#billing .billing-patient-tools .patient-actions-toggle{width:44px;height:44px}}
-@container (max-width:360px){#billing .patient-row .patient{grid-template-columns:auto minmax(0,1fr);gap:5px 8px}#billing .billing-patient-tools{grid-column:1/-1;grid-row:2;justify-self:end}#billing .billing-card-details{grid-column:1/-1;grid-row:2;margin-right:calc(var(--billing-tools-width) + 10px);gap:4px;align-self:center}}
+@media(any-pointer:coarse){#billing .billing-card-details{min-height:44px}#billing .patient-row{--billing-tools-width:91px}#billing .billing-patient-tools{grid-template-columns:repeat(2,44px)}#billing .patient-card-history,#billing .billing-card-phone .roster-icon,#billing .billing-patient-tools .patient-actions-toggle{width:44px;height:44px}}
+@container (min-width:387px) and (max-width:430px){#billing .patient-row .patient{column-gap:7px}}
+@container (max-width:386px){#billing .patient-row .patient{grid-template-columns:auto minmax(0,1fr);gap:5px 8px}#billing .billing-patient-tools{grid-column:1/-1;grid-row:2;justify-self:end}#billing .billing-card-details{grid-column:1/-1;grid-row:2;margin-right:calc(var(--billing-tools-width) + 10px);gap:4px;align-self:center}}

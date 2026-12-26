@@ -45,10 +45,10 @@ try{
  await r('#active-issue-dialog .issue-patient-name').filter({hasText:'Coverage, Casey'}).waitFor();
  await r('[data-close-issue]').click();
  for(const table of await r('.usec .roster-table').all()){
-  assert.deepEqual((await table.locator('thead th').allTextContents()).slice(0,5),['Room','Name','','PHN','Family contacts']);
+  assert.deepEqual((await table.locator('thead th').allTextContents()).slice(0,5),['Room','Name','','Family contacts','Active issue']);
   for(const row of await table.locator('tbody [data-roster-patient]').all()){
-   assert.equal(await row.locator('.pphn').evaluate(e=>e.closest('td').cellIndex),3);
-   assert.equal(await row.locator('.family-contacts').evaluate(e=>e.cellIndex),4);
+   assert.equal(await row.locator('.name-copy + .phn-copy').evaluate(e=>e.closest('td').cellIndex),1);
+   assert.equal(await row.locator('.family-contacts').evaluate(e=>e.cellIndex),3);
   }
  }
  const ids=selector=>r(selector).evaluateAll(elements=>elements.map(e=>e.dataset.rosterPatient));
@@ -71,7 +71,11 @@ try{
  for(const width of [1440,1024]){
   await page.setViewportSize({width,height:1000});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  const positions=await r('[data-roster-patient=own-three]').evaluate(row=>{const name=row.querySelector('.identity-name').getBoundingClientRect(),phn=row.querySelector('.pphn').getBoundingClientRect();const column=row.closest('table').querySelector('.col-name');column.style.width='220px';const oldLeft=row.querySelector('.pphn').getBoundingClientRect().left;column.style.width='';return {nameRight:name.right,phnLeft:phn.left,shift:oldLeft-phn.left};});assert.ok(positions.shift>=20);assert.ok(positions.nameRight<positions.phnLeft);
+  const positions=await r('[data-roster-patient=own-three]').evaluate(row=>{
+    const bounds=selector=>row.querySelector(selector).getBoundingClientRect();
+    return {copyRight:bounds('.phn-copy').right,symbolsLeft:bounds('.roster-tasks').left};
+  });
+  assert.ok(positions.copyRight<positions.symbolsLeft);
   await page.locator('#workspace').evaluate(e=>e.scrollTop=0);
   await page.screenshot({path:'work/roster-ownership-'+width+'.png',fullPage:true});
  }

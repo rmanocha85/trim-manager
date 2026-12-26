@@ -70,10 +70,10 @@ try{
  const cells=row.locator('td');
  const heart=cells.nth(2).getByRole('button',{name:'Set ADP flag for Example, Alex'});
  assert.equal(await heart.count(),1);
- assert.equal(await cells.nth(3).locator('.pphn').count(),1);
- assert.equal(await cells.nth(5).locator('.active-issue-badge').count(),1);
- assert.equal(await cells.nth(5).locator('.resolve-issue').count(),1);
- assert.equal(await cells.nth(6).getAttribute('class'),'roster-hospital');
+ assert.equal(await cells.nth(1).locator('.name-copy + .phn-copy').count(),1);
+ assert.equal(await cells.nth(4).locator('.active-issue-badge').count(),1);
+ assert.equal(await cells.nth(4).locator('.resolve-issue').count(),1);
+ assert.equal(await cells.nth(5).getAttribute('class'),'roster-hospital');
  assert.equal(await row.locator('.roster-billing-actions .resolve-issue').count(),0);
  // The same heart stages ADP and then clears both flags. Copy reflects each step.
  await heart.click();

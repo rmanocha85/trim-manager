@@ -1,13 +1,13 @@
-import {directoryUI} from './directory-ui.mjs?v=20261217-directory1';
+import {directoryUI} from './directory-ui.mjs?v=20261226-copy2';
 import {patientName} from './patient-names.mjs?v=20261130-names2';
-import {refreshIdentities} from './patient-identity.mjs?v=20261217-adp1';
-import {documentIntakeUI,PROFILE_FILE_ID} from './intake-ui.mjs?v=20261206-roster-alignment1';
-import {billingUI} from './billing-ui.mjs?v=20261223-slim1';
-import {patientsUI} from './patients-ui.mjs?v=20261225-rcp1';
+import {refreshIdentities} from './patient-identity.mjs?v=20261226-copy2';
+import {documentIntakeUI,PROFILE_FILE_ID} from './intake-ui.mjs?v=20261226-copy2';
+import {billingUI} from './billing-ui.mjs?v=20261226-copy2';
+import {patientsUI} from './patients-ui.mjs?v=20261226-copy2';
 import {Session,saveIndicator} from './session.mjs?v=20261115-manual1';
-import {clinicRosterUI} from './clinic-roster.mjs?v=20261212-reminders1';
-import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261217-directory1';
-import {oatWorkspaceUI} from './oat-workspace.mjs?v=20261212-reminders1';
+import {clinicRosterUI} from './clinic-roster.mjs?v=20261226-copy2';
+import {facilityNames, facilityRoster} from './il-roster.mjs?v=20261226-copy2';
+import {oatWorkspaceUI} from './oat-workspace.mjs?v=20261226-copy2';
 import {MaidRepository} from './clinic-roster-repository.mjs?v=20261129-fixes1';
 import {OatRepository,oatClinics} from './oat-roster-repository.mjs?v=20261212-reminders1';
 import {laptopRuntime,localNotesPlaceholder,CLOUD_URL,NOTES_LAUNCH_URL} from './runtime.mjs?v=20261126-il2';
@@ -222,7 +222,7 @@ async function start(){
   for(const clinic of Object.keys(oatClinics))oatViews.set(clinic,createOatView(clinic));
   patients=await patientsUI({onBirthDate:(...args)=>intake.updateBirthDate(...args),host:$('patients-workspace'),onChange:status,onFocus:p=>{if(notes?.openFocus)void notes.openFocus('phn:'+String(p.phn).replace(/\D/g,'')).catch(e=>billing.notify(e.message));else billing.notify('Open the laptop app to edit routine focus.');},onBilling:key=>billing.openPatientBilling(key),onHistory:key=>billing.showPatientHistory(key),getLastBillingDate:key=>billing?.lastBillingDate(key),onOpenRoster:()=>showSection('patients'),onUpload:p=>{void intake.open(p).catch(e=>billing.notify(e.message));},onRoster:(raw,options)=>billing?.setRoster(raw,options),onSaved:async raw=>{if(notes?.ensureRoster)await notes.ensureRoster(raw);}});
   const laptop=laptopRuntime();
-  notes=laptop?(await import('./notes-ui.mjs?v=20261217-adp1')).notesUI({identityOwner:patients,state:()=>billing?.state()||{date:new Date().toISOString().slice(0,10),people:[]},reconcileBilling:(...args)=>billing.recordRoutine(...args),switchTab:tab=>billing.switchTab(tab),onStatus:status}):localNotesPlaceholder();
+  notes=laptop?(await import('./notes-ui.mjs?v=20261226-copy2')).notesUI({identityOwner:patients,state:()=>billing?.state()||{date:new Date().toISOString().slice(0,10),people:[]},reconcileBilling:(...args)=>billing.recordRoutine(...args),switchTab:tab=>billing.switchTab(tab),onStatus:status}):localNotesPlaceholder();
   billing=billingUI({patients,notes,onStatus:status,onNavigate:navigate,onPatientConflict:()=>showSection('patients'),onConnected:()=>{
     void refreshClinics();void intake.profiles();void intake.refreshQueue();
     const wanted=new URLSearchParams(location.search).get('section');
