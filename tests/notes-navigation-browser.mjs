@@ -35,6 +35,7 @@ try{
  assert.match(await page.locator('.rounds-detail').innerText(),/Synthetic measurement: 0 units/);
  await page.locator('[data-notes-patient="phn:0000000002"] .rounds-room').click();
  await page.locator('#rounds [data-notes-search]').fill(patients[1].phn);
+ assert.equal(await page.locator('#rounds [data-notes-search]').getAttribute('autocomplete'),'off');
  await page.locator('#notes-next').click();
  assert.equal(await selected(),'phn:0000000003','Next must escape a single-patient search instead of resetting to the same patient');
  assert.equal(await page.locator('#rounds [data-notes-search]').inputValue(),'');
