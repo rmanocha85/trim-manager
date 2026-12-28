@@ -4,7 +4,7 @@ Updated Monday, December 28, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 
 ## Current change batch
 
-**December 28 · Patient search.** Implemented and tested locally. Roster, Billing, Notes and both OAT day searches now ask the browser to suppress saved entries, matching the other patient searches. Live filtering, keyboard controls and the browser’s saved history are unchanged. Hosted verification pending.
+**December 28 · Patient search.** Deployed and verified on the hosted site. Roster, Billing, Notes and both OAT day searches now ask the browser to suppress saved entries, matching the other patient searches. Live filtering and keyboard controls remain available. Existing browser history stays intact.
 
 **December 26 · Name and PHN copying.** Deployed and verified on the hosted site. Hover over a name or use Tab to reveal two identical icons. Each shows one short hint, “Copy name” or “Copy PHN”. Screen readers retain patient context. The second icon requires a valid PHN. Lists and Billing cards omit PHN digits. Search, editing and chart links are unchanged.
 
@@ -25,6 +25,8 @@ Updated Monday, December 28, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.
 **December 17 TRIM Roster and Billing.** Deployed and verified. Click the heart to cycle through palliative (outline), ADP (filled) and off. ADP patients come first in Palliative patients. The individual nurse message reflects the selected status. Billing shows feedback only for entries that need attention. Use Save to Drive for roster changes.
 
 ## Current verified production release
+
+- [PR #34](https://github.com/rmanocha85/trim-manager/pull/34) deployed as `a9cdde8` with assets `20261228-search1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/52375889671) succeeded. The live page and six changed public files matched the merge. Four Chrome suites passed with hosted assets and synthetic records. Tests verified the rendered fields and search behaviour. The isolated profile did not reproduce the original browser popup.
 
 - [PR #33](https://github.com/rmanocha85/trim-manager/pull/33) deployed as `40c6604` with assets `20261226-copytip1`. [GitHub Pages](https://github.com/rmanocha85/trim-manager/actions/runs/51972678410) succeeded. The live page and 16 changed public files matched the merge. Chrome verified a single tooltip per copy action with synthetic records.
 
