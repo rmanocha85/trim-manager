@@ -1,8 +1,10 @@
 # Work OS — development handover
 
-Updated Saturday, December 26, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
+Updated Monday, December 28, 2026. Start with `$work-os`, [AGENTS.md](../AGENTS.md), [development workflow](work-os-development-workflow.md), [shared controls](work-os-shared-controls.md), [UI plan](work-os-ui-plan.md), and [pending work](planned-improvements.md). No patient data belongs here.
 
 ## Current change batch
+
+**December 28 · Patient search.** Implemented and tested locally. Roster, Billing, Notes and both OAT day searches now ask the browser to suppress saved entries, matching the other patient searches. Live filtering, keyboard controls and the browser’s saved history are unchanged. Hosted verification pending.
 
 **December 26 · Name and PHN copying.** Deployed and verified on the hosted site. Hover over a name or use Tab to reveal two identical icons. Each shows one short hint, “Copy name” or “Copy PHN”. Screen readers retain patient context. The second icon requires a valid PHN. Lists and Billing cards omit PHN digits. Search, editing and chart links are unchanged.
 

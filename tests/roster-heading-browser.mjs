@@ -78,6 +78,10 @@ try{
   assert.equal(await heading.count(),1);
   const searchBar=root.getByRole('search',{name:'Roster'});
   assert.equal(await searchBar.getByRole('searchbox',{name:'Search patients'}).count(),1);
+  // Include the Roster shadow root and search fields in the other loaded workspaces.
+  const historyEnabled=page.locator('input[type="search"]:not([autocomplete="off"])');
+  assert.deepEqual(await historyEnabled.evaluateAll(fields=>fields.map(f=>f.id||f.getAttribute('aria-label'))),[],
+    'Patient searches must opt out of browser form history');
   assert.deepEqual(await icons.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label'))),
     ['New patient','Admission note / PMHx','Medication reconciliation','Quick note','Palliative / ADP','Psychiatric consult']);
   assert.equal(await at('.usec').count(),12);
